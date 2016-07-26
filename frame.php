@@ -73,7 +73,7 @@ if (!Array.prototype.forEach){
 </script>
 
 <div id="rezgo_content_container" style="width:100%;">
-	<iframe id="rezgo_content_frame" src="<?php echo home_url(); ?>?rezgo-online-booking-new=1&mode=<?php echo $_REQUEST['mode']; ?>&com=<?php  echo $_REQUEST['com']; ?>&parent_url=<?php echo $wp_current_page; ?>&tags=<?php echo $_REQUEST['tags']; ?>&search_for=<?php echo $_REQUEST['search_for']; ?>&start_date=<?php echo $_REQUEST['start_date']; ?>&end_date=<?php echo $_REQUEST['end_date']; ?>&date=<?php echo $_REQUEST['date']; ?>&rezgo_page=<?php echo $_REQUEST['rezgo_page']; ?>&option=<?php echo $_REQUEST['option']; ?>&cid=<?php echo $_REQUEST['cid']; ?>&trans_num=<?php echo $_REQUEST['trans_num']; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>
+	<iframe id="rezgo_content_frame" src="<?php echo home_url(); ?>?rezgo=1&mode=<?php echo $_REQUEST['mode']; ?>&com=<?php  echo $_REQUEST['com']; ?>&parent_url=<?php echo $wp_current_page; ?>&tags=<?php echo $_REQUEST['tags']; ?>&search_for=<?php echo $_REQUEST['search_for']; ?>&start_date=<?php echo $_REQUEST['start_date']; ?>&end_date=<?php echo $_REQUEST['end_date']; ?>&date=<?php echo $_REQUEST['date']; ?>&rezgo_page=<?php echo $_REQUEST['rezgo_page']; ?>&option=<?php echo $_REQUEST['option']; ?>&cid=<?php echo $_REQUEST['cid']; ?>&trans_num=<?php echo $_REQUEST['trans_num']; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>
 </div>
 
 <script type="text/javascript">

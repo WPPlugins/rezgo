@@ -70,14 +70,14 @@ function rezgo_ajax()
 
 function rezgo_query_vars($query_vars) 
 {
-  $query_vars[] = 'rezgo-online-booking-new';
+  $query_vars[] = 'rezgo';
 
   return $query_vars;
 }
 
 function rezgo_parse_request($items)
 {
-  if (array_key_exists('rezgo-online-booking-new', $items->query_vars)) {
+  if (array_key_exists('rezgo', $items->query_vars)) {
     rezgo_plugin_scripts_and_styles();
     include( dirname(plugin_dir_path(__FILE__)) . '/frame_router.php');
     die();
@@ -92,7 +92,7 @@ function rezgo_plugin_scripts_and_styles()
 
   wp_enqueue_script( 'iframe-resizer', $path . 'js/iframeResizer.min.js', array('jquery'), null, false );
   
-  if (isset($_REQUEST['rezgo-online-booking-new'])) {
+  if (isset($_REQUEST['rezgo'])) {
     wp_enqueue_style( 'css-bootstrap', $path.'rezgo/templates/default/css/bootstrap.min.css' );
     wp_enqueue_style( 'css-font-awesome', $path.'rezgo/templates/default/css/font-awesome.min.css' );
     wp_enqueue_style( 'css-rezgo', $path.'rezgo/templates/default/css/rezgo.css' );

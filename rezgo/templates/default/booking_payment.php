@@ -40,7 +40,7 @@
 	
 	<form method="post" id="payment" action="https://process.rezgo.com/form">
 	
-	<input type="hidden" name="return" value="<?php echo home_url(); ?>?rezgo-online-booking-new=1&mode=booking_payment&rezgoAction=return&">
+	<input type="hidden" name="return" value="<?php echo home_url(); ?>?rezgo=1&mode=booking_payment&rezgoAction=return&">
 
 	<div id="payment_card_info" class="container-fluid">
     

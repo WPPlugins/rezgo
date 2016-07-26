@@ -844,7 +844,7 @@
                   frameborder="0" 
                   name="tour_payment" 
                   id="tour_payment" 
-                  src="<?php echo home_url(); ?>?rezgo-online-booking-new=1&mode=booking_payment">
+                  src="<?php echo home_url(); ?>?rezgo=1&mode=booking_payment">
                   </iframe>
                   <script type="text/javascript">
                     iFrameResize ({

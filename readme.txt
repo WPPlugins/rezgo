@@ -3,8 +3,8 @@ Contributors: rezgo
 Donate link: http://www.rezgo.com/
 Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
 Requires at least: 3.0.0
-Tested up to: 4.4
-Stable tag: 2.0.7
+Tested up to: 4.5.3
+Stable tag: 2.0.8
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
@@ -62,7 +62,7 @@ phone call away:
 
 1. Install the Rezgo Booking plugin in your WordPress admin by going
 to 'Plugins / Add New' and searching for 'Rezgo' **OR** upload the
-'rezgo-online-booking' folder to the `/wp-content/plugins/` directory
+'rezgo' folder to the `/wp-content/plugins/` directory
 2. Activate the Rezgo plugin through the 'Plugins' menu in WordPress
 3. Add your Rezgo Company Code (CID) and API KEY in the plugin settings
 4. Use the shortcode [rezgo_shortcode] in your page content. Advanced shortcode commands are [available here](http://rezgo.me/wordpress).
@@ -167,6 +167,9 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 2.0.8 =
+* fixing plugin paths
 
 = 2.0.7 =
 * Discontinued use of PHP short tags
