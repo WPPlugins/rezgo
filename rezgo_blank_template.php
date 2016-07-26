@@ -11,8 +11,12 @@
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width">
-  <title><?php wp_title( '|', true, 'right' ); ?></title>
-	<?php wp_head(); ?>
+  <title><?php wp_title(''); ?></title>
+  <?php
+  rezgo_plugin_scripts_and_styles();
+  wp_print_scripts();
+  wp_print_styles();
+  ?>
 </head>
 <body>
 <?php while ( have_posts() ) : the_post(); ?>

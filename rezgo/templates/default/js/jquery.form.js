@@ -17,7 +17,7 @@
 	functions are mutually exclusive.  Use ajaxSubmit if you want
 	to bind your own submit handler to the form.  For example,
 
-	$(document).ready(function() {
+	jQuery(document).ready(function($) {
 		$('#myForm').bind('submit', function(e) {
 			e.preventDefault(); // <-- important
 			$(this).ajaxSubmit({
@@ -29,7 +29,7 @@
 	Use ajaxForm when you want the plugin to manage all the event binding
 	for you.  For example,
 
-	$(document).ready(function() {
+	jQuery(document).ready(function($) {
 		$('#myForm').ajaxForm({
 			target: '#output'
 		});

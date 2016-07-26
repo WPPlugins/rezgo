@@ -4,7 +4,7 @@
 		This is the Rezgo parser class, it handles processing for the Rezgo XML.
 		
 		VERSION:
-				2.4.0
+				2.4.5
 		
 		- Documentation and latest version
 				http://support.rezgo.com/customer/portal/articles/1153719-open-source-php-parser
@@ -49,7 +49,7 @@
 
 	class RezgoSite {
 	
-		var $version = '2.4.0';
+		var $version = '2.4.5';
 	
 		var $xml_path;
 		
@@ -224,7 +224,7 @@
 			
 			// handle the add to cart request if one is set
 			if(is_array($_REQUEST['add']) || $_COOKIE['rezgo_cart_'.REZGO_CID] || $_SESSION['rezgo_cart_'.REZGO_CID] || $_REQUEST[order] == 'clear') {
-
+				
 				$ttl = (REZGO_CART_TTL > 0 || REZGO_CART_TTL === 0) ? REZGO_CART_TTL : 86400;
 				
 				$clear = 0;
@@ -243,7 +243,7 @@
 				}
 				
 				if(is_array($_REQUEST['add'])) {
-					
+				
 					if(!$new_header) $new_header = urldecode($_SERVER['REQUEST_URI']); // urldecode is needed to catch the [ marks on the array
 					
 					// remove the cart information wherever it is
@@ -472,8 +472,10 @@
 				} 
 			} else { 
 				// switch to non-https on the current domain
-				if($this->checkSecure()) { 			
-					$this->sendTo($this->secure.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']);
+				if($this->checkSecure() && REZGO_ALL_SECURE !== '1') {
+          if (strpos( $_SERVER['REQUEST_URI'], 'admin-ajax.php')===false) {
+  					$this->sendTo($this->secure.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']);
+          }
 				} 
 			}
 		}
@@ -489,7 +491,7 @@
 					global $$key;
 				} 
 			}
-
+			
 			// wordpress document root includes the install path so we change the path for wordpress installs			
 			$path = ($this->config('REZGO_USE_ABSOLUTE_PATH')) ? REZGO_DOCUMENT_ROOT : REZGO_DOCUMENT_ROOT.REZGO_DIR;
 			$path .= '/templates/'.REZGO_TEMPLATE.'/';
@@ -576,7 +578,10 @@
 			$file = $this->getFile($i);
 			
 			// sanity check for response, ensure the XML response is valid
-			if(strpos($file, '<!0!>') !== false) return false;
+			if(strpos($file, '<!0!>') !== false) {
+				$this->debug('XML ERROR RETURNED: '.$file, $i);
+				return false;
+			}
 			
 			// attempt to filter out any junk data
 			$file = strstr($file, '<response');
@@ -734,6 +739,7 @@
 				$xml = $this->fetchXML($query);
 				
 				if($xml) {
+					$this->commit_response = new stdClass();
 					foreach($xml as $k => $v) {
 						$this->commit_response->$k = trim((string)$v);	
 					}
@@ -746,6 +752,7 @@
 				$xml = $this->fetchXML($query);
 				
 				if($xml) {
+					$this->commit_response = new stdClass();
 					foreach($xml as $k => $v) {
 						$this->commit_response->$k = trim((string)$v);	
 					}
@@ -1002,6 +1009,7 @@
 			
 			$n = 0;
 			foreach($months as $k => $v) {
+				$this->calendar_months[$n] = new stdClass();
 				$this->calendar_months[$n]->selected = ($v == date("F", $date)) ? 'selected' : '';
 				$this->calendar_months[$n]->value = $year.'-'.$v.'-15';
 				$this->calendar_months[$n]->label = $k;
@@ -1009,6 +1017,7 @@
 			}
 		
 			for($y=date("Y", strtotime(date("Y").' -1 year')); $y<=date("Y", strtotime(date("Y").' +4 years')); $y++) {
+				$this->calendar_years[$n] = new stdClass();
 				$this->calendar_years[$n]->selected = ($y == date("Y", $date)) ? 'selected' : '';
 				$this->calendar_years[$n]->value = $y.'-'.$month.'-15';
 				$this->calendar_years[$n]->label = $y;
@@ -1026,6 +1035,7 @@
 				$last_display = date("t", strtotime($prev_date)) - ($start_offset-2);
 				
 				for($d=1; $d<$start_offset; $d++) {
+					$obj = isset($obj) ? $obj : new stdClass();
 					$obj->day = $last_display;
 					$obj->lead = 1; // mark as lead up day, so it's not counted in getCalendarDays($day) calls
 					$this->calendar_days[] = $obj;				
@@ -1036,6 +1046,8 @@
 			
 			$w = $start_offset;
 			for($d=1; $d<=$end_day; $d++) {		
+				$obj = isset($obj) ? $obj : new stdClass();
+				
 				$xd = $d - 1;			
 				$obj->type = 1;
 				
@@ -1046,17 +1058,19 @@
 						$n=0;
 						foreach($xml->day->$xd->item as $i) {
 							if($i) {
-							$obj->items[$n]->uid = $i->uid;
-							$obj->items[$n]->name = $i->name;
-							$obj->items[$n]->availability = $i->attributes()->value;
-							$n++;
+								$obj->items[$n] = new stdClass();
+								$obj->items[$n]->uid = $i->uid;
+								$obj->items[$n]->name = $i->name;
+								$obj->items[$n]->availability = $i->attributes()->value;
+								$n++;
 							}
 						}
 					} else {
 						if($xml->day->$xd->item) {
-						$obj->items[0]->uid = $xml->day->$xd->item->uid;
-						$obj->items[0]->name = $xml->day->$xd->item->name;
-						$obj->items[0]->availability = $xml->day->$xd->item->attributes()->value;
+							$obj->items[0] = new stdClass();
+							$obj->items[0]->uid = $xml->day->$xd->item->uid;
+							$obj->items[0]->name = $xml->day->$xd->item->name;
+							$obj->items[0]->availability = $xml->day->$xd->item->attributes()->value;
 						}
 					}
 				}
@@ -1076,7 +1090,7 @@
 				while($w != 8) {
 					$d++;
 					$w++;
-					
+					$obj = isset($obj) ? $obj : new stdClass();
 					$obj->day = $d;			
 					$this->calendar_days[] = $obj;
 					unset($obj);
@@ -1227,6 +1241,7 @@
 			$valid_count = 0;
 			
 			if($this->exists($obj->date->price_adult)) {
+				$ret[$c] = new stdClass();
 				$ret[$c]->name = 'adult';
 				$ret[$c]->label = (string) $obj->adult_label;
 				$ret[$c]->required = (string) $obj->adult_required;
@@ -1237,6 +1252,7 @@
 				$valid_count++;
 			}
 			if($this->exists($obj->date->price_child)) {
+				$ret[$c] = new stdClass();
 				$ret[$c]->name = 'child';
 				$ret[$c]->label = (string) $obj->child_label;
 				$ret[$c]->required = (string) $obj->child_required;
@@ -1247,6 +1263,7 @@
 				$valid_count++;
 			}
 			if($this->exists($obj->date->price_senior)) {
+				$ret[$c] = new stdClass();
 				$ret[$c]->name = 'senior';
 				$ret[$c]->label = (string) $obj->senior_label;
 				$ret[$c]->required = (string) $obj->senior_required;
@@ -1260,6 +1277,7 @@
 			for($i=4; $i<=9; $i++) {
 				$val = 'price'.$i;
 				if($this->exists($obj->date->$val)) {
+					$ret[$c] = new stdClass();
 					$ret[$c]->name = 'price'.$i;
 					$val = 'price'.$i.'_label';
 					$ret[$c]->label = (string) $obj->$val;
@@ -1327,10 +1345,11 @@
 		}
 		
 		function getTourMedia(&$obj=null) {
-			if(!$obj) $obj = $this->getItem();			
+			if(!$obj) $obj = $this->getItem();
 			$c = 0;
 			if($obj->media->image) {
 				foreach($obj->media->image as $v) {
+					$ret[$c] = new stdClass();
 					$ret[$c]->image = $v->path;
 					$ret[$c]->path = $v->path;
 					$ret[$c]->caption = $v->caption;
@@ -1345,6 +1364,8 @@
 			$c = 0;
 			if($obj->related->item) {
 				foreach($obj->related->item as $v) {
+					$ret[$c] = new stdClass();
+					
 					$ret[$c]->com = $v->com;
 					$ret[$c++]->name = $v->name;
 				}
@@ -1380,6 +1401,8 @@
 				if($obj->{$type.'_forms'}) {
 					
 					foreach($obj->{$type.'_forms'}->form as $f) {
+						$res[$type][(string)$f->id] = new stdClass();
+						
 						$res[$type][(string)$f->id]->id = (string)$f->id;
 						$res[$type][(string)$f->id]->type = (string)$f->type;
 						$res[$type][(string)$f->id]->title = (string)$f->title;
@@ -1454,6 +1477,8 @@
 			
 			$c=0;
 			if($obj->adult_num >= 1) {
+				$ret[$c] = new stdClass();
+				
 				$ret[$c]->name = 'adult';
 				$ret[$c]->label = (string) $obj->adult_label;
 				($obj->prices->base_prices->price_adult) ? $ret[$c]->base = (string) $obj->prices->base_prices->price_adult : 0;
@@ -1462,6 +1487,8 @@
 				$ret[$c++]->total = (string) $obj->prices->price_adult;
 			}
 			if($obj->child_num >= 1) {
+				$ret[$c] = new stdClass();
+				
 				$ret[$c]->name = 'child';
 				$ret[$c]->label = (string) $obj->child_label;
 				($obj->prices->base_prices->price_child) ? $ret[$c]->base = (string) $obj->prices->base_prices->price_child : 0;
@@ -1470,6 +1497,8 @@
 				$ret[$c++]->total = (string) $obj->prices->price_child;
 			}
 			if($obj->senior_num >= 1) {
+				$ret[$c] = new stdClass();
+				
 				$ret[$c]->name = 'senior';
 				$ret[$c]->label = (string) $obj->senior_label;
 				($obj->prices->base_prices->price_senior) ? $ret[$c]->base = (string) $obj->prices->base_prices->price_senior : 0;
@@ -1481,6 +1510,8 @@
 			for($i=4; $i<=9; $i++) {
 				$val = 'price'.$i.'_num';
 				if($obj->$val >= 1) {
+					$ret[$c] = new stdClass();
+					
 					$ret[$c]->name = 'price'.$i;
 					$val = 'price'.$i.'_label';
 					$ret[$c]->label = (string) $obj->$val;
@@ -1620,6 +1651,7 @@
 				$num = $v.'_num';
 				$label = $v.'_label';
 				if($obj->$num > 0) {
+					$ret[$c] = new stdClass();
 					$ret[$c]->label = $obj->$label;
 					$ret[$c++]->num = $obj->$num;
 				}
@@ -1968,8 +2000,8 @@
 		
 		// fetch the full shopping cart including detailed tour info
 		function getCart($hide=null) {
-
-            $types = array('adult', 'child', 'senior', 'price4', 'price5', 'price6', 'price7', 'price8', 'price9');
+			
+			$types = array('adult', 'child', 'senior', 'price4', 'price5', 'price6', 'price7', 'price8', 'price9');
 			
 			if(is_array($this->cart)) {	
 				
@@ -1995,7 +2027,7 @@
 				
 				// attach the search as an index including the limit value and promo code
 				$request = $a.$promo.$limit;
-
+				
 				$this->XMLRequest(cart, $request);
 				
 				if($this->cart_response) {
@@ -2036,7 +2068,7 @@
 					}
 					
 					
-				}
+				}	
 			}
 			
 			return (array) $cart;

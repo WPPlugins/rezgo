@@ -1,22 +1,22 @@
   
 <div class="container-fluid rezgo-container">
   <div class="row">
-  <? if($site->getPageContent('intro')) { ?>
+  <?php if($site->getPageContent('intro')) { ?>
     <div class="rezgo-intro col-xs-12">
-        <?=$site->getPageContent('intro')?>
+        <?php echo $site->getPageContent('intro'); ?>
     </div>
-  <? } ?>
+  <?php } ?>
     
-  <? if($site->getCartState()) { ?>
-    <?=$site->getTemplate('topbar_order')?>
-  <? } ?>
+  <?php if($site->getCartState()) { ?>
+    <?php echo $site->getTemplate('topbar_order'); ?>
+  <?php } ?>
     
   <div class="col-xs-12" id="rezgo-list-content"></div>
   
   <div class="col-xs-12" id="rezgo-list-content-footer"></div>
   
   <div class="col-xs-12" id="rezgo-list-content-more">
-      <button type="button" class="btn btn-default btn-lg btn-block" id="rezgo-more-button" data-rezgo-page="<?=$site->requestNum('pg')?>"><i class="fa fa-list"></i>&nbsp;View more items &hellip;</button>
+      <button type="button" class="btn btn-default btn-lg btn-block" id="rezgo-more-button" data-rezgo-page="<?php echo $site->requestNum('pg'); ?>"><i class="fa fa-list"></i>&nbsp;View more items &hellip;</button>
   </div>
   
   <div class="col-xs-12" id="rezgo-list-content-bottom">&nbsp;</div>
@@ -27,14 +27,14 @@
 
 <script>
   var start = 1;
-  var search_start_date = '<?=$site->requestStr('start_date')?>';
-  var search_end_date = '<?=$site->requestStr('end_date')?>';
-  var search_tags = '<?=$site->requestStr('tags')?>';
-  var search_in = '<?=$site->requestStr('search_in')?>';
-  var search_for = '<?=$site->requestStr('search_for')?>';
-  var cid = '<?=$site->requestNum('cid')?>';
-
-  $(document).ready(function() {
+  var search_start_date = '<?php echo $site->requestStr('start_date'); ?>';
+  var search_end_date = '<?php echo $site->requestStr('end_date'); ?>';
+  var search_tags = '<?php echo $site->requestStr('tags'); ?>';
+  var search_in = '<?php echo $site->requestStr('search_in'); ?>';
+  var search_for = '<?php echo $site->requestStr('search_for'); ?>';
+  var cid = '<?php echo $site->requestNum('cid'); ?>';
+  
+  jQuery(document).ready(function($) {$
           
     $content = $('#rezgo-list-content');
     $footer = $('#rezgo-list-content-footer');
@@ -42,7 +42,7 @@
     $footer.html('<div class="rezgo-wait-div"></div>');
     
     $.ajax({
-      url: '<?=$site->ajax_url?>/index_ajax.php?parent_url=<?=$site->base?>&pg=' + start + '&start_date=' + search_start_date + '&end_date=' + search_end_date + '&tags=' + search_tags + '&search_in=' + search_in + '&search_for=' + search_for + '&cid=' + cid,
+      url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=index_ajax&parent_url=<?php echo $site->base; ?>&pg=' + start + '&start_date=' + search_start_date + '&end_date=' + search_end_date + '&tags=' + search_tags + '&search_in=' + search_in + '&search_for=' + search_for + '&cid=' + cid,
       context: document.body,
       success: function(data) {				
         
@@ -81,7 +81,7 @@
       $('#rezgo-list-content-more').fadeOut();
       //(Number(page_num) + 1)
       $.ajax({
-        url: '<?=$site->ajax_url?>/index_ajax.php?parent_url=<?=$site->base?>&pg=' + start + '&start_date=' + search_start_date + '&end_date=' + search_end_date + '&tags=' + search_tags + '&search_in=' + search_in + '&search_for=' + search_for + '&cid=' + cid,
+        url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=index_ajax&parent_url=<?php echo $site->base; ?>&pg=' + start + '&start_date=' + search_start_date + '&end_date=' + search_end_date + '&tags=' + search_tags + '&search_in=' + search_in + '&search_for=' + search_for + '&cid=' + cid,
         context: document.body,
         success: function(data) {				
           

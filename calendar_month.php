@@ -21,4 +21,4 @@
 	
 ?>
 
-<?=$site->getTemplate('calendar_month')?>
+<?php echo $site->getTemplate('calendar_month'); ?>

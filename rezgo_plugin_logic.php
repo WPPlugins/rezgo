@@ -3,15 +3,16 @@
 function rezgo_iframe($args) {
     global $wp;
     // the pagename can hide under a couple different names
-    $wp_current_page = $wp->query_vars['name'];
-    if(empty($wp_current_page)){
+    if (isset($wp->query_vars['name']) && !empty($wp->query_vars['name'])) {
+        $wp_current_page = $wp->query_vars['name'];
+    } else {
         $wp_current_page = $wp->query_vars['pagename'];
     }
-		
+
 		// account for subdirectory installs
-		if (REZGO_WP_DIR != $_SERVER['DOCUMENT_ROOT']) {
-			$wp_current_page = str_replace($_SERVER['DOCUMENT_ROOT'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
-		}
+    if (REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
+      $wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
+    }
 		
     parse_str($wp->matched_query, $matched_query);
     foreach($matched_query as $k => $v) {
@@ -32,7 +33,7 @@ function rezgo_iframe($args) {
 		
 		// after parsing shortcode vars, catch rezgo_page and set mode if true
 		// only override to details if mode is currently index
-		if ($_REQUEST['rezgo_page'] == 'tour_details' && $_REQUEST['mode'] == 'index') {
+		if (isset($_REQUEST['rezgo_page']) && $_REQUEST['rezgo_page'] == 'tour_details' && $_REQUEST['mode'] == 'index') {
 				$_REQUEST['mode'] = 'page_details';
 		}
 
@@ -66,7 +67,7 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
         => 'index.php?pagename=$matches[1]&mode=page_order',
 
         '(.+?)/book/?$'
-        => 'index.php?pagename=$matches[1]&mode=page_book&sec=1&title=Book+Now',
+        => 'index.php?pagename=$matches[1]&mode=page_book&sec=1',
 
         '(.+?)/complete/([^\/]*)/print/?$'
         => 'index.php?pagename=$matches[1]&mode=booking_complete_print&trans_num=$matches[2]',
@@ -79,6 +80,12 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 
         '(.+?)/terms/?$'
         => 'index.php?pagename=$matches[1]&mode=page_terms',
+
+        '(.+?)/contact/?$'
+        => 'index.php?pagename=$matches[1]&mode=page_contact',
+
+        '(.+?)/about/?$'
+        => 'index.php?pagename=$matches[1]&mode=page_about',
     );
 
     $wp_rewrite->rules = $new_rules + $wp_rewrite->rules;

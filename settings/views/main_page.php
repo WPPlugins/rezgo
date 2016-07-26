@@ -1,10 +1,17 @@
-<script src="<?= rezgo_embed_settings_js('jquery.tools.min.js') ?>" type="text/javascript"></script>
-
 <div class="wrap" id="rezgo_settings">
-<img src="<?= rezgo_embed_settings_image('logo_rezgo.png') ?>"/>
-<?php if($rezgoPluginUpdated) { ?>
-    <p class="success">Your Rezgo options have been updated.</p>
+<img src="<?php echo  rezgo_embed_settings_image('logo_rezgo.png') ?>"/>
+<?php if ($rezgoPluginUpdated) { ?>
+    <div class="notice notice-success">
+        <p>Your Rezgo options have been updated.</p>
+    </div>
 <?php } ?>
+
+<?php if ($safe_mode_on || $open_basedir): ?>
+  <div class="notice notice-error">
+      <p>safe_mode is enabled or an open_basedir is set on your server. Rezgo plugin requires safe_mode and open_basedir to be disabled.</p>
+  </div>
+<?php endif; ?>
+
 <p>
     Rezgo makes it easy for you to accept bookings on your tour or activity business WordPress site. To manage your
     Rezgo account, <a href="http://login.rezgo.com" target="_blank">login here</a>.
@@ -33,32 +40,37 @@
 </p>
 
 <form method="post" action="">
-<?= settings_fields('rezgo_options') ?>
+<?php echo settings_fields('rezgo_options'); ?>
 
 <script>
-    var cid_value = '<?= $rezgoCid ?>';
-    var key_value = '<?= $rezgoApiKey ?>';
-    function check_values() {
-        var cid = $('#rezgo_cid').val();
-        var key = $('#rezgo_api_key').val();
+    var cid_value = '<?php echo $rezgoCid; ?>';
+    var key_value = '<?php echo $rezgoApiKey; ?>';
+    
+    jQuery(document).ready(function($) {
+      function check_values() {
+          var cid = $('#rezgo_cid').val();
+          var key = $('#rezgo_api_key').val();
 
-        // do nothing if we changed nothing
-        if (cid_value != cid || key_value != key) {
-            cid_value = cid;
-            key_value = key;
+          // do nothing if we changed nothing
+          if (cid_value != cid || key_value != key) {
+              cid_value = cid;
+              key_value = key;
 
-            if (cid && key) {
-                $('#check_values').html('<img src="<?= rezgo_embed_settings_image('load.gif') ?>">');
-                $('#check_values').load('/settings_ajax.php?cid=' + cid.trim() + '&key=' + key.trim());
-            } else {
-                reset_check();
-            }
-        }
-    }
+              if (cid && key) {
+                  $('#check_values').html('<img src="<?php echo  rezgo_embed_settings_image('load.gif') ?>">');
+                  $('#check_values').load('<?php echo REZGO_URL_BASE.'/settings/settings_ajax.php'?>?cid=' + cid.trim() + '&key=' + key.trim());
+								
+								
+              } else {
+                  reset_check();
+              }
+          }
+      }
 
-    function reset_check() {
-        $('#check_values').html('<span style="required_missing">Information is missing.</span>');
-    }
+      function reset_check() {
+          $('#check_values').html('<span style="required_missing">Information is missing.</span>');
+      }
+    });
 </script>
 
 <div class="field_frame">
@@ -72,11 +84,11 @@
 
             <dt>Rezgo Company Code:</dt>
             <dd>
-                <input type="text" name="rezgo_cid" id="rezgo_cid" size="10" value="<?= $rezgoCID ?>" onkeyup="check_values()" />
+                <input type="text" name="rezgo_cid" id="rezgo_cid" size="10" value="<?php echo  $rezgoCID ?>" onkeyup="check_values()" />
             </dd>
             <dt>Rezgo API Key:</dt>
             <dd>
-                <input type="text" name="rezgo_api_key" id="rezgo_api_key" size="20" value="<?= $rezgoApiKey ?>" onkeyup="check_values()" /></dd>
+                <input type="text" name="rezgo_api_key" id="rezgo_api_key" size="20" value="<?php echo  $rezgoApiKey ?>" onkeyup="check_values()" /></dd>
 
             <div class="api_box" id="check_values">
 
@@ -84,11 +96,11 @@
                 if($rezgoCID && $rezgoApiKey) {
                     if(!empty($companyName)) { ?>
                         <span class="ajax_success">XML API Connected</span><br>
-                        <span class="ajax_success_message"><?= $companyName ?></span>
-                        <a href="http://<?= $companyDomain ?>.rezgo.com" class="ajax_success_url" target="_blank"><?= $companyDomain ?>.rezgo.com</a>
+                        <span class="ajax_success_message"><?php echo  $companyName ?></span>
+                        <a href="http://<?php echo  $companyDomain ?>.rezgo.com" class="ajax_success_url" target="_blank"><?php echo  $companyDomain ?>.rezgo.com</a>
                     <?php } else { ?>
                         <span class="ajax_error">XML API Error</span><br>
-                        <span class="ajax_error_message"><?= $companyError ?></span>
+                        <span class="ajax_error_message"><?php echo  $companyError ?></span>
                     <?php }} else { ?>
                     <span style="required_missing">Information is missing</span>
                 <?php } ?>
@@ -108,19 +120,18 @@
             <br><br>
             <dt>Recaptcha Public Key:</dt>
             <dd>
-                <input type="text" name="rezgo_captcha_pub_key" size="50"  value="<?= get_option('rezgo_captcha_pub_key') ?>" />
+                <input type="text" name="rezgo_captcha_pub_key" size="50"  value="<?php echo  get_option('rezgo_captcha_pub_key') ?>" />
             </dd>
             <dt>Recaptcha Private Key:</dt>
             <dd>
-                <input type="text" name="rezgo_captcha_priv_key" size="50" value="<?= get_option('rezgo_captcha_priv_key') ?>"/></dd>
+                <input type="text" name="rezgo_captcha_priv_key" size="50" value="<?php echo  get_option('rezgo_captcha_priv_key') ?>"/></dd>
         </dl>
 
     </fieldset>
 </div>
 
 <script type="text/javascript">
-
-    jQuery(document).ready(function () {
+    jQuery(document).ready(function($){
         var tpl_text = {
             'default': 'This is the default Rezgo template.',
             'no-conflict': 'Default with jQuery in <em>noConflict</em> mode.',
@@ -128,27 +139,35 @@
         };
 
         <?php if (get_option('rezgo_template') == 'default' || get_option('rezgo_template') == 'no-conflict') { ?>
-        jQuery('#template_description').html(tpl_text['<?= get_option('rezgo_template') ?>']);
+        $('#template_description').html(tpl_text['<?php echo  get_option('rezgo_template') ?>']);
         <?php } else { ?>
-        jQuery('#template_description').html(tpl_text['custom']);
-        jQuery('#tpl_custom').html(ucwords('<?= get_option('rezgo_template') ?>'));
+        $('#template_description').html(tpl_text['custom']);
+        $('#tpl_custom').html(ucwords('<?php echo  get_option('rezgo_template') ?>'));
         <?php } ?>
 
-        jQuery('#template_select').change(function() {
-            var tpl = jQuery(this).attr('value');
+        $('#template_select').change(function() {
+            var tpl = $(this).attr('value');
 
             switch (tpl) {
                 case 'default':
-                    jQuery('#template_description').html(tpl_text['default']);
+                    $('#template_description').html(tpl_text['default']);
                     break;
                 case 'no-conflict':
-                    jQuery('#template_description').html(tpl_text['no-conflict']);
+                    $('#template_description').html(tpl_text['no-conflict']);
                     break;
                 default:
-                    jQuery('#template_description').html(tpl_text['custom']);
-                    jQuery('#tpl_custom').html(ucwords(tpl));
+                    $('#template_description').html(tpl_text['custom']);
+                    $('#tpl_custom').html(ucwords(tpl));
                     break;
             }
+        });
+        
+        $(document).on('click','.rezgo-forward-secure-checkbox',function(e){
+          if ($(this)[0].checked == true) { 
+            $('#alternate_url').fadeOut(); 
+          } else { 
+            $('#alternate_url').fadeIn(); 
+          }
         });
     });
 </script>
@@ -167,13 +186,13 @@
           ?>
           <dt>Number of results:</dt>
           <dd>
-            <input type="text" name="rezgo_result_num" size="5" value="<?= $results_num ?>" />
+            <input type="text" name="rezgo_result_num" size="5" value="<?php echo  $results_num ?>" />
           </dd>
           <?
 						$template_url = REZGO_DIR.'/templates/';
 					?>
           <dt class=note>
-            The Rezgo template you want to use. Add new templates to <?= $template_url ?>
+            The Rezgo template you want to use. Add new templates to <?php echo  $template_url ?>
           </dt>
           <br><br>
           <dt>Template:</dt>
@@ -182,7 +201,7 @@
               <?php
 								$handle = opendir($_SERVER['DOCUMENT_ROOT'].$template_url);
 								while (false !== ($file = readdir($handle))) {
-									if ($file != "." && $file != "..") {
+									if (strpos($file, '.') === FALSE) {
 										$select = ($file == get_option('rezgo_template')) ? 'selected' : '';
 										echo '<option value="'.$file.'" '.$select.'>'.$file.'</option>';
 									}
@@ -192,6 +211,16 @@
             </select>
             <div id="template_description"></div>
           </dd>
+          
+          <dt class=note>
+              If you wish all pages on your site to be secure, check the option below.
+          </dt>
+          <br><br>
+          <?php $all_secure_checked = (get_option('rezgo_all_secure')) ? 'checked ' : ''; ?>
+          <dt>Support ALL secure pages:</dt>
+          <dd>
+            <input type="checkbox" name="rezgo_all_secure" value="1" <?php echo  $all_secure_checked ?> />
+          </dd>
           <dt class=note>
               If you do not have your own security certificate, you can forward users to the Rezgo white-label for booking (we recommend this).
           </dt>
@@ -199,18 +228,24 @@
           <?
 						// if forward secure is not yet set to anything, check it as default
 						if (get_option('rezgo_forward_secure') === '' || get_option('rezgo_forward_secure') === false) {
-								$forward_secure_checked = 'checked';
+								$forward_secure_checked = 'checked ';
 						} else {
-								$forward_secure_checked = (get_option('rezgo_forward_secure')) ? 'checked' : '';
+								$forward_secure_checked = (get_option('rezgo_forward_secure')) ? 'checked ' : '';
 						}
           ?>
           <dt>Forward secure page to Rezgo:</dt>
           <dd>
-            <input type="checkbox" name="rezgo_forward_secure" value="1" <?= $forward_secure_checked ?>onclick="if(this.checked == true) { $('#alternate_url').fadeOut(); } else { $('#alternate_url').fadeIn(); }" />
+            <input 
+            type="checkbox" 
+            class='rezgo-forward-secure-checkbox'
+            name="rezgo_forward_secure" 
+            value="1" 
+            <?php echo  $forward_secure_checked ?> 
+            />
           </dd>
         </dl>
 
-        <div id="alternate_url" style="display: <?= (($forward_secure_checked) ? 'none' : '') ?>">
+        <div id="alternate_url" style="display: <?php echo  (($forward_secure_checked) ? 'none' : '') ?>">
           <dl>
             <dt class="note">
               By default, Rezgo will use your current domain for the secure site. If you have another
@@ -219,7 +254,7 @@
             </dt>
             <dt>Alternate Secure URL:</dt>
             <dd>
-                <input type="text" name="rezgo_secure_url" size="50" value="<?= get_option('rezgo_secure_url') ?>"/>
+                <input type="text" name="rezgo_secure_url" size="50" value="<?php echo  get_option('rezgo_secure_url') ?>"/>
             </dd>
           </dl>
           <br clear="all"/>

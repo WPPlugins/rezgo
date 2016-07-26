@@ -8,4 +8,4 @@
 	
 ?>
 
-<?=$site->getTemplate('booking_complete_print.php')?>
+<?php echo $site->getTemplate('booking_complete_print.php'); ?>

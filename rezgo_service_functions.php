@@ -22,16 +22,6 @@ function rezgo_embed_settings_image($imageName)
     return plugins_url('/settings/images/'. $imageName, __FILE__);
 }
 
-function rezgo_embed_settings_css($cssName)
-{
-    return plugins_url('/settings/css/'. $cssName, __FILE__);
-}
-
-function rezgo_embed_settings_js($jsName)
-{
-    return plugins_url('/settings/js/'. $jsName, __FILE__);
-}
-
 function rezgo_curl_get_page($url)
 {
     $ch = curl_init();
@@ -44,9 +34,11 @@ function rezgo_curl_get_page($url)
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
 
     $file = curl_exec($ch);
+    
     curl_close($ch);
 
     $result = simplexml_load_string(utf8_encode($file));
 
     return $result;
 }
+

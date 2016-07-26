@@ -1,15 +1,14 @@
 <?php 
 	// This is the about us page
-	
-	require('rezgo/include/page_header.php');
+  require($plugin_path.'rezgo/include/page_header.php');
 	
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
 	
 ?>
 
-<?=$site->getTemplate('frame_header')?>
+<?php echo $site->getTemplate('frame_header'); ?>
 
-<?=$site->getTemplate('about')?>
+<?php echo $site->getTemplate('about'); ?>
 			
-<?=$site->getTemplate('frame_footer')?>
+<?php echo $site->getTemplate('frame_footer'); ?>

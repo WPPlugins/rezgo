@@ -1,6 +1,5 @@
-<?php 
+<?php
 	// This is the order page
-	
 	require('rezgo/include/page_header.php');
 	
 	// start a new instance of RezgoSite
@@ -9,11 +8,10 @@
 	if(isset($_REQUEST['parent_url'])) {
 			$site->base = DIRECTORY_SEPARATOR . $_REQUEST['parent_url'];
 	}
-
 ?>
 
-<?=$site->getTemplate('frame_header')?>
+<?php echo $site->getTemplate('frame_header'); ?>
 
-<?=$site->getTemplate('order')?>
+<?php echo $site->getTemplate('order'); ?>
 
-<?=$site->getTemplate('frame_footer')?>
+<?php echo $site->getTemplate('frame_footer'); ?>

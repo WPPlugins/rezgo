@@ -9,8 +9,8 @@
 	$site->setMetaTags('<meta name="robots" content="noindex, nofollow">');
 ?>
 
-<? // getVoucherHeader() moved to template ?>
+<?php // getVoucherHeader() moved to template ?>
 	
-<?=$site->getTemplate('booking_voucher')?>
+<?php echo $site->getTemplate('booking_voucher'); ?>
 	
-<? // getVoucherFooter() moved to template ?>
+<?php // getVoucherFooter() moved to template ?>

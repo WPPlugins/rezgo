@@ -3,8 +3,8 @@ Contributors: rezgo
 Donate link: http://www.rezgo.com/
 Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
 Requires at least: 3.0.0
-Tested up to: 4.2.2
-Stable tag: 2.0.1
+Tested up to: 4.4
+Stable tag: 2.0.7
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
@@ -13,12 +13,12 @@ Sell your tours, activities, and events on your WordPress website using Rezgo.
 > This plugin is completely free to use, but it requires a Rezgo account.  <a href="http://www.rezgo.com">Try Rezgo today</a> and experience the world's best hosted tour and activity booking platform.
 
 **Rezgo** is a cloud based software as a service booking system that
-gives tourism businesses the ability to manage their tour or activity
+gives tours, activities, events, and attraction businesses the ability to manage their 
 inventory, manage reservations, and process credit card payments. This
 plugin is a full featured front-end booking engine that connects your
 WordPress site to your Rezgo account.
 
-= Don't settle for an iframe or javascript widget =
+= A fully integrated booking experience =
 
 The Rezgo WordPress Booking Plugin is a completely integrated booking
 engine that takes advantage of all the content management
@@ -42,7 +42,7 @@ customer booking experience.
 * Fully search-ready pages and search engine friendly URLs
 * Integrated media gallery for photos and videos
 * Complete transaction processing on your own site (with secure certificate)
-* Full integration with 20+ payment systems including PayPal, Authorize.net, and many more.
+* Full integration with 35+ payment systems including Authorize.net, Beanstream, Stripe, and many more.
 * Plus all the other [features of Rezgo] (http://www.rezgo.com/features)
 
 = Support for your Rezgo Account =
@@ -116,7 +116,7 @@ This could be because you are using the default link structure in WordPress. The
 
 = When I click on the book now button I get a page not found or server error? =
 
-This could be because you do not have a secure certificate installed correctly on your site.  If this is the case, or if you are just not sure, we recommend you chose the "Forward secure page to Rezgo" option.
+This could be because you do not have a secure certificate installed correctly on your site.  If this is the case, or if you are just not sure, we recommend you choose the "Forward secure page to Rezgo" option.
 
 = Why are the tabs, calendar or image gallery not working? =
 
@@ -124,7 +124,7 @@ This could be due to a conflict between the JavaScript that the Rezgo plugin use
 
 = Can I use the Rezgo WordPress Plugin without connecting to Rezgo? =
 
-The Rezgo WordPress Plugin needs to pull tour and activity data so it needs to connect to your account via the Rezgo XML API. Your Rezgo credentials (specifically your Company Code (CID) and API Key) are used by the Rezgo WordPress Plugin to display your tour and activities on your WordPress site.
+No, the Rezgo WordPress Plugin needs to pull tour and activity data so it needs to connect to your account via the Rezgo XML API. Your Rezgo credentials (specifically your Company Code (CID) and API Key) are used by the Rezgo WordPress Plugin to display your tour and activities on your WordPress site.
 
 = Can I manage credit card payments on my WordPress site? =
 
@@ -167,6 +167,27 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 2.0.7 =
+* Discontinued use of PHP short tags
+* General bug fixes
+
+= 2.0.6 =
+* Updates to display of tour details page
+* Additional element IDs and CSS classes to support customization 
+* Clearing promo code cookie and session after purchase
+
+= 2.0.5 =
+* Added new setting to support setting all pages to secure (https)
+
+= 2.0.4 =
+* Added missing rewrite rules for about and contact pages
+
+= 2.0.3 =
+* Fixed incompatibility issue with WordPress 4.4
+
+= 2.0.2 =
+* Fixed error with "forward to Rezgo" setting
 
 = 2.0.1 =
 * Patching missing files
