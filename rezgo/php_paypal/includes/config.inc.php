@@ -11,80 +11,94 @@
  * http://opensource.org/licenses/cpl.php
  *
  */
+$arr = array();
 
-//Configuration Settings
-
-$paypal[business]="$_POST[business]";
-// SITE URL
-//live
-//$paypal[site_url]="https://".$_POST[domain].".rezgo.com/";
-//dev
-$paypal[site_url]="https://".$_POST[domain]."/";
-
-$paypal[success_url]="complete/".$_POST[encoded_transaction_id];
-$paypal[image_url]="";
-
-$paypal[cancel_url]=$_POST[cancel_return];
-//$paypal[notify_url]="php_paypal/ipn/ipn.php";
-$paypal[notify_url]="rezgo/php_paypal/ipn/ipn.php";
-$paypal[return_method]="2"; //1=GET 2=POST
-$paypal[currency_code]="$_POST[currency_code]"; //[USD,GBP,JPY,CAD,EUR]
-$paypal[lc]="US";
+// CONFIG SETTINGS
+$paypal[image_url]                = '';
+$paypal[notify_url]               = 'rezgo/php_paypal/ipn/ipn.php';
+$paypal[return_method]            = '2'; //1=GET 2=POST
+$paypal[lc]                       = 'US';
+$arr = array_push($arr, 'business', 'site_url', 'cancel_url', 'encoded_transaction_id', 'currency_code');
 
 // PAYPAL ENVIRONMENT
-//live
-$paypal[url]="https://www.paypal.com/cgi-bin/webscr";
-//sandbox
-//$paypal[url]="https://www.sandbox.paypal.com/cgi-bin/webscr";
+$paypal[url]                      = 'https://www.paypal.com/cgi-bin/webscr';
+$paypal[post_method]              = 'fso'; //fso=fsockopen(); curl=curl command line libCurl=php compiled with libCurl support
+$paypal[curl_location]            = '/usr/local/bin/curl';
+$paypal[bn]                       = 'Rezgocom_SP_PPS';
+$paypal[cmd]                      = '_xclick';
 
-$paypal[post_method]="fso"; //fso=fsockopen(); curl=curl command line libCurl=php compiled with libCurl support
-$paypal[curl_location]="/usr/local/bin/curl";
+// PAYMENT PAGE SETTINGS
+$paypal[display_comment]          = '0'; //0=yes 1=no
+$paypal[comment_header]           = 'Comments';
+$paypal[continue_button_text]     = 'Click here to complete your booking';//'Continue >>';
+$paypal[background_color]         = ''; //''=white 1=black
+$paypal[display_shipping_address] = '1'; //''=yes 1=no
+$paypal[display_comment]          = '1'; //''=yes 1=no
 
-$paypal[bn]="Rezgocom_SP_PPS";
-$paypal[cmd]="_xclick";
-//$paypal[cmd]="_notify-validate";
+// PRODUCTS SETTINGS
+$paypal[edit_quantity]            = ''; //1=yes ''=no
+$arr = array_push($arr, 'item_name', 'item_number', 'amount', 'on0', 'os0', 'on1', 'os1', 'quantity', 'item_number', 'tax');
 
-//Payment Page Settings
-$paypal[display_comment]="0"; //0=yes 1=no
-$paypal[comment_header]="Comments";
-$paypal[continue_button_text]="Click here to complete your booking";//"Continue >>";
-$paypal[background_color]=""; //""=white 1=black
-$paypal[display_shipping_address]="1"; //""=yes 1=no
-$paypal[display_comment]="1"; //""=yes 1=no
+// SHIPPING AND TAXES
+$paypal[shipping_amount_per_item] = '';
+$paypal[handling_amount]          = '';
+$arr = array_push($arr, 'shipping_amount', 'custom');
 
+// CUSTOMER SETTINGS
+$arr = array_push($arr, 'firstname', 'lastname', 'address1', 'address2', 'city', 'state', 'country', 'zip', 'email', 'phone', 'phone2', 'phone3');
 
-//Product Settings
-$paypal[item_name]=stripslashes($_POST[item_name]);
-$paypal[item_number]=$_POST[item_number];
-$paypal[amount]=$_POST[amount];
-$paypal[on0]="$_POST[on0]";
-$paypal[os0]="$_POST[os0]";
-$paypal[on1]="$_POST[on1]";
-$paypal[os1]="$_POST[os1]";
-$paypal[quantity]=$_POST[quantity];
-$paypal[edit_quantity]=""; //1=yes ""=no
-//$paypal[invoice]="$_POST[invoice]";
-$paypal[invoice]=$_POST[item_number];
-$paypal[tax]="$_POST[tax]";
+// POST DATA SANITIZATION
+foreach ($arr as $val) {
+  $paypal[$val] = '';
 
-//Shipping and Taxes
-$paypal[shipping_amount]="$_POST[shipping_amount]";
-$paypal[shipping_amount_per_item]="";
-$paypal[handling_amount]="";
-$paypal[custom]=$_POST[paypal_signature];
+  if (isset($_POST[$val])) {
+    $paypal[$val] = sanitize_text_field($_POST[$val]);
+  }
+  
+  if ($val == 'site_url') {
+    if (isset($_POST['domain'])) {
+      $domainUrl = 'https://' . $_POST['domain'] . '/';
+      if (filter_var($domainUrl, FILTER_VALIDATE_URL)) {
+        $paypal['site_url'] = $domainUrl;
+      }
+    }
+  }
+  
+  if ($val == 'cancel_url') {
+    if (isset($_POST[cancel_return])) {
+      if (filter_var($_POST[cancel_return], FILTER_VALIDATE_URL)) {
+        $paypal[cancel_url] = $_POST[cancel_return];
+      }
+    }
+  }
 
-//Customer Settings
-$paypal[firstname]="$_POST[firstname]";
-$paypal[lastname]="$_POST[lastname]";
-$paypal[address1]="$_POST[address1]";
-$paypal[address2]="$_POST[address2]";
-$paypal[city]="$_POST[city]";
-$paypal[state]="$_POST[state]";
-$paypal[country]="$_POST[country]";
-$paypal[zip]="$_POST[zip]";
-$paypal[email]="$_POST[email]";
-$paypal[phone_1]="$_POST[phone]";
-$paypal[phone_2]="$_POST[phone2]";
-$paypal[phone_3]="$_POST[phone3]";
+  if ($val == 'encoded_transaction_id') {
+    if (isset($_POST[encoded_transaction_id])) {
+      $paypal[success_url] = 'complete/' . sanitize_text_field($_POST[encoded_transaction_id]);
+    }
+  }
+  
+  if ($val == 'currency_code') {
+    $currencyOptions = array('USD','GBP','JPY','CAD','EUR');
+    $paypal['currency_code'] = $currencyOptions[0];
+    if (isset($_POST['currency_code'])) {
+      if (in_array($_POST['currency_code'], $currencyOptions)) {
+        $paypal['currency_code'] = $_POST['currency_code'];
+      }
+    }
+  }
 
+  if ($val == 'custom') {
+    if (isset($_POST['paypal_signature'])) {
+      $paypal[$val] = sanitize_text_field($_POST['paypal_signature']);
+    }
+  }
+  
+  if ($val == 'email') {
+    if (isset($_POST[$val])) {
+      $paypal[$val] = sanitize_email($_POST[$val]);
+    }
+    
+  }
+}
 ?>

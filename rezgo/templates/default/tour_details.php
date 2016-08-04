@@ -280,7 +280,16 @@
                 <script type="text/javascript">
                   jQuery(document).ready(function($){
                     $.ajax({
-                      url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=calendar_day&parent_url=<?php echo $site->base; ?>&com=<?php echo $item->com; ?>&date=<?php echo date('Y-m-d', $option['start_date']); ?>&option_num=<?php echo $opt; ?>',
+                      url: '<?php echo admin_url('admin-ajax.php'); ?>',
+                      data: {
+                        action: 'rezgo',
+                        method: 'calendar_day',
+                        parent_url: '<?php echo $site->base; ?>',
+                        com: '<?php echo $item->com; ?>',
+                        date: '<?php echo date('Y-m-d', $option['start_date']); ?>',
+                        option_num: '<?php echo $opt; ?>',
+                        security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
+                      },
                       context: document.body,
                       success: function(data) {
           							if (data.indexOf('rezgo-option-hide') == -1) {
@@ -493,7 +502,7 @@
           
             
             
-          <?
+          <?php
           
           if (count($item->details->specifications->specification) >= 1) {
             $s=1;
@@ -762,19 +771,25 @@
   						//$('.rezgo-date-selector').html('<p class="lead">No tours available on this day.</p>').show();
   					} else if (this_class == 'full') {
   						//$('.rezgo-date-selector').html('<p class="lead">This day is fully booked.</p>').show();
-					
-  					} else {
-												
+  					} else {			
   						$('.rezgo-date-options').html('<div class="rezgo-date-loading"></div>');
 					
-  						if($('.rezgo-date-selector').css('display') == 'none') {
+  						if ($('.rezgo-date-selector').css('display') == 'none') {
   							$('.rezgo-date-selector').slideDown('fast');
   						}
         
   						$('.rezgo-date-selector').css('opacity', '0.4');
 					
   						$.ajax({
-  							url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=calendar_day&parent_url=<?php echo $site->base; ?>&com=<?php echo $item->com; ?>&date=' + this_date,
+  							url: '<?php echo admin_url('admin-ajax.php'); ?>',
+                data: {
+                  action: 'rezgo',
+                  method: 'calendar_day',
+                  parent_url: '<?php echo $site->base; ?>',
+                  com: '<?php echo $item->com; ?>',
+                  date: this_date,
+                  security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
+                },
   							context: document.body,
   							success: function(data) {
   								$('.rezgo-date-selector').html(data).css('opacity', '1');
@@ -792,9 +807,7 @@
 							
   							}
   						});
-					
   					}
-      
           },				
           onActiveDayClick: function(events) { 
   					$('.days .day').each(function () {
@@ -811,7 +824,15 @@
   					var rezNewMonth = rezDate.toYMD();
 					
   					$.ajax({
-  						url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=calendar_month&uid=<?php echo $item->uid; ?>&com=<?php echo $item->com; ?>&date=' + rezNewMonth,
+  						url: '<?php echo admin_url('admin-ajax.php'); ?>',
+              data: {
+                action: 'rezgo',
+                method: 'calendar_month',
+                uid: '<?php echo $item->uid; ?>',
+                com: '<?php echo $item->com; ?>',
+                date: rezNewMonth,
+                security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
+              },
   						context: document.body,
   						success: function(data) {
   							$('#rezgo-date-script').html(data); 
@@ -833,7 +854,16 @@
     			}
 		
     			$.ajax({
-    				url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=calendar_day&parent_url=<?php echo $site->base; ?>&com=<?php echo $item->com; ?>&date=<?php echo $open_cal_day; ?>&id=<?php echo $_REQUEST['option']; ?>',
+    				url: '<?php echo admin_url('admin-ajax.php'); ?>',
+            data: {
+              action: 'rezgo',
+              method: 'calendar_day',
+              parent_url: '<?php echo $site->base; ?>',
+              com: '<?php echo $item->com; ?>',
+              date: '<?php echo $open_cal_day; ?>',
+              id: '<?php echo $_REQUEST['option']; ?>',
+              security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
+            },
     				context: document.body,
     				success: function(data) {
     					$('.rezgo-date-selector').html(data).css('opacity', '1');

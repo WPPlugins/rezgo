@@ -4,7 +4,7 @@ Donate link: http://www.rezgo.com/
 Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
 Requires at least: 3.0.0
 Tested up to: 4.5.3
-Stable tag: 2.0.8
+Stable tag: 2.0.9
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
@@ -167,6 +167,9 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 2.0.9 =
+* general security fixes
 
 = 2.0.8 =
 * fixing plugin paths

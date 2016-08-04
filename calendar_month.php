@@ -1,6 +1,8 @@
 <?php 
+  // WP AJAX NONCE SECURITY
+  check_ajax_referer('rezgo-nonce','security');
+
 	// This page is the calendar display, it is fetched via AJAX to display the calendar
-	
 	require('rezgo/include/page_header.php');
 	
 	// start a new instance of RezgoSite
@@ -14,11 +16,10 @@
 	$item = $site->getTours('t=com&q='.$_REQUEST['com'].'&d='.$_REQUEST['date'].'&limit=1', 0);
 	
 	// if the item does not exist, we want to generate an error message and change the page accordingly
-	if(!$item) { 
+	if (!$item) { 
 		$item->unavailable = 1;
 		$item->name = 'Item Not Available'; 
-	}	
-	
+	}
 ?>
 
 <?php echo $site->getTemplate('calendar_month'); ?>

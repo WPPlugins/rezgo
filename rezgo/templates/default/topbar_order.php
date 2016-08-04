@@ -1,4 +1,4 @@
-<?
+<?php
 	$cart = $site->getCart();
 	
 	if(!$cart) {
@@ -28,6 +28,6 @@
     </div>
   </div><!-- //  mini cart -->
 
-<?
+<?php
   } // end if(!$cart) 
 ?>

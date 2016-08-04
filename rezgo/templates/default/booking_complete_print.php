@@ -1,4 +1,4 @@
-<?
+<?php
 	// grab and decode the trans_num if it was set
 	$trans_num = $site->decode($_REQUEST['trans_num']);
 
@@ -162,7 +162,7 @@
             </tr>
             
 						<?php foreach( $site->getBookingLineItems() as $line ) { ?>
-              <?
+              <?php
                 unset($label_add);
                 if($site->exists($line->percent) || $site->exists($line->multi)) {
                   $label_add = ' (';

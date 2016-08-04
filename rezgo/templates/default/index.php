@@ -34,89 +34,68 @@
   var search_for = '<?php echo $site->requestStr('search_for'); ?>';
   var cid = '<?php echo $site->requestNum('cid'); ?>';
   
-  jQuery(document).ready(function($) {$
-          
-    $content = $('#rezgo-list-content');
-    $footer = $('#rezgo-list-content-footer');
-      
-    $footer.html('<div class="rezgo-wait-div"></div>');
+  jQuery(document).ready(function($) {
+    var $content = $('#rezgo-list-content');
+    var $footer = $('#rezgo-list-content-footer');
     
-    $.ajax({
-      url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=index_ajax&parent_url=<?php echo $site->base; ?>&pg=' + start + '&start_date=' + search_start_date + '&end_date=' + search_end_date + '&tags=' + search_tags + '&search_in=' + search_in + '&search_for=' + search_for + '&cid=' + cid,
-      context: document.body,
-      success: function(data) {				
-        
-        $footer.html('');
-        
-        var split = data.split('|||');
-        
-        $content.append(split[0]);
-        
-        $('#rezgo-ajax-container-' + start).fadeIn('slow', function() {
-          
-          if(split[1] == 1) {
-            $('#rezgo-list-content-more').show();
-            start++;	
-            window.console.log('page ' + start);
-          }
-          
-        });
+    if (typeof(ajaxnonce) !== 'undefined') {
+      console.log(ajaxnonce)
+    }
     
-        if ('parentIFrame' in window) {
-            setTimeout(function(){ // fix FireFox timing issue
-                parentIFrame.size();
-            },0);								
-            window.console.log('parentIFrame.size()');
-        }	
-        
-      }
-    });	
-    
-    $('#rezgo-more-button').click(function() {
-      
-      var page_num = $(this).attr('data-rezgo-page'); 
-      //alert(page_num);
-      
-      $footer.html('<div class="rezgo-wait-div"></div>');
-      $('#rezgo-list-content-more').fadeOut();
-      //(Number(page_num) + 1)
+    function getRezgoFeed() {
       $.ajax({
-        url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=index_ajax&parent_url=<?php echo $site->base; ?>&pg=' + start + '&start_date=' + search_start_date + '&end_date=' + search_end_date + '&tags=' + search_tags + '&search_in=' + search_in + '&search_for=' + search_for + '&cid=' + cid,
+        url: '<?php echo admin_url('admin-ajax.php'); ?>',
+        data: {
+          action: 'rezgo',
+          method: 'index_ajax',
+          parent_url: '<?php echo $site->base; ?>',
+          pg: start,
+          start_date: search_start_date,
+          end_date: search_end_date,
+          tags: search_tags,
+          search_in: search_in,
+          search_for: search_for,
+          cid: cid,
+          security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
+        },
         context: document.body,
-        success: function(data) {				
-          
+        success: function(data) {
           $footer.html('');
-          
+        
           var split = data.split('|||');
-          
+        
           $content.append(split[0]);
-          
+        
           $('#rezgo-ajax-container-' + start).fadeIn('slow', function() {
-            
-            if(split[1] == 1) {
-              //$(this).attr('data-rezgo-page', (Number(page_num) + 1) );
+            if (split[1] == 1) {
               $('#rezgo-list-content-more').show();
               start++;	
               window.console.log('page ' + start);
             }
-            
           });
     
           if ('parentIFrame' in window) {
-              setTimeout(function(){ // fix FireFox timing issue
-                  parentIFrame.size();
-              },0);								
-              window.console.log('parentIFrame.size()');
+            setTimeout(function(){ // fix FireFox timing issue
+              parentIFrame.size();
+            },0);								
+            window.console.log('parentIFrame.size()');
           }	
-          
         }
-        
-      });	
-      
-      
-    });			
+      });
+    }
     
+    $footer.html('<div class="rezgo-wait-div"></div>');
     
-  });
+    getRezgoFeed();
+    
+    $(document).on('click','#rezgo-more-button',function() {
+      var page_num = $(this).attr('data-rezgo-page');
+      
+      $footer.html('<div class="rezgo-wait-div"></div>');
 
+      $('#rezgo-list-content-more').fadeOut();
+
+      getRezgoFeed();
+    });    
+  });
 </script> 

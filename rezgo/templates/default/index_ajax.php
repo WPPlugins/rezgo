@@ -1,17 +1,22 @@
 <div class="rezgo-ajax-container" id="rezgo-ajax-container-<?php echo $site->requestNum('pg'); ?>" style="display:none;">
-	
-	<?php  if($site->requestNum('pg') == 1) { ?>
-  
+	<?php if($site->requestNum('pg') == 1) { ?>
     <script>
       jQuery(document).ready(function($){
         $('a.rezgo-breadcrumb-link').tooltip();
       });
 		</script>
-			
-		<?php if($site->requestStr('search_for') OR $site->requestStr('start_date') OR $site->requestStr('end_date') OR $site->requestStr('tags') OR $site->requestNum('cid')) { ?>
+		
+		<?php 
+    if (
+      $site->requestStr('search_for') || 
+      $site->requestStr('start_date') || 
+      $site->requestStr('end_date') || 
+      $site->requestStr('tags') || 
+      $site->requestNum('cid')
+    ) { ?>
       <p class="rezgo-list-breadcrumb lead wp-hide">
-				Results
-				<?php if($site->requestStr('search_for')) { ?> for keyword <a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear keywords" href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" target="_top">&quot;<?php echo stripslashes($site->requestStr('search_for')); ?>&quot;</a><?php } ?>
+				<span>Results</span>
+				<?php if ($site->requestStr('search_for')) { ?> for keyword <a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear keywords" href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" target="_top">&quot;<?php echo stripslashes($site->requestStr('search_for')); ?>&quot;</a><?php } ?>
 				<?php if($site->requestStr('tags')) { ?> tagged with <a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear tags" href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>" target="_top">&quot;<?php echo $site->requestStr('tags'); ?>&quot;</a><?php } ?>
 				<?php if($site->requestNum('cid')) { ?> supplied by <a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear supplier"  href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>" target="_top">&quot;<?php echo $site->getCompanyName($site->requestNum('cid')); ?>&quot;</a><?php } ?>
 				<?php if($site->requestStr('start_date') AND $site->requestStr('end_date')) { ?>
@@ -81,7 +86,7 @@
         
 	            <h2 itemprop="name"><a href="<?php echo $tour_details_link; ?>" itemprop="url" target="_top"><?php echo utf8_decode($item->item); ?></a></h2>		
 		          <p>
-			          <?
+			          <?php
 									$text = strip_tags($item->details->overview);
 									$text = $text." ";
 									$text = substr($text, 0, 200);
@@ -97,7 +102,7 @@
 						
             <div class="col-sm-12 col-md-4 rezgo-info-left pull-left">
             
-							<?
+							<?php
                 unset($location);
 								
                 if($site->exists($item->location_name)) $location['name'] = $item->location_name;
@@ -110,7 +115,7 @@
               ?>
               <p class="rezgo-list-location">
               	<strong class="text-info" class="rezgo-location-label">Location</strong>
-	              <?
+	              <?php
 									if ($location['address'] != '') {
 										echo '
 										'.($location['name'] != '' ? '<span class="rezgo-location-name">'.$location['name'].' - </span>' : '').'

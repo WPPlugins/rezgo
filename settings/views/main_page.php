@@ -188,7 +188,7 @@
           <dd>
             <input type="text" name="rezgo_result_num" size="5" value="<?php echo  $results_num ?>" />
           </dd>
-          <?
+          <?php
 						$template_url = REZGO_DIR.'/templates/';
 					?>
           <dt class=note>
@@ -225,7 +225,7 @@
               If you do not have your own security certificate, you can forward users to the Rezgo white-label for booking (we recommend this).
           </dt>
           <br><br>
-          <?
+          <?php
 						// if forward secure is not yet set to anything, check it as default
 						if (get_option('rezgo_forward_secure') === '' || get_option('rezgo_forward_secure') === false) {
 								$forward_secure_checked = 'checked ';

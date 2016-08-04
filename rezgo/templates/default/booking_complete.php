@@ -1,4 +1,4 @@
-<?
+<?php
 	$trans_num = $site->decode($_REQUEST['trans_num']);
 	
 	// send the user home if they shoulden't be here
@@ -130,7 +130,7 @@
                 <?php echo $site->formatCurrency($booking->sub_total); ?></td>
             </tr>
             <?php foreach( $site->getBookingLineItems() as $line ) { ?>
-            <?
+            <?php
 							unset($label_add);
 							if($site->exists($line->percent) || $site->exists($line->multi)) {
 								$label_add = ' (';
@@ -209,7 +209,7 @@
           <tr>
             <td class="rezgo-td-label">Location:</td>
             <td class="rezgo-td-data">
-						<?
+						<?php
 							unset($loc);
 							if($site->exists($item->city)) $loc[] = $item->city;
 							if($site->exists($item->state)) $loc[] = $item->state;

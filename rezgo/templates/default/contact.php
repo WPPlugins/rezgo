@@ -1,45 +1,39 @@
-<?
+<?php
+if (!function_exists('_recaptcha_qsencode')) {
   require($plugin_path.'/recaptchalib.php');
+}
 
-	if($_POST['rezgoAction'] == 'contact') {
-		
-		if ($_POST['hp_rezgo'] != '') {
-			
-			$bot_request = TRUE;
-			
+if ($_POST['rezgoAction'] == 'contact') {
+	if ($_POST['hp_rezgo'] != '') {
+		$bot_request = TRUE;
+	} else {
+		$site->cleanRequest();
+
+		$resp = recaptcha_check_answer(REZGO_CAPTCHA_PRIV_KEY, $_SERVER["REMOTE_ADDR"], $_POST["recaptcha_challenge_field"], $_POST["recaptcha_response_field"]);
+
+		if (!$resp->is_valid) {
+			$captcha_error = 'There was an error with your captcha text, please try again.';
 		} else {
-			
-			$site->cleanRequest();
-			
-			$resp = recaptcha_check_answer(REZGO_CAPTCHA_PRIV_KEY, $_SERVER["REMOTE_ADDR"], $_POST["recaptcha_challenge_field"], $_POST["recaptcha_response_field"]);
-		
-			if (!$resp->is_valid) {
-				$captcha_error = 'There was an error with your captcha text, please try again.';
-			} else {
-				$result = $site->sendContact();
-			}			
-			
+			$result = $site->sendContact();
 		}
 	}
+}
 ?>
 
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDkCWu6MoROFlsRGoqFj-AXPEApsVjyTiA&sensor=false&libraries=places"></script>
-
 <?php if (isset($captcha_error)) { ?>
-<script type="text/javascript">
-	jQuery(document).ready(function($) {
-		//$.scrollTo('#rezgo-scrollto-captcha', 200);		
+  <script type="text/javascript">
+  	jQuery(document).ready(function($) {
+  		//$.scrollTo('#rezgo-scrollto-captcha', 200);		
+  		var captcha_position = $('#rezgo-scrollto-captcha').position();
+  		var captcha_scroll = Math.round(captcha_position.top);
 
-		var captcha_position = $('#rezgo-scrollto-captcha').position();
-		var captcha_scroll = Math.round(captcha_position.top);
-
-		if ('parentIFrame' in window) {
-			setTimeout(function () {
-					parentIFrame.scrollTo(0,captcha_scroll);
-			}, 100);	
-		}		
-	});
-</script>
+  		if ('parentIFrame' in window) {
+  			setTimeout(function () {
+  					parentIFrame.scrollTo(0,captcha_scroll);
+  			}, 100);	
+  		}		
+  	});
+  </script>
 <?php } ?>
 
 <div class="container-fluid">
@@ -264,7 +258,6 @@
 
 <script>
 	jQuery(document).ready(function($) {
-	
 		$.validator.setDefaults({
 				highlight: function(element) {
 						if ($(element).attr("name") == "email" ) {
@@ -290,8 +283,7 @@
 						}
 				}
 		});	
-	
-	
+
 		$('#contact_form').validate({
 			rules: {
 				full_name: {
@@ -316,8 +308,6 @@
 					required: "Please enter a comment"
 				}
 			}
-			
 		});
-		
 	});
 </script>

@@ -1,4 +1,4 @@
-<?	
+<?php
 	// handle old-style booking requests
 	if ($_REQUEST[uid] && $_REQUEST[date]) {
 		$for_array = array('adult', 'child', 'senior', 'price4', 'price5', 'price6', 'price7', 'price8', 'price9');
@@ -468,7 +468,7 @@
 		  
 		  <?php } // end if($site->getTourForms(primary)) ?>
       
-			<?	 
+			<?php
 				// check if group info is hidden and there are no primary forms for this item
 				if ($item->group == 'hide' && count($site->getTourForms('primary')) == 0) {
 					echo '<div>Guest information is not required for booking #'.$c.'</div>';
@@ -545,7 +545,7 @@
         </ol>
     </div><!-- // .row -->
 		
-		<?
+		<?php
 			$c = 0;
 			// start cart loop for each booking in the order
 			foreach( $cart as $item ) {

@@ -1,4 +1,4 @@
-<?
+<?php
 	$company = $site->getCompanyDetails();
 
 	if ($_REQUEST['option_num']) {
@@ -193,7 +193,7 @@
 	?>
   
   </div>
-<?
+<?php
 
 	} else {
 		echo 'rezgo-option-hide'; // no availability, hide this option

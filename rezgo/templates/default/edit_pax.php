@@ -11,7 +11,6 @@
 ?>
 
   <div class="rezgo-edit-pax-content">
-    
       <script>
         var fields_<?php echo $order_id; ?> = new Array();
 				var required_num_<?php echo $order_id; ?> = 0;

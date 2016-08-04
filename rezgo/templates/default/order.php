@@ -11,7 +11,7 @@
       </ol>
     </div>
   
-		<?
+		<?php
       $cart = $site->getCart();
       
       if(!$cart) {
@@ -209,7 +209,7 @@
       
   <?php } // end if(!$cart) ?>
 
-	<?
+	<?php
 		
 		// build 'share this order' link
 		
@@ -254,26 +254,26 @@
 <script>
   jQuery(document).ready(function($) {    
     $('.rezgo-pax-edit-btn').each(function() {
-       
       var order_com = $(this).attr('data-order-com'); 
       var order_item = $(this).attr('data-order-item');
       var cart_id = $(this).attr('data-cart-id'); 
       var book_date = $(this).attr('data-book-date'); 
       
       $.ajax({
-        url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=edit_pax.php?com=' + order_com + '&id=' + order_item + '&order_id=' + cart_id + '&date=' + book_date + '&parent_url=<?php  echo $site->base; ?>',
+        url: '<?php echo admin_url('admin-ajax.php'); ?>',
+        data: {
+          action: 'rezgo',
+          method: 'edit_pax.php?com='+order_com+'&id='+order_item+'&order_id='+cart_id+'&date='+book_date+'&parent_url=<?php echo $site->base; ?>',
+          security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
+        },
         context: document.body,
-        success: function(data) {				
-          
+        success: function(data) {
           $('#pax-edit-' + cart_id).html(data);
-              
         }
-        
-      });	        
-      
+      });
     });	
 
-		$('.rezgo-pax-edit-btn').click(function() {
+		$('.rezgo-pax-edit-btn').on('click',function(){
 			
       var cart_id = $(this).attr('data-cart-id'); 
 			

@@ -12,7 +12,7 @@
 	$trans_num = $site->decode($_REQUEST['trans_num']);
 	
 	// send the user home if they shoulden't be here
-	if(!$trans_num) $site->sendTo($site->base."/booking-not-found");
+	if(!$trans_num) $site->sendTo(get_home_url()."/booking-not-found");
 	// start a session so we can grab the analytics code
 	session_start();
 	
@@ -29,7 +29,7 @@
 
 	<?php echo $site->getTemplate('booking_order'); ?>
   
-  <?
+  <?php
 		$ga_add_transacton = "
 			ga('ecommerce:addTransaction', {
 				'id': '$trans_num',

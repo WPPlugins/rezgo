@@ -1,5 +1,7 @@
-<?
-	require('recaptchalib.php');
+<?php
+  if (!function_exists('_recaptcha_qsencode')) {
+    require($plugin_path.'/recaptchalib.php');
+  }
 
 	if ($_POST['rezgoAction'] == 'contact') {
 		if ($_POST['hp_rezgo'] != '') {
