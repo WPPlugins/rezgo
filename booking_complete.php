@@ -5,8 +5,8 @@
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
 
-	if(isset($_REQUEST['parent_url'])) {
-			$site->base = DIRECTORY_SEPARATOR . $_REQUEST['parent_url'];
+	if (isset($_REQUEST['parent_url'])) {
+			$site->base = DIRECTORY_SEPARATOR . $site->requestStr('parent_url');
 	}
 	// grab and decode the trans_num if it was set
 	$trans_num = $site->decode($_REQUEST['trans_num']);

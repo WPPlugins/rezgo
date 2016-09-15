@@ -9,7 +9,7 @@
 	$site = new RezgoSite();
 
 	if (isset($_REQUEST['parent_url'])) {
-		$site->base = $_REQUEST['parent_url']; // no leading slash
+		$site->base = $site->requestStr('parent_url'); // no leading slash
 	}
 ?>
 

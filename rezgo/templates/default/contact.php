@@ -4,6 +4,9 @@ if (!function_exists('_recaptcha_qsencode')) {
 }
 
 if ($_POST['rezgoAction'] == 'contact') {
+  // NONCE CHECK
+  check_admin_referer('rezgo-nonce');
+  
 	if ($_POST['hp_rezgo'] != '') {
 		$bot_request = TRUE;
 	} else {

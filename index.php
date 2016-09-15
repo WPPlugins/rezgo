@@ -7,7 +7,7 @@
 	$site = new RezgoSite();
 	
 	if(isset($_REQUEST['parent_url'])) {
-			$site->base = DIRECTORY_SEPARATOR . $_REQUEST['parent_url'];
+			$site->base = DIRECTORY_SEPARATOR . $site->requestStr('parent_url');
 	}
 			
 	if($_REQUEST['search'] == 'restore' && $_COOKIE['rezgo_search']) {

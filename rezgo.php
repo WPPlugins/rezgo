@@ -4,7 +4,7 @@
     Plugin Name: Rezgo Online Booking
     Plugin URI: https://wordpress.org/plugins/rezgo/
     Description: Connect WordPress to your Rezgo account and accept online bookings directly on your website.
-    Version: 2.0.9
+    Version: 2.1.0
     Author: Rezgo
     Author URI: http://www.rezgo.com
     License: Modified BSD
