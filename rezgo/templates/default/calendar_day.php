@@ -91,36 +91,75 @@
 			
     </script>
   		
-      <a data-toggle="collapse" data-parent="#rezgo-select-option-<?php echo $option_num.'_'.$sub_option; ?>" data-target="#option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-heading panel-title rezgo-panel-option-link">
+      <a 
+      data-toggle="collapse" 
+      data-parent="#rezgo-select-option-<?php echo $option_num.'_'.$sub_option; ?>" 
+      data-target="#option_<?php echo $option_num.'_'.$sub_option; ?>" 
+      class="panel-heading panel-title rezgo-panel-option-link">
         <div class="rezgo-panel-option"><?php echo utf8_decode($option->option); ?>&nbsp;</div>
       </a>
-			<div id="option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-collapse collapse<?php echo (((count($options) == 1 && $option_num == 1) || $_REQUEST['id'] == (int) $option->uid) ? ' in' : ''); ?>">
+			<div 
+      id="option_<?php echo $option_num.'_'.$sub_option; ?>" 
+      class="panel-collapse collapse<?php echo (((count($options) == 1 && $option_num == 1) || $_REQUEST['id'] == (int) $option->uid) ? ' in' : ''); ?>">
       <div class="panel-body">
 				<?php if ($option->date->availability != 0) { ?>
-        
-        <form class="rezgo-order-form" name="checkout_<?php echo $option_num.'_'.$sub_option; ?>" id="checkout_<?php echo $option_num.'_'.$sub_option; ?>" action="<?php echo $site->base; ?>/order">
-          <input type="hidden" name="add[0][uid]" value="<?php echo $option->uid; ?>" />
-          <input type="hidden" name="add[0][date]" value="<?php echo $_REQUEST['date']; ?>" />
+        <form 
+        class="rezgo-order-form" 
+        name="checkout_<?php echo $option_num.'_'.$sub_option; ?>" 
+        id="checkout_<?php echo $option_num.'_'.$sub_option; ?>" 
+        action="<?php echo $site->base; ?>/order">
+          <input 
+          type="hidden" 
+          name="add[0][uid]" 
+          value="<?php echo $option->uid; ?>" />
+          <input 
+          type="hidden" 
+          name="add[0][date]" 
+          value="<?php echo $_REQUEST['date']; ?>" />
 					<?php if(!$site->getCartState()) { // for no-cart requests, we want to make sure we clear the cart ?>
-          <input type="hidden" name="order" value="clear" />
+          <input 
+          type="hidden" 
+          name="order" 
+          value="clear" />
 					<?php } ?>      
           
-					<?php if($_COOKIE['rezgo_promo']) { ?><input type="hidden" name="promo" value="<?php echo $_COOKIE['rezgo_promo']; ?>"><?php } ?>
-          <?php if($_COOKIE['rezgo_refid_val']) { ?><input type="hidden" name="refid" value="<?php echo $_COOKIE['rezgo_refid_val']; ?>"><?php } ?>
+					<?php if($_COOKIE['rezgo_promo']) { ?>
+            <input 
+            type="hidden" 
+            name="promo" 
+            value="<?php echo $_COOKIE['rezgo_promo']; ?>">
+          <?php } ?>
+          <?php if($_COOKIE['rezgo_refid_val']) { ?>
+            <input 
+            type="hidden" 
+            name="refid" 
+            value="<?php echo $_COOKIE['rezgo_refid_val']; ?>">
+          <?php } ?>
         
           <div class="row"> 
-            <div class="col-xs-12">
-            
+            <div class="col-xs-12">            
             	<?php if (!$site->exists($option->date->hide_availability)) { ?>
-              <span class="rezgo-memo rezgo-availability"><strong>Availability:</strong> <?php echo ($option->date->availability == 0 ? 'full' : (string) $option->date->availability); ?><br /></span>  
+                <span class="rezgo-memo rezgo-availability">
+                  <strong>Availability:</strong> 
+                  <span><?php echo ($option->date->availability == 0 ? 'full' : (string) $option->date->availability); ?></span>
+                  <br />
+                </span>  
               <?php } ?>
             
             	<?php if ($option->duration != '') { ?>
-              <span class="rezgo-memo rezgo-duration"><strong>Duration:</strong> <?php echo (string) $option->duration;?><br /></span>  
+                <span class="rezgo-memo rezgo-duration">
+                  <strong>Duration:</strong> 
+                  <span><?php echo (string) $option->duration;?></span>
+                  <br />
+                </span>  
               <?php } ?>
             
             	<?php if ($option->time != '') { ?>
-              <span class="rezgo-memo rezgo-time"><strong>Time:</strong> <?php echo (string) $option->time;?><br /></span>  
+                <span class="rezgo-memo rezgo-time">
+                  <strong>Time:</strong> 
+                  <span><?php echo (string) $option->time;?></span>
+                  <br />
+                </span>  
               <?php } ?>
                     	
             	<?php $prices = $site->getTourPrices($option);	?>
@@ -135,7 +174,10 @@
 
             	<div class="clearfix">&nbsp;</div>
               
-              <div class="text-danger rezgo-option-error" id="error_text_<?php echo $option_num.'_'.$sub_option; ?>" style="display:none;"></div>
+              <div 
+              class="text-danger rezgo-option-error" 
+              id="error_text_<?php echo $option_num.'_'.$sub_option; ?>" 
+              style="display:none;"></div>
               
               <?php 
 							$total_required = 0;
@@ -143,14 +185,34 @@
 							?>
                 <script>fields_<?php echo $option_num.'_'.$sub_option; ?>['<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>'] = <?php echo (($price->required) ? 1 : 0); ?>;</script>
                             
-                <div class="form-group row">
-                
+                <div class="form-group row">                
                   <div class="col-md-3 col-xs-4 max-80">
-                  	<input type="number" name="add[0][<?php echo $price->name; ?>_num]" value="<?php echo $_REQUEST[$price->name.'_num']; ?>" id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="form-control input-sm" id="" placeholder="">
+                  	<input 
+                    type="number" 
+                    name="add[0][<?php echo $price->name; ?>_num]" 
+                    value="<?php echo $_REQUEST[$price->name.'_num']; ?>" 
+                    id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" 
+                    class="form-control input-sm" 
+                    id="" 
+                    placeholder="">
                   </div>
-                  <label for="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="col-xs-8 control-label rezgo-label-margin rezgo-label-padding-left">
-                  	x&nbsp;<?php echo utf8_decode($price->label); ?><?php echo (($price->required && $site->getTourRequired()) ? ' <em><i class="fa fa-asterisk"></i></em>' : ''); ?> 
-                  	<span class="rezgo-pax-price">(&nbsp;<?php if($site->exists($price->base)) { ?><span class="discount"><?php echo $site->formatCurrency($price->base); ?></span> <?php } ?><?php echo $site->formatCurrency($price->price); ?>&nbsp;)</span>
+
+                  <label 
+                  for="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" 
+                  class="col-xs-8 control-label rezgo-label-margin rezgo-label-padding-left">
+                  	<span>x&nbsp;</span>
+                    <span><?php echo utf8_decode($price->label); ?></span>
+                    <?php if ($price->required && $site->getTourRequired()) { ?>
+                      <em>&nbsp;<i class="fa fa-asterisk"></i></em>
+                    <?php } ?>
+                  	<span class="rezgo-pax-price">
+                      <span>(&nbsp;</span>
+                      <?php if ($site->exists($price->base)) { ?>
+                        <span class="discount"><?php echo $site->formatCurrency($price->base); ?></span>
+                      <?php } ?>
+                      <span><?php echo $site->formatCurrency($price->price); ?></span>
+                      <span>&nbsp;)</span>
+                    </span>
                   </label>
                 </div> <!-- //  form-group -->
                              

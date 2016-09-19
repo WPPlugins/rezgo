@@ -1,5 +1,4 @@
 <?php
-
 $site = new RezgoSite($_REQUEST['sec']);
 
 if(!$site->config('REZGO_HIDE_HEADERS')) {
@@ -9,7 +8,5 @@ if(!$site->config('REZGO_HIDE_HEADERS')) {
 	header('Content-Type: text/html; charset=utf-8');
 	
 	echo $site->getHeader();
-
 }
-
 ?>

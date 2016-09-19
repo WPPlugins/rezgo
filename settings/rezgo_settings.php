@@ -88,6 +88,7 @@ function rezgo_plugin_scripts_and_styles(){
   $jsJquerySelect = $path.'rezgo/templates/default/js/jquery.selectboxes.js';
   $jsCalendar = $path.'rezgo/templates/default/js/responsive-calendar.min.js';
   $jsMapAPI = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyDkCWu6MoROFlsRGoqFj-AXPEApsVjyTiA&sensor=false&libraries=places';
+  $jsBarcode = $path.'rezgo/templates/default/js/JsBarcode.all.min.js';
 
   // CSS FILES
   $cssBootstrap = $path.'rezgo/templates/default/css/bootstrap.min.css';
@@ -98,6 +99,7 @@ function rezgo_plugin_scripts_and_styles(){
   
   // ENQUEUES
   wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
+  wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
   
   if (isset($_REQUEST['rezgo'])) {
     wp_enqueue_style( 'css-bootstrap', $cssBootstrap );
@@ -108,21 +110,6 @@ function rezgo_plugin_scripts_and_styles(){
 
   if (!isset($_REQUEST['mode'])) {
     return;
-  }
-  
-  $arr = array(
-    'booking_payment',
-    'page_book',
-    'booking_complete',
-    'booking_complete_print',
-    'page_details',
-    'index',
-    'page_order',
-    'page_terms'
-  );
-  
-  if (in_array($_REQUEST['mode'],$arr)) {
-    wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
   }
   
   $arr = array(
@@ -142,11 +129,15 @@ function rezgo_plugin_scripts_and_styles(){
     wp_enqueue_script( "js-calendar", $jsCalendar);
   }
   
+  if ($_REQUEST['mode'] == 'booking_voucher') {
+    wp_enqueue_script( "js-barcode", $jsBarcode);
+  }
+  
   $arr = array(
     'page_details',
-    'contact'
+    'page_contact'
   );
-    
+  
   if (in_array($_REQUEST['mode'],$arr)) {
     wp_enqueue_script( "js-map-api", $jsMapAPI);
   }

@@ -15,36 +15,40 @@ function rezgo_iframe($args) {
     }
 		
     parse_str($wp->matched_query, $matched_query);
+
     foreach($matched_query as $k => $v) {
-        $_REQUEST[$k] = urldecode($v);
+      $_REQUEST[$k] = urldecode($v);
     }
 
-    if(empty($_REQUEST['mode'])){
-        $_REQUEST['mode'] = 'index';
+    if (empty($_REQUEST['mode'])){
+      $_REQUEST['mode'] = 'index';
     }
 
     if($args) {
-        foreach($args as $k => $v) {
-            if(!$_REQUEST[$k]) {
-                $_REQUEST[$k] = $v;
-            }
+      foreach($args as $k => $v) {
+        if(!$_REQUEST[$k]) {
+          $_REQUEST[$k] = $v;
         }
+      }
     }
 		
 		// after parsing shortcode vars, catch rezgo_page and set mode if true
 		// only override to details if mode is currently index
-		if (isset($_REQUEST['rezgo_page']) && $_REQUEST['rezgo_page'] == 'tour_details' && $_REQUEST['mode'] == 'index') {
-				$_REQUEST['mode'] = 'page_details';
+		if (
+    isset($_REQUEST['rezgo_page']) && 
+    $_REQUEST['rezgo_page'] == 'tour_details' && 
+    $_REQUEST['mode'] == 'index'
+    ) {
+			$_REQUEST['mode'] = 'page_details';
 		}
 
     rezgo_include_file('frame.php', array(
-        'wp_current_page' => $wp_current_page
+      'wp_current_page' => $wp_current_page
     ));
 		
 }
 
 function rezgo_add_rewrite_rules($wp_rewrite) {
-
     $new_rules = array (
         // tour details page (general)
         '(.+?)/details/([0-9]+)/([^\/]+)/?$'
@@ -77,6 +81,9 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 
         '(.+?)/complete/([^\/]*)/?$'
         => 'index.php?pagename=$matches[1]&mode=booking_complete&trans_num=$matches[2]',
+        
+        '(.+?)/voucher/([^\/]*)/?$'
+        => 'index.php?pagename=$matches[1]&mode=booking_voucher&trans_num=$matches[2]',
 
         '(.+?)/terms/?$'
         => 'index.php?pagename=$matches[1]&mode=page_terms',
@@ -95,7 +102,6 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 add_filter( 'template_include', 'rezgo_no_theme' ); 
 
 function rezgo_no_theme( $template ) {
-	
 	global $wp;
 	
 	parse_str($wp->matched_query, $matched_query);
@@ -106,6 +112,4 @@ function rezgo_no_theme( $template ) {
 	} else {
 		return $template;
 	}
-	
-	
 }

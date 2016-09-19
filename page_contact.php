@@ -5,6 +5,10 @@
 	  
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
+  
+  if (!function_exists('_recaptcha_qsencode')) {
+    require('recaptchalib.php');
+  }
 ?>
 
 <?php echo $site->getTemplate('frame_header'); ?>

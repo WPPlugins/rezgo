@@ -241,7 +241,13 @@
 	<?php if($site->getCartState() && count($cart)) { ?>
     <a href="javascript:void(0);" id="rezgo-share-order">
     <i class="fa fa-share-alt-square"></i>&nbsp;share this order</a><br />
-    <input type="text" id="rezgo-order-url" style="display:none;" class="form-control" onclick="this.select();" value="<?php echo $order_share_link; ?>" />
+    <input 
+    type="text" 
+    id="rezgo-order-url" 
+    style="display:none;" 
+    class="form-control" 
+    onclick="this.select();" 
+    value="<?php echo $order_share_link; ?>" />
   <?php } ?>  
   
   

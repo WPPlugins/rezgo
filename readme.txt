@@ -4,13 +4,13 @@ Donate link: http://www.rezgo.com/
 Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
 Requires at least: 3.0.0
 Tested up to: 4.5.3
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
 == Description ==
 
-> This plugin is completely free to use, but it requires a Rezgo account.  <a href="http://www.rezgo.com">Try Rezgo today</a> and experience the world's best hosted tour and activity booking platform.
+> This plugin is completely free to use, but it requires a Rezgo account. <a href="http://www.rezgo.com">Try Rezgo today</a> and experience the world's best hosted tour and activity booking platform.
 
 **Rezgo** is a cloud based software as a service booking system that
 gives tours, activities, events, and attraction businesses the ability to manage their 
@@ -167,6 +167,9 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 2.1.1 =
+* general security fixes
 
 = 2.1.0 =
 * general security fixes
