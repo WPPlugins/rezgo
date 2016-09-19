@@ -53,7 +53,7 @@ ob_start();
 
 define('REZGO_PLUGIN_NAME', 'rezgo-online-booking-new');
 define('REZGO_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('REZGO_PLUGIN_VERSION', '2.1.1');
+define('REZGO_PLUGIN_VERSION', '2.1.2');
 
 require_once('rezgo_service_functions.php');
 require_once('rezgo_plugin_logic.php');
