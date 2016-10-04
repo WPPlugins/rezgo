@@ -11,14 +11,12 @@
  * http://opensource.org/licenses/cpl.php
  *
  */
-$arr = array();
 
 // CONFIG SETTINGS
 $paypal[image_url]                = '';
 $paypal[notify_url]               = 'rezgo/php_paypal/ipn/ipn.php';
 $paypal[return_method]            = '2'; //1=GET 2=POST
 $paypal[lc]                       = 'US';
-$arr = array_push($arr, 'business', 'site_url', 'cancel_url', 'encoded_transaction_id', 'currency_code');
 
 // PAYPAL ENVIRONMENT
 $paypal[url]                      = 'https://www.paypal.com/cgi-bin/webscr';
@@ -37,30 +35,55 @@ $paypal[display_comment]          = '1'; //''=yes 1=no
 
 // PRODUCTS SETTINGS
 $paypal[edit_quantity]            = ''; //1=yes ''=no
-$arr = array_push($arr, 'item_name', 'item_number', 'amount', 'on0', 'os0', 'on1', 'os1', 'quantity', 'item_number', 'tax');
 
 // SHIPPING AND TAXES
 $paypal[shipping_amount_per_item] = '';
 $paypal[handling_amount]          = '';
-$arr = array_push($arr, 'shipping_amount', 'custom');
-
-// CUSTOMER SETTINGS
-$arr = array_push($arr, 'firstname', 'lastname', 'address1', 'address2', 'city', 'state', 'country', 'zip', 'email', 'phone', 'phone2', 'phone3');
 
 // POST DATA SANITIZATION
+$arr = array(
+  'business', 
+  'site_url', 
+  'cancel_url', 
+  'encoded_transaction_id', 
+  'currency_code',
+  'item_name', 
+  'item_number', 
+  'amount', 
+  'on0', 
+  'os0', 
+  'on1', 
+  'os1', 
+  'quantity', 
+  'item_number', 
+  'tax',
+  'firstname', 
+  'lastname', 
+  'address1', 
+  'address2', 
+  'city', 
+  'state', 
+  'country', 
+  'zip', 
+  'email', 
+  'phone', 
+  'phone2', 
+  'phone3',
+  'shipping_amount', 
+  'custom'
+);
+
 foreach ($arr as $val) {
   $paypal[$val] = '';
 
   if (isset($_POST[$val])) {
-    $paypal[$val] = sanitize_text_field($_POST[$val]);
+    $paypal[$val] = mysql_real_escape_string($_POST[$val]);
   }
   
-  if ($val == 'site_url') {
+  if ($val == 'site_url') {    
     if (isset($_POST['domain'])) {
-      $domainUrl = 'https://' . $_POST['domain'] . '/';
-      if (filter_var($domainUrl, FILTER_VALIDATE_URL)) {
-        $paypal['site_url'] = $domainUrl;
-      }
+      $domain = mysql_real_escape_string($_POST['domain']);
+      $paypal['site_url'] = mysql_real_escape_string('https://'.$domain.'/');
     }
   }
   
@@ -74,7 +97,7 @@ foreach ($arr as $val) {
 
   if ($val == 'encoded_transaction_id') {
     if (isset($_POST[encoded_transaction_id])) {
-      $paypal[success_url] = 'complete/' . sanitize_text_field($_POST[encoded_transaction_id]);
+      $paypal[success_url] = 'complete/' . mysql_real_escape_string($_POST[encoded_transaction_id]);
     }
   }
   
@@ -90,13 +113,13 @@ foreach ($arr as $val) {
 
   if ($val == 'custom') {
     if (isset($_POST['paypal_signature'])) {
-      $paypal[$val] = sanitize_text_field($_POST['paypal_signature']);
+      $paypal[$val] = mysql_real_escape_string($_POST['paypal_signature']);
     }
   }
   
   if ($val == 'email') {
     if (isset($_POST[$val])) {
-      $paypal[$val] = sanitize_email($_POST[$val]);
+      $paypal[$val] = mysql_real_escape_string($_POST[$val]);
     }
     
   }

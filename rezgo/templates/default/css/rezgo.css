@@ -70,6 +70,10 @@ and (max-device-width : 480px) {
 	.rezgo-payment-terms {
 		padding-left:5px !important;
 	}
+	.rezgo-payment-terms #agree_terms {
+	  float: none;
+    display: inline-block;
+	}
 	#rezgo-book-terms .help-block {
 	}
   .rezgo-right-wrp {
@@ -478,16 +482,19 @@ p.rezgo-list-price {
 	border:1px solid #DDD;
 	margin:0px 15px 10px 15px;
 }
-.rezgo-edit-pax-content {    
+.rezgo-edit-pax-content {
 	padding: 20px;
 	position: relative;
 }
-.rezgo-edit-pax-content a {    
+.rezgo-edit-pax-content a {
 	font-size:14px;
 	text-decoration:underline;
 	display: inline-block;
 	vertical-align: bottom;
 	cursor:pointer;
+}
+.rezgo-edit-pax-content .cta {
+  margin-bottom: 0;
 }
 #rezgo-cart-list {
 	border: 1px solid #ddd;
@@ -552,12 +559,22 @@ p.rezgo-list-price {
 }
 /* rezgo detail panel */
 .rezgo-social-box {
-	padding:10px 0 0px 0px;
-	margin:16px -9px 14px 0;
-	float:right;
+  display: block;
+	margin: 26px 0 0;
+}
+#rezgo-social-links {
+  display: block;
+  text-align: right;
+  font-size: 0;
 }
 #rezgo-social-links a {
-	text-decoration:none;
+	text-decoration: none;
+  display: inline-block;
+  vertical-align: top;
+  margin-left: 6px;
+}
+#rezgo-social-links a .fa {
+  display: block;
 }
 #rezgo-social-links .popover-content {
 	font-size: 18px;
@@ -645,11 +662,11 @@ p.rezgo-list-price {
 	color:#888;
 }
 .rezgo-cart-link {
-	font-size:16px;
+	font-size:14px;
 	font-weight:300;
 	float:right;
 	margin-top:26px;
-	padding:5px 8px;
+	padding:6px 8px;
 	background: #336699;
 	border-radius: 4px !important;
 }

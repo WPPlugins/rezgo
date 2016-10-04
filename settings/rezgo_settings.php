@@ -43,7 +43,7 @@ function rezgo_plugin_menu(){
 function rezgo_ajax(){
   global $site;
   $site = new RezgoSite();
-  $method = $_REQUEST['method'];
+  $method = sanitize_text_field($_REQUEST['method']);
   $get = '';
   if (preg_match('/(.+)(\?com=.+)/', $method, $matches)) {
     if (isset($matches[1])) {

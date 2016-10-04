@@ -24,9 +24,9 @@ function rezgo_iframe($args) {
       $_REQUEST['mode'] = 'index';
     }
 
-    if($args) {
+    if ($args) {
       foreach($args as $k => $v) {
-        if(!$_REQUEST[$k]) {
+        if (!$_REQUEST[$k]) {
           $_REQUEST[$k] = $v;
         }
       }

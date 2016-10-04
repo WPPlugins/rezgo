@@ -1,4 +1,4 @@
-<?php $split = explode(",", $_REQUEST[trans_num]); ?>
+<?php $split = explode(",", sanitize_text_field($_REQUEST[trans_num])); ?>
 
 <style>
   .powered-by-link {
@@ -218,18 +218,6 @@
       </div>
 		<?php	} ?>
   <?php } ?>
-
-  <div class="h6 pull-right clearfix">
-    <a 
-    href="http://www.rezgo.com/features/online-booking/" 
-    title="Powering Tour and Activity Businesses Worldwide" 
-    class="powered-by-link">
-      <span>Online bookings powered by </span>
-      <span 
-      style='background-image: url(<?php echo $site->path; ?>/img/rezgo-logo.svg);'
-      class='powered-by'>Rezgo</span>
-    </a>
-  </div>
 
   <?php if (count($split) > 1) { ?>
 		<div class="col-xs-12" style="border-top:1px solid #CCC; page-break-after: always;"></div>

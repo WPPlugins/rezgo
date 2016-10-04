@@ -5,10 +5,28 @@
 
 <div class="container-fluid rezgo-container">
   <?php
-    $option = (isset($_REQUEST['option']) && trim($_REQUEST['option'])) ? '&f[uid]=' . $_REQUEST['option'] : '';
-    $date = isset($_REQUEST['date']) ? '&d=' . $_REQUEST['date'] : '';
-    $com = isset($_REQUEST['com']) ? $_REQUEST['com'] : '';
-    $items = $site->getTours('t=com&q=' . $com .  $option . $date );
+    if (isset($_REQUEST['option']) && trim($_REQUEST['option'])) {
+      $option = '&f[uid]=' . sanitize_text_field($_REQUEST['option']);
+    } 
+    else {
+      $option = '';
+    }
+
+    if (isset($_REQUEST['date'])) {
+      $date = '&d=' . sanitize_text_field($_REQUEST['date']);
+    } 
+    else {
+      $date = '';
+    }
+    
+    if (isset($_REQUEST['com'])) {
+      $com = sanitize_text_field($_REQUEST['com']);
+    }
+    else {
+      $com = '';
+    }
+
+    $items = $site->getTours('t=com&q='.$com.$option.$date);
   ?>
   
   <?php if (!$items) { ?>
@@ -21,15 +39,15 @@
     <?php	
     	function date_sort($a, $b) {
     		if ($a['start_date'] == $b['start_date']) {
-    				return 0;
+    			return 0;
     		}
     		return ($a['start_date'] < $b['start_date']) ? -1 : 1;
     	}
 	
     	function recursive_array_search($needle,$haystack) {
-    			foreach($haystack as $key=>$value) {
+    			foreach ($haystack as $key=>$value) {
     					$current_key=$key;
-    					if($needle===$value OR (is_array($value) && recursive_array_search($needle,$value) !== false)) {
+    					if ($needle===$value OR (is_array($value) && recursive_array_search($needle,$value) !== false)) {
     							return $current_key;
     					}
     			}
@@ -42,7 +60,7 @@
 	
     	$item_count = 1;
 	
-    	foreach( $items as $item ) {
+    	foreach ($items as $item) {
     		$site->readItem($item);
 		
     		// check if single dates or calendar
@@ -100,9 +118,13 @@
     	$open_cal_day = date('Y-m-d', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
 	
     	// get the available dates
-    	$site->getCalendar($item->uid, $_REQUEST['date']); 
+    	$site->getCalendar(
+        $item->uid, 
+        sanitize_text_field($_REQUEST['date'])
+      ); 
 	
     	$cal_day_set = FALSE;
+
     	$calendar_events = '';
     
     	foreach ( $site->getCalendarDays() as $day ) {
@@ -121,7 +143,7 @@
         }
 		
     		if ($_REQUEST['date']) {
-    			$request_date = strtotime($_REQUEST['date']);
+    			$request_date = strtotime(sanitize_text_field($_REQUEST['date']));
     			$calendar_start = date('Y-m', $request_date);
     			$start_day =  date('j', $request_date);
     			$open_cal_day =  date('Y-m-d', $request_date);
@@ -151,32 +173,69 @@
 
   	  <div class="col-md-4 col-sm-5 col-xs-12">
   	    <div class="row">
-  	      <div class="col-xs-5 col-sm-6">&nbsp;
-  					<?php if ($site->getCartState()) {
-  	          $cart = $site->getCart();
-  	          if ($cart) {
-  							echo '<a class="rezgo-cart-link badge pull-left" href="'.$site->base.'/order"><i class="fa fa-shopping-cart"></i>&nbsp;<span class="hidden-xs">'.count($cart).' item'.((count($cart) > 1) ? 's' : '').' in </span>order<span class="visible-xs-inline"> ('.count($cart).')</span></a>';
-  	        	}
-  					} ?>      
+  	      <div class="col-xs-12 col-sm-6">
+            <span>&nbsp;</span>
+
+  					<?php if ($site->getCartState()) { ?>
+  	          <?php $cart = $site->getCart(); ?>
+
+  	          <?php if ($cart) { ?>
+  							<a 
+                class="rezgo-cart-link badge pull-left" 
+                href="<?php echo $site->base; ?>/order">
+                  <i class="fa fa-shopping-cart"></i>
+                  <span class='hidden-xs'>
+                    <span>&nbsp;</span>
+                    <span><?php echo count($cart).' item'.((count($cart) > 1) ? 's' : ''); ?></span>
+                    <span> in order</span>
+                  </span>
+                  <span class="hidden-sm hidden-md hidden-lg">(<?php echo count($cart); ?>)</span>
+                </a>
+              <?php } ?>
+  					<?php } ?>      
   	      </div>
       
-  	      <div class="col-xs-7 col-sm-6">
+  	      <div class="col-xs-12 col-sm-6">
   		      <div class="rezgo-social-box">
   			      <span id="rezgo-social-links">
-                <a href="javascript:void(0);" title="Pin this on Pinterest" id="social_pinterest" onclick="window.open('http://www.pinterest.com/pin/create/button/?url=<?php echo urlencode('http://'.$_SERVER['HTTP_HOST'].$site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item)); ?>&media=<?php echo $pinterest_img_path; ?>&description=<?php echo urlencode($item->item).'%0A'.urlencode(strip_tags($item->details->overview)); ?>','pinterest','location=0,status=0,scrollbars=1,width=750,height=320');"><i class="fa fa-pinterest-square" id="pinterest_icon">&nbsp;</i></a>
-                <a href="javascript:void(0);" title="Share this on Twitter" id="social_twitter" onclick="window.open('http://twitter.com/share?text=<?php echo urlencode('I found this great thing to do! "'.$item->item.'"'); ?>&url=' + escape(top.location.href)<?php  if($site->exists($site->getTwitterName())) { ?> + '&via=<?php echo $site->getTwitterName(); ?>'<?php } ?>,'tweet','location=1,status=1,scrollbars=1,width=500,height=350');"><i class="fa fa-twitter-square" id="social_twitter_icon">&nbsp;</i></a>
-                <a href="javascript:void(0);" title="Share this on Facebook" id="social_facebook" onclick="window.open('http://www.facebook.com/sharer.php?u=' + escape(top.location.href) + '&t=<?php echo urlencode($item->item); ?>','facebook','location=1,status=1,scrollbars=1,width=600,height=400');"><i class="fa fa-facebook-square" id="social_facebook_icon">&nbsp;</i></a>
-                <a href="javascript:void(0);" id="social_url" data-toggle="popover" data-ajaxload="<?php echo $site->ajax_url; ?>/shorturl_ajax.php?url=<?php echo  urlencode('http://'.$_SERVER['HTTP_HOST'].$site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item)) ?>"><i class="fa fa-share-alt-square" id="social_url_icon">&nbsp;</i></a>
+                <a 
+                href="javascript:void(0);" 
+                title="Pin this on Pinterest" 
+                id="social_pinterest" 
+                onclick="window.open('http://www.pinterest.com/pin/create/button/?url=<?php echo urlencode('http://'.$_SERVER['HTTP_HOST'].$site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item)); ?>&media=<?php echo $pinterest_img_path; ?>&description=<?php echo urlencode($item->item).'%0A'.urlencode(strip_tags($item->details->overview)); ?>','pinterest','location=0,status=0,scrollbars=1,width=750,height=320');">
+                  <i class="fa fa-pinterest-square" id="pinterest_icon"></i>
+                </a>
+                <a 
+                href="javascript:void(0);" 
+                title="Share this on Twitter" 
+                id="social_twitter" 
+                onclick="window.open('http://twitter.com/share?text=<?php echo urlencode('I found this great thing to do! "'.$item->item.'"'); ?>&url=' + escape(top.location.href)<?php if($site->exists($site->getTwitterName())) { ?> + '&via=<?php echo $site->getTwitterName(); ?>'<?php } ?>,'tweet','location=1,status=1,scrollbars=1,width=500,height=350');">
+                  <i class="fa fa-twitter-square" id="social_twitter_icon"></i>
+                </a>
+                <a 
+                href="javascript:void(0);" 
+                title="Share this on Facebook" 
+                id="social_facebook" 
+                onclick="window.open('http://www.facebook.com/sharer.php?u=' + escape(top.location.href) + '&t=<?php echo urlencode($item->item); ?>','facebook','location=1,status=1,scrollbars=1,width=600,height=400');">
+                  <i class="fa fa-facebook-square" id="social_facebook_icon"></i>
+                </a>
+                <a 
+                href="javascript:void(0);" 
+                id="social_url" 
+                data-toggle="popover" 
+                data-ajaxload="<?php echo $site->ajax_url; ?>/shorturl_ajax.php?url=<?php echo  urlencode('http://'.$_SERVER['HTTP_HOST'].$site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item)) ?>">
+                  <i class="fa fa-share-alt-square" id="social_url_icon"></i>
+                </a>
   			      </span>		      
   		      </div>
   	      </div>
   	    </div>
-  	  </div><!-- //  promocode/cart -->
-    </div><!-- //  row title / mini cart -->
+  	  </div>
+    </div>
 
     <div class="row">
     	<div class="col-md-8 col-sm-7 col-xs-12 rezgo-left-wrp">
-  			<?php  if($media_count > 0) { ?>
+  			<?php if($media_count > 0) { ?>
     	    <div id="rezgo-img-carousel" class="carousel slide" data-ride="carousel">    
     	      <ol class="carousel-indicators">
     	      	<?php echo $indicators; ?>
@@ -191,13 +250,13 @@
     	        <span class="glyphicon glyphicon-chevron-right"></span>
     	      </a>
     	    </div><!-- // #rezgo-img-carousel -->
-  	    <?php  } ?>
+  	    <?php } ?>
     	</div>
-	
+
     	<div class="col-md-4 col-sm-5 col-xs-12 rezgo-right-wrp pull-right">
-  		  <?php  if ( $non_single_dates > 0 || $single_dates > 10 ) { ?>
+  		  <?php if ( $non_single_dates > 0 || $single_dates > 10 ) { ?>
     		  <div class="hidden visible-xs">&nbsp;</div>
-	  
+	        <!-- CALENDAR -->
     		  <div class="rezgo-calendar-wrp">
     		    <div class="rezgo-calendar-header">
     		      <span>Choose a Date</span>
@@ -209,7 +268,7 @@
     		          <h4><span data-head-year></span> <span data-head-month></span></h4>
     		          <a class="pull-right" data-go="next"><div class="glyphicon glyphicon-chevron-right"></div></a>
     		        </div>
-    		        <?php  if ($company->start_week == 'mon') { ?>
+    		        <?php if ($company->start_week == 'mon') { ?>
                 <div class="day-headers">
     		          <div class="day header">Mon</div>
     		          <div class="day header">Tue</div>
@@ -219,7 +278,7 @@
     		          <div class="day header">Sat</div>
     		          <div class="day header">Sun</div>
     		        </div>
-                <?php  } else { ?>
+                <?php } else { ?>
     		        <div class="day-headers">
     		          <div class="day header">Sun</div>
     		          <div class="day header">Mon</div>
@@ -229,7 +288,7 @@
     		          <div class="day header">Fri</div>
     		          <div class="day header">Sat</div>
     		        </div>
-                <?php  } ?>
+                <?php } ?>
     		        <div class="days" data-group="days"></div>
     		      </div>
     		      <div class="rezgo-calendar-legend">                
@@ -247,29 +306,9 @@
     		        <!-- ajax script will be inserted here -->
     		      </div>
     		    </div>
-    				<?php  if(!$site->isVendor()) { ?>
-            <div id="rezgo-details-promo"><!-- hidden by default -->
-              <div class="rezgo-form-group-short">
-              <?php  if (!isset($_SESSION['rezgo_promo'])) { ?>
-                <form class="form-inline" id="rezgo-promo-form" role="form" action="<?php echo $_SERVER['HTTP_REFERER']; ?>?promo=">
-                  <label for="rezgo-promo-code"><i class="fa fa-tags"></i>&nbsp;<span class="rezgo-promo-label"><span>Promo code</span></span></label>&nbsp;
-                  <div class="input-group">
-                  <input type="text" class="form-control" id="rezgo-promo-code" name="promo" placeholder="Enter Promo Code" value="<?php echo (isset($_SESSION['rezgo_promo']) ? $_SESSION['rezgo_promo'] : ''); ?>" />
-                  <span class="input-group-btn"><button class="btn rezgo-btn-default" type="submit">Apply</button></span>
-                  </div>
-                </form>
-              <?php  } else { ?>
-                <label for="rezgo-promo-code"><i class="fa fa-tags"></i>&nbsp;<span class="rezgo-promo-label"><span>Promo code</span></span></label>&nbsp;
-                <span id="rezgo-promo-value"><?php echo $_SESSION['rezgo_promo']; ?></span>&nbsp;
-                <a id="rezgo-promo-clear" class="btn rezgo-btn-default btn-sm" href="<?php echo $_SERVER['HTTP_REFERER']; ?>/?promo=" target="_top">clear</a>
-              <?php  } ?>
-              </div>
-            </div>
-            <?php  } ?>
     		  </div>
-  		  <?php  } else { ?>
+  		  <?php } else { ?>
           <!-- CALENDAR -->
-
     		  <div class="rezgo-calendar-wrp">
     				<?php $opt = 1; // pass an option counter to calendar day ?> 
             <?php foreach ($calendar_options as $option) { ?>
@@ -304,23 +343,41 @@
               <?php $opt++; ?>
             <?php } // end foreach ($calendar_options) ?>
           </div>
-
+          <!-- MEMO -->
     		  <div id="rezgo-calendar-memo"></div>
-
-    		  <!-- // single day booking -->
-  		  <?php  } // end if ( $non_single_dates > 0 ) ?>
+  		  <?php } // end if ( $non_single_dates > 0 ) ?>
+        
+        <!-- PROMO -->
+				<?php if (!$site->isVendor()) { ?>
+          <div id="rezgo-details-promo"><!-- hidden by default -->
+            <div class="rezgo-form-group-short">
+            <?php if (!isset($_SESSION['rezgo_promo'])) { ?>
+              <form class="form-inline" id="rezgo-promo-form" role="form" action="<?php echo $_SERVER['HTTP_REFERER']; ?>?promo=">
+                <label for="rezgo-promo-code"><i class="fa fa-tags"></i>&nbsp;<span class="rezgo-promo-label"><span>Promo code</span></span></label>&nbsp;
+                <div class="input-group">
+                <input type="text" class="form-control" id="rezgo-promo-code" name="promo" placeholder="Enter Promo Code" value="<?php echo (isset($_SESSION['rezgo_promo']) ? $_SESSION['rezgo_promo'] : ''); ?>" />
+                <span class="input-group-btn"><button class="btn rezgo-btn-default" type="submit">Apply</button></span>
+                </div>
+              </form>
+            <?php } else { ?>
+              <label for="rezgo-promo-code"><i class="fa fa-tags"></i>&nbsp;<span class="rezgo-promo-label"><span>Promo code</span></span></label>&nbsp;
+              <span id="rezgo-promo-value"><?php echo $_SESSION['rezgo_promo']; ?></span>&nbsp;
+              <a id="rezgo-promo-clear" class="btn rezgo-btn-default btn-sm" href="<?php echo $_SERVER['HTTP_REFERER']; ?>/?promo=" target="_top">clear</a>
+            <?php } ?>
+            </div>
+          </div>
+        <?php } ?>
     	</div>
-	
+
   		<div class="col-md-8 col-sm-7 col-xs-12 rezgo-left-wrp pull-left" id="rezgo-details">
-	  
-        <?php  if($site->exists($item->details->highlights)) { ?>
+        <?php if ($site->exists($item->details->highlights)) { ?>
           <div class="rezgo-tour-highlights"><?php echo $item->details->highlights; ?></div>
-        <?php  } ?>
-    
+        <?php } ?>
+
   		  <div class="rezgo-tour-description">
-  		  	<?php  if($site->exists($item->details->overview)) { ?>
+  		  	<?php if($site->exists($item->details->overview)) { ?>
   		    	<div class="lead" id="rezgo-tour-overview"><?php echo $item->details->overview; ?></div>
-  		    <?php  } ?>
+  		    <?php } ?>
 	      
   	      <?php
   					unset($location);
@@ -355,16 +412,16 @@
               <label id="rezgo-provided-by-label"><span>Provided by:&nbsp;</span></label>
               <a href="<?php echo $site->base; ?>/supplier/<?php echo $item->cid; ?>"><?php echo $site->getCompanyName($item->cid); ?></a>
             </div>
-          <?php  } ?>   
+          <?php } ?>   
   			</div>
-	  
-  		  <?php if(!$site->config('REZGO_MOBILE_XML')) {
+        
+  		  <?php if (!$site->config('REZGO_MOBILE_XML')) {
   					// add 'in' class to expand collapsible for non-mobile devices
-  					$mclass = ' in';
+  					$mclass = 'in';
   			}	?>
 
   	    <div class="panel-group rezgo-desc-panel" id="rezgo-tour-panels">
-  				<?php  if($site->exists($item->details->itinerary)) { ?>
+  				<?php if($site->exists($item->details->itinerary)) { ?>
   					<div class="panel panel-default rezgo-panel" id="rezgo-panel-itinerary">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -375,13 +432,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="itinerary" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="itinerary" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->itinerary; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->pick_up)) { ?>
+  				<?php if($site->exists($item->details->pick_up)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-pickup">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -392,13 +449,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="pickup" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="pickup" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->pick_up; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->drop_off)) { ?>
+  				<?php if($site->exists($item->details->drop_off)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-dropoff">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -409,13 +466,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="dropoff" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="dropoff" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->drop_off; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->bring)) { ?>
+  				<?php if($site->exists($item->details->bring)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-thingstobring">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -426,13 +483,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="thingstobring" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="thingstobring" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->bring; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->inclusions)) { ?>
+  				<?php if($site->exists($item->details->inclusions)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-inclusion">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -443,13 +500,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="inclusion" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="inclusion" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->inclusions; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->exclusions)) { ?>
+  				<?php if($site->exists($item->details->exclusions)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-exclusion">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -460,13 +517,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="exclusion" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="exclusion" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->exclusions; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->description)) { ?>
+  				<?php if($site->exists($item->details->description)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-addinfo">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -477,13 +534,13 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="addinfo" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="addinfo" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->description; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
 
-  				<?php  if($site->exists($item->details->cancellation)) { ?>
+  				<?php if($site->exists($item->details->cancellation)) { ?>
   		    	<div class="panel panel-default rezgo-panel" id="rezgo-panel-cancellation">
   						<div class="panel-heading rezgo-section">
   							<h4 class="panel-title">
@@ -494,23 +551,22 @@
   								</a>
   							</h4>
   						</div>
-  						<div id="cancellation" class="panel-collapse collapse<?php echo $mclass; ?>">
+  						<div id="cancellation" class="panel-collapse collapse <?php echo $mclass; ?>">
   						<div class="panel-body rezgo-panel-body"><?php echo $item->details->cancellation; ?></div>
   						</div>
   					</div>
-  				<?php  } ?>
+  				<?php } ?>
           
             
             
           <?php
-          
           if (count($item->details->specifications->specification) >= 1) {
             $s=1;
+
             foreach ($item->details->specifications->specification as $spec) { 
             
-            $spec_id = $site->seoEncode($spec->name);
+              $spec_id = $site->seoEncode($spec->name);
           ?>
-              
             <div class="panel panel-default rezgo-panel rezgo-spec-panel" id="rezgo-spec-<?php echo $spec_id; ?>">
               <div class="panel-heading rezgo-section">
                 <h4 class="panel-title">
@@ -521,18 +577,16 @@
                   </a>
                 </h4>
               </div>
-              <div id="spec-<?php echo $s; ?>" class="panel-collapse collapse<?php echo $mclass; ?>">
+              <div id="spec-<?php echo $s; ?>" class="panel-collapse collapse <?php echo $mclass; ?>">
               <div class="panel-body rezgo-panel-body"><?php echo $spec->value; ?></div>
               </div>
-            </div>             
-              
+            </div>
           <?	
               $s++;
             } // end specifications
           } // end if (count)
           ?>
-          
-        
+
           <?php
             // $ta_key
             // ta-ratings/s1.0-MCID-0.gif
@@ -540,15 +594,11 @@
             // http://api.tripadvisor.com/api/partner/2.0/location/258705?key=$ta_key
           ?>  
         
-          <?php if($company->tripadvisor_url != '') { 
-          
-                $ta_id = (string) $company->tripadvisor_url;
-                $ta_api_url = 'http://api.tripadvisor.com/api/partner/2.0/location/'.$ta_id.'?key='.$ta_key;
-                $ta_contents = $site->getFile($ta_api_url);
-                $ta_json = json_decode($ta_contents);
-                
-                //echo '<pre>'.print_r($ta_json, 1).'</pre>';
-          
+          <?php if($company->tripadvisor_url != '') {           
+            $ta_id = (string) $company->tripadvisor_url;
+            $ta_api_url = 'http://api.tripadvisor.com/api/partner/2.0/location/'.$ta_id.'?key='.$ta_key;
+            $ta_contents = $site->getFile($ta_api_url);
+            $ta_json = json_decode($ta_contents);
           ?> 
             <div class="panel panel-default rezgo-panel" id="rezgo-panel-reviews">
               <div class="panel-heading rezgo-section">
@@ -560,7 +610,7 @@
                   </a>
                 </h4>
               </div>
-              <div id="reviews" class="panel-collapse collapse<?php echo $mclass; ?>">
+              <div id="reviews" class="panel-collapse collapse <?php echo $mclass; ?>">
               <div class="panel-body rezgo-panel-body review-panel-body">
                 <div id="TA_selfserveprop753" class="TA_selfserveprop"></div>
                 <script src="http://www.jscache.com/wejs?wtype=selfserveprop&amp;uniq=753&amp;locationId=<?php echo $ta_id; ?>&amp;lang=en_US&amp;rating=true&amp;nreviews=4&amp;writereviewlink=true&amp;popIdx=true&amp;iswide=true&amp;border=true&amp;display_version=2"></script>
@@ -577,11 +627,8 @@
             </style>
             
           <?php } ?>
+  	    </div>
 
-          
-  	    </div><!-- //  #rezgo-tour-panels -->
-      
-          
 				<?php if($site->getTourRelated()) { ?>
           <div class="rezgo-related rezgo-related-details">
             
@@ -595,25 +642,23 @@
           
           </div>
         <?php } ?>
-        
-        
-      </div><!-- // .rezgo-left-wrp -->
+      </div>
 
   		<div class="col-md-4 col-sm-5 col-xs-12 rezgo-right-wrp pull-right">
-  			<?php  if($site->exists($item->lat)) { ?>
-  				<?php  if (!$site->exists($item->zoom)) { 
+  			<?php if($site->exists($item->lat)) { ?>
+  				<?php if (!$site->exists($item->zoom)) { 
             $map_zoom = 8; 
-          } else { 
+          } else {
             $map_zoom = $item->zoom; 
           } ?>
       
   				<script>
             var tour_markers = [];
             var tour_map;
-            var tour_map_lat = <?php echo $item->lat; ?>;
-            var tour_map_lon = <?php echo $item->lon; ?>;
-            var tour_map_zoom = <?php echo $map_zoom; ?>;
-            var tour_map_center=new google.maps.LatLng(tour_map_lat, tour_map_lon);
+            var tour_map_lat    = <?php echo $item->lat; ?>;
+            var tour_map_lon    = <?php echo $item->lon; ?>;
+            var tour_map_zoom   = <?php echo $map_zoom; ?>;
+            var tour_map_center = new google.maps.LatLng(tour_map_lat, tour_map_lon);
 
             function tour_map_init() {
   						var tour_map_styles =[{
@@ -623,19 +668,22 @@
   								visibility: "off" 
   							}]
   						}];
-					
+              
               var tour_map_prop = {
                 center: tour_map_center,
                 zoom: tour_map_zoom,
                 scrollwheel: false,
-  							<?php  if ($site->config('REZGO_MOBILE_XML')) { ?>
-  							draggable: false,
-  							<?php  } ?>
+  							<?php if ($site->config('REZGO_MOBILE_XML')) { ?>
+  							  draggable: false,
+                  disableDoubleClickZoom: true,
+                  zoomControl: false,
+                <?php } else { ?>
+  							  zoomControl: true,
+                <?php } ?>
                 mapTypeControl: false,
   							streetViewControl: false,
-  							zoomControl: true,
   							zoomControlOptions: {
-  									position: google.maps.ControlPosition.LEFT_BOTTOM
+  								position: google.maps.ControlPosition.LEFT_BOTTOM
   							},
                 sensor: false,
   							styles: tour_map_styles, 
@@ -663,15 +711,15 @@
             <div class="rezgo-map" id="rezgo-tour-map"><!-- tour map here --></div>
           
             <div class="rezgo-map-labels">
-              <?php  if($item->location_name != '') { ?>
+              <?php if($item->location_name != '') { ?>
                 <div class="rezgo-map-marker pull-left"><i class="fa fa-map-marker"></i></div> <?php echo $item->location_name; ?>
                 <div class="rezgo-map-hr"></div>
-              <?php  } ?>
+              <?php } ?>
           
-              <?php  if($item->location_address != '') { ?>
+              <?php if($item->location_address != '') { ?>
                 <div class="rezgo-map-marker pull-left"><i class="fa fa-location-arrow"></i></div> <?php echo $item->location_address; ?>
                 <div class="rezgo-map-hr"></div>
-              <?php  } else { ?>
+              <?php } else { ?>
                 <div class="rezgo-map-marker pull-left"><i class="fa fa-location-arrow"></i></div> 
                 <?php echo '
   								'.($item->city != '' ? $item->city.', ' : '').'
@@ -679,12 +727,12 @@
   								'.($item->country != '' ? ucwords($site->countryName(strtolower($item->country))) : '');
   							?>
                 <div class="rezgo-map-hr"></div>
-              <?php  } ?>
+              <?php } ?>
             </div>
           </div>
-  			<?php  } ?>
+  			<?php } ?>
 	  
-  		  <?php  // include ('sidebar_reviews.php'); ?>
+  		  <?php // include ('sidebar_reviews.php'); ?>
 		  
 				<?php if(count($site->getTourTags()) > 0) { ?>
           <div id="rezgo-tour-tags">
@@ -700,17 +748,16 @@
               echo $taglist;
             ?>
           </div>
-        <?php  } ?>        
+        <?php } ?>        
         
-  		</div><!-- // .rezgo-right-wrp -->	
-      
-    </div><!-- // main row -->
+  		</div>
+    </div>
   
   	<script type="text/javascript">
       jQuery(document).ready(function($){
 		
   			// function returns Y-m-d date format
-        (function() {
+        (function(){
           Date.prototype.toYMD = Date_toYMD;
           function Date_toYMD() {
             var year, month, day;
@@ -845,11 +892,11 @@
   				}
         });		
 		
-  		  <?php  if ( ($non_single_dates > 0 || $single_dates > 10) && $cal_day_set === TRUE ) { ?>
+  		  <?php if ( ($non_single_dates > 0 || $single_dates > 10) && $cal_day_set === TRUE ) { ?>
     			// open the first available day			
     			$('.rezgo-date-options').html('<div class="rezgo-date-loading"></div>');
 		
-    			if($('.rezgo-date-selector').css('display') == 'none') {
+    			if ($('.rezgo-date-selector').css('display') == 'none') {
     				$('.rezgo-date-selector').slideDown('fast');
     			}
 		
@@ -861,7 +908,7 @@
               parent_url: '<?php echo $site->base; ?>',
               com: '<?php echo $item->com; ?>',
               date: '<?php echo $open_cal_day; ?>',
-              id: '<?php echo $_REQUEST['option']; ?>',
+              id: '<?php echo sanitize_text_field($_REQUEST['option']); ?>',
               security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
             },
     				context: document.body,
@@ -872,12 +919,14 @@
     				}
     			});
     			// end open first day
-  			<?php  } ?>
+  			<?php } ?>
 
   			// handle short url popover
   			$('*[data-ajaxload]').bind('click',function() {
-  				var e=$(this);
+  				var e = $(this);
+
   				e.unbind('click');
+
   				$.get(e.data('ajaxload'),function(d){
   					e.popover({
   						html : true,
@@ -888,8 +937,8 @@
   				});
   			});
 		
-        $('body').click(function (e) {
-          $('[data-toggle="popover"]').each(function () {
+        $('body').click(function(e){
+          $('[data-toggle="popover"]').each(function(){
             if (!$(this).is(e.target) && e.target.id != 'rezgo-short-url' && $(this).has(e.target).length === 0) {
               $(this).popover('hide');
             }
@@ -909,4 +958,4 @@
       });
     </script>
   <?php } ?>
-</div><!-- // .container -->
+</div>

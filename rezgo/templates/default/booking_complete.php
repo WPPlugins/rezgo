@@ -1,5 +1,5 @@
 <?php
-	$trans_num = $site->decode($_REQUEST['trans_num']);
+	$trans_num = $site->decode(sanitize_text_field($_REQUEST['trans_num']));
 	
 	// send the user home if they shoulden't be here
 	if(!$trans_num) $site->sendTo($site->base."/booking-not-found:empty");
@@ -12,7 +12,9 @@
 
 <div class="container-fluid rezgo-container">
   <div class="jumbotron rezgo-booking">
-    <?php if(!$site->getBookings('q='.$trans_num)) { $site->sendTo("/booking-not-found:".$_REQUEST['trans_num']); } ?>
+    <?php if(!$site->getBookings('q='.$trans_num)) { 
+      $site->sendTo("/booking-not-found:".sanitize_text_field($_REQUEST['trans_num'])); 
+    } ?>
     <?php foreach( $site->getBookings('q='.$trans_num) as $booking ): ?>
     <?php $item = $site->getTours('t=uid&q='.$booking->item_id, 0); ?>
     <?php $site->readItem($booking); ?>
@@ -20,12 +22,20 @@
     <div class="row">
       <ol class="breadcrumb rezgo-breadcrumb hidden-xs">
         <?php if($site->exists($booking->order_code) && $site->getCartState()) { ?>
-        <li><a href="<?php echo $site->base; ?>/complete/<?php echo $site->encode($booking->order_code); ?>">Back to Order Summary</a></li>
+        <li>
+          <a 
+          href="<?php echo $site->base; ?>/complete/<?php echo $site->encode($booking->order_code); ?>"
+          >Back to Order Summary</a>
+        </li>
         <?php } ?>
         <li class="active">Booking Details</li>
       </ol>
       <?php if($site->exists($booking->order_code) && $site->getCartState()) { ?>
-      <h3 id="rezgo-back-to-summary-xs" class="hidden-sm hidden-md hidden-lg">&nbsp;<i class="fa fa-chevron-circle-left fa-lg"></i>&nbsp;<a href="<?php echo $site->base; ?>/complete/<?php echo $site->encode($booking->order_code); ?>" class="">Back to Summary</a></h3>   
+      <h3 id="rezgo-back-to-summary-xs" class="hidden-sm hidden-md hidden-lg">
+        <i class="fa fa-chevron-circle-left fa-lg"></i>
+        <span>&nbsp;</span>
+        <a href="<?php echo $site->base; ?>/complete/<?php echo $site->encode($booking->order_code); ?>">Back to Summary</a>
+      </h3>   
       <?php } ?>
     </div>
     <!-- // breadcrumb-->
@@ -66,7 +76,7 @@
             <input type="hidden" name="email" id="email" value="<?php echo $booking->email_address; ?>" />
             <input type="hidden" name="phone" id="phone" value="<?php echo $booking->phone_number; ?>" />
             <input type="hidden" name="item_name" id="item_name" value="<?php echo $booking->tour_name; ?> - <?php echo $booking->option_name; ?>" />
-            <input type="hidden" name="encoded_transaction_id" id="encoded_transaction_id" value="<?php echo $_REQUEST['trans_num']; ?>" />
+            <input type="hidden" name="encoded_transaction_id" id="encoded_transaction_id" value="<?php echo sanitize_text_field($_REQUEST['trans_num']); ?>" />
             <input type="hidden" name="item_number" id="item_number" value="<?php echo $trans_num; ?>" />
             <input type="hidden" name="amount" id="amount" value="<?php echo $booking->paypal_owed; ?>" />
             <input type="hidden" name="quantity" id="quantity" value="1" />

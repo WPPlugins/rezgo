@@ -7,10 +7,6 @@
 	
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
-
-	if (isset($_REQUEST['parent_url'])) {
-			$site->base = $site->requestStr('parent_url'); // no leading slash
-	}
 ?>
 
 <?php echo $site->getTemplate('edit_pax'); ?>

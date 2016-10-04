@@ -4,7 +4,7 @@
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="format-detection" content="telephone=no" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title><?php echo $_REQUEST['title']; ?></title>
+  <title><?php echo sanitize_text_field($_REQUEST['title']); ?></title>
   <style> body { overflow:hidden; } </style>
   <?php
   wp_print_scripts();

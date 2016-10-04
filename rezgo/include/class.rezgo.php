@@ -1,5 +1,4 @@
 <?php
-
 	/*
 		This is the Rezgo parser class, it handles processing for the Rezgo XML.
 		
@@ -116,10 +115,10 @@
 		// this allows us to load the object globalls for included templates.
 		// ------------------------------------------------------------------------------
 		function __construct($secure=null) {
-			if(!$this->config('REZGO_SKIP_BUFFER')) ob_start();
+			if (!$this->config('REZGO_SKIP_BUFFER')) ob_start();
 		
 			// check the config file to make sure it's loaded
-			if(!$this->config('REZGO_CID')) $this->error('REZGO_CID definition missing, check config file', 1);
+			if (!$this->config('REZGO_CID')) $this->error('REZGO_CID definition missing, check config file', 1);
 		
 			// assemble XML address
 			$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY;
@@ -130,25 +129,26 @@
 			$this->ajax_url = REZGO_URL_BASE;
 			$this->base = REZGO_URL_BASE;
 			
-			if(!defined(REZGO_PATH)) define("REZGO_PATH", $this->path);
+			if (!defined(REZGO_PATH)) define("REZGO_PATH", $this->path);
 			
 			// it's possible to define the document root manually if there is an issue with the _SERVER variable
-			if(!defined(REZGO_DOCUMENT_ROOT)) define("REZGO_DOCUMENT_ROOT", $_SERVER["DOCUMENT_ROOT"]);
+			if (!defined(REZGO_DOCUMENT_ROOT)) define("REZGO_DOCUMENT_ROOT", $_SERVER["DOCUMENT_ROOT"]);
 			
 			// set the secure mode for this particular page
 			$this->setSecure($secure);
 			
 			// perform some variable filtering
-			if($_REQUEST['start_date']) {
-				if(strtotime($_REQUEST['start_date']) == 0) unset($_REQUEST['start_date']);
+			if ($_REQUEST['start_date']) {
+				if (strtotime($_REQUEST['start_date']) == 0) unset($_REQUEST['start_date']);
 			}
-			if($_REQUEST['end_date']) {
-				if(strtotime($_REQUEST['end_date']) == 0) unset($_REQUEST['end_date']);
+
+			if ($_REQUEST['end_date']) {
+				if (strtotime($_REQUEST['end_date']) == 0) unset($_REQUEST['end_date']);
 			}
 			
 			// handle the refID if one is set
-			if($_REQUEST['refid'] || $_REQUEST['ttl'] || $_COOKIE['rezgo_refid_val'] || $_SESSION['rezgo_refid_val']) {
-				if($_REQUEST['refid'] || $_REQUEST['ttl']) {
+			if ($_REQUEST['refid'] || $_REQUEST['ttl'] || $_COOKIE['rezgo_refid_val'] || $_SESSION['rezgo_refid_val']) {
+				if ($_REQUEST['refid'] || $_REQUEST['ttl']) {
 					$new_header = $_SERVER['REQUEST_URI'];
 					
 					// remove the refid information wherever it is
@@ -157,13 +157,22 @@
 					$new_header = preg_replace("/&?ttl=[^&\/]*/", "", $new_header);
 					$new_header = str_replace("?&", "?", $new_header);
 					
-					if(substr($new_header, -1) == '?') { $new_header = substr($new_header, 0, -1); }
+					if (substr($new_header, -1) == '?') { 
+            $new_header = substr($new_header, 0, -1); 
+          }
 					
 					$refid = $this->requestStr('refid');
+
 					$ttl = ($this->requestStr('ttl')) ? $this->requestStr('ttl') : 7200;
 				} 
-				elseif($_SESSION['rezgo_refid_val']) { $refid = $_SESSION['rezgo_refid_val']; $ttl = $_SESSION['rezgo_refid_ttl']; }
-				elseif($_COOKIE['rezgo_refid_val']) { $refid = $_COOKIE['rezgo_refid_val']; $ttl = $_COOKIE['rezgo_refid_ttl']; }
+
+				elseif ($_SESSION['rezgo_refid_val']) { 
+          $refid = $_SESSION['rezgo_refid_val']; $ttl = $_SESSION['rezgo_refid_ttl']; 
+        }
+
+				elseif ($_COOKIE['rezgo_refid_val']) { 
+          $refid = $_COOKIE['rezgo_refid_val']; $ttl = $_COOKIE['rezgo_refid_ttl']; 
+        }
 				
 				setcookie("rezgo_refid_val", $refid, time() + $ttl, '/', $_SERVER['SERVER_NAME']);
 				setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, '/', $_SERVER['SERVER_NAME']);
@@ -177,7 +186,7 @@
 					unset($_SESSION['rezgo_refid_ttl']);
 				}
 				
-				if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
+				if (isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
 			}	
 			
 			// handle the promo code if one is set
@@ -302,11 +311,15 @@
 		}
 		
 		function config($arg) {
-			if(!defined($arg)) {
+			if (!defined($arg)) {
 				return 0;
 			} else {
-				if(constant($arg) == '') { return 0; }
-				else { return constant($arg); }
+				if (constant($arg) == '') { 
+          return 0; 
+        }
+				else { 
+          return constant($arg); 
+        }
 			}
 		}
 		
@@ -533,7 +546,7 @@
 		function getRegionList($node=null) {
 			$path = ($this->config('REZGO_USE_ABSOLUTE_PATH')) ? REZGO_DOCUMENT_ROOT : REZGO_DOCUMENT_ROOT.REZGO_DIR;
 		
-			if($this->config('REZGO_COUNTRY_PATH')) {
+			if ($this->config('REZGO_COUNTRY_PATH')) {
 				include(REZGO_COUNTRY_PATH);
 			} else {
 				include($path.'/include/countries_list.php');	
@@ -2076,5 +2089,4 @@
 		}
 		
 	}
-	
 ?>

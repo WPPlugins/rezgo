@@ -1,6 +1,6 @@
 <?php
 	// grab and decode the trans_num if it was set
-	$trans_num = $site->decode($_REQUEST['trans_num']);
+	$trans_num = $site->decode(sanitize_text_field($_REQUEST['trans_num']));
 
 	// send the user home if they shoulden't be here
 	if(!$trans_num) $site->sendTo("/".$current_wp_page."/booking-not-found");

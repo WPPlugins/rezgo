@@ -12,8 +12,12 @@
 		this query searches for an item based on a com id (limit 1 since we only want one response)
 		then adds a $f (filter) option by uid in case there is an option id, and adds a date in case there is a date set	
 	*/
-	
-	$item = $site->getTours('t=com&q='.$_REQUEST['com'].'&d='.$_REQUEST['date'].'&limit=1', 0);
+  $trs  = 't=com';
+  $trs .= '&q='      .sanitize_text_field($_REQUEST['com']);
+  $trs .= '&d='      .sanitize_text_field($_REQUEST['date']);
+  $trs .= '&limit=1';
+    
+	$item = $site->getTours($trs, 0);
 	
 	// if the item does not exist, we want to generate an error message and change the page accordingly
 	if (!$item) { 

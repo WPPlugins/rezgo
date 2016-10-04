@@ -1,5 +1,8 @@
 <?php
-	$site->getCalendar($_REQUEST['uid'], $_REQUEST['date']);
+	$site->getCalendar(
+    sanitize_text_field($_REQUEST['uid']), 
+    sanitize_text_field($_REQUEST['date'])
+  );
 
 	$calendar_days = $site->getCalendarDays();
 	

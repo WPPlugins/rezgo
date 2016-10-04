@@ -57,6 +57,5 @@
 		else {
 			echo 'ERROR: '.$result->message;
 		}
-		
 	}
 ?>

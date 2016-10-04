@@ -12,7 +12,7 @@
  *
  */
 
-//Configuration Files
+// Configuration Files
 include_once('includes/config.inc.php');
 include_once('includes/global_config.inc.php');
 ?>
@@ -22,10 +22,10 @@ include_once('includes/global_config.inc.php');
 <body onLoad="document.paypal_form.submit();">
 <form method="post" name="paypal_form" action="<?php echo $paypal[url]; ?>">
 <?php
-//show paypal hidden variables
-//$paypal[site_url]="https://".$domain.".booking-server.com/";
-//$paypal[success_url]="booking_complete_2.php";
-//echo "<br>success url = ".$paypal[success_url];
+// show paypal hidden variables
+// $paypal[site_url]="https://".$domain.".booking-server.com/";
+// $paypal[success_url]="booking_complete_2.php";
+// echo "<br>success url = ".$paypal[success_url];
 showVariables();
 ?> 
 <br><br><br>

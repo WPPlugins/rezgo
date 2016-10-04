@@ -17,7 +17,7 @@
 	// some code to handle the pagination
 	if(!$_REQUEST['pg']) $_REQUEST['pg'] = 1;
 	
-	$start = ($_REQUEST['pg'] - 1) * REZGO_RESULTS_PER_PAGE;
+	$start = (intval($_REQUEST['pg']) - 1) * REZGO_RESULTS_PER_PAGE;
 	
 	// we only want 11 responses, starting at our page number times item number
 	$site->setTourLimit(REZGO_RESULTS_PER_PAGE + 1, $start);

@@ -1,5 +1,7 @@
 <?php
-$site = new RezgoSite($_REQUEST['sec']);
+$site = new RezgoSite(
+  sanitize_text_field($_REQUEST['sec'])
+);
 
 if(!$site->config('REZGO_HIDE_HEADERS')) {
 	

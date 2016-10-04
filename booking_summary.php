@@ -14,7 +14,7 @@
 	<meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Booking Summary for <?php echo $_REQUEST[trans_num]; ?></title>
+  <title>Booking Summary for <?php echo sanitize_text_field($_REQUEST[trans_num]); ?></title>
 	<?php if($site->exists($site->getStyles())) { ?>
   <style>
     <?php echo $site->getStyles(); ?>
@@ -22,7 +22,7 @@
   <?php } ?>
 </head>
 <body>
-<?php foreach( $site->getBookings($_REQUEST['trans_num']) as $booking ) { ?>
+<?php foreach($site->getBookings(sanitize_text_field($_REQUEST['trans_num'])) as $booking) { ?>
 
 	<?php $site->readItem($booking); ?>
 

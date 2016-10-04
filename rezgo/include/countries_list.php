@@ -301,14 +301,13 @@ $ca_state_list = array (
 );
 
 $au_state_list = array (
-	"AC" => "Australian Capital Territory",  
-	"NO" => "Northern Territory",  
-	"NW" => "New South Wales",  
-	"QL" => "Queensland",  
+	"ACT" => "Australian Capital Territory",  
+	"NT" => "Northern Territory",  
+	"NSW" => "New South Wales",  
+	"QLD" => "Queensland",  
 	"SA" => "South Australia",  
-	"TS" => "Tasmania",
-	"VC" => "Victoria",  
-	"WT" => "Western Australia"
+	"TAS" => "Tasmania",
+	"VIC" => "Victoria",  
+	"WA" => "Western Australia"
 );
-
 ?>

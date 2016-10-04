@@ -80,7 +80,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             id="contact_fullname" 
             placeholder="Full Name" 
             required name="full_name" 
-            value="<?php echo $_REQUEST['full_name']; ?>" />
+            value="<?php echo sanitize_text_field($_REQUEST['full_name']); ?>" />
             </div>
           </div>
           <div class="form-group">
@@ -96,7 +96,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             placeholder="Email" 
             required 
             name="email" 
-            value="<?php echo $_REQUEST['email']; ?>" />
+            value="<?php echo sanitize_text_field($_REQUEST['email']); ?>" />
   					</div>
             </span>
             <label for="contact_phone" class="col-sm-2 control-label">Phone</label>
@@ -107,7 +107,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             id="contact_phone" 
             placeholder="Phone Number" 
             name="phone" 
-            value="<?php echo $_REQUEST['phone']; ?>" />
+            value="<?php echo sanitize_text_field($_REQUEST['phone']); ?>" />
             </div>
           </div>
           <div class="form-group">
@@ -121,7 +121,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             id="contact_address" 
             placeholder="123 My Street" 
             name="address" 
-            value="<?php echo $_REQUEST['address']; ?>" />
+            value="<?php echo sanitize_text_field($_REQUEST['address']); ?>" />
             </div>
           </div>
           <div class="form-group">
@@ -133,7 +133,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             id="contact_city" 
             placeholder="My City" 
             name="city" 
-            value="<?php echo $_REQUEST['city']; ?>" />
+            value="<?php echo sanitize_text_field($_REQUEST['city']); ?>" />
             </div>
           </div>
           <div class="form-group">
@@ -147,7 +147,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             id="contact_state" 
             placeholder="My State" 
             name="state_prov" 
-            value="<?php echo $_REQUEST['state_prov']; ?>" />
+            value="<?php echo sanitize_text_field($_REQUEST['state_prov']); ?>" />
             </div>
             <label 
             for="" 
@@ -160,6 +160,7 @@ if ($_POST['rezgoAction'] == 'contact') {
               <?php 
   						foreach( $site->getRegionList() as $iso => $country_name ) { 
   							echo '<option value="'.$iso.'"';
+
   							if ($iso == $_REQUEST['country']) {
   								echo ' selected';
   							} elseif ($iso == $site->getCompanyCountry() && !$_REQUEST['country']) {
@@ -183,7 +184,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             id="contact_comment" 
             rows="8" 
             wrap="on" 
-            required><?php echo $_REQUEST['body']; ?></textarea>
+            required><?php echo sanitize_text_field($_REQUEST['body']); ?></textarea>
             <input 
             type="text" 
             name="hp_rezgo" 
@@ -191,7 +192,7 @@ if ($_POST['rezgoAction'] == 'contact') {
             value="" />
             </div>
           </div>
-          <?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
+          <?php if ($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
             <div class="form-group">
               <label for="" class="col-sm-2 control-label">Verification</label>
               <div class="col-sm-10">
