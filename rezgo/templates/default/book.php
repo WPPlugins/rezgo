@@ -1241,7 +1241,7 @@
                 
                           foreach( $site->getPaymentCards() as $card ) {
                             echo '<img src="'.$site->path.'/img/logos/'.$card.'.png" class="hidden-xs" />'; 
-                            echo '<span class="visible-xs-inline"><i class="fa '.$card_fa_logos[$card].'"></i></span>';
+                            echo '<span class="hidden-sm hidden-md hidden-lg"><i class="fa '.$card_fa_logos[$card].'"></i></span>';
                           }
                 
                         echo '</label>
@@ -1257,7 +1257,7 @@
                         </div>
                         ';        
                       } else {
-                        $set_name = ($pay[name] == 'PayPal') ? '<img src="'.$site->path.'/img/logos/paypal.png" class="hidden-xs" /><span class="visible-xs-inline">PayPal&nbsp;&nbsp;<i class="fa fa-cc-paypal"></i></span>' : $pay[name];
+                        $set_name = ($pay[name] == 'PayPal') ? '<img src="'.$site->path.'/img/logos/paypal.png" class="hidden-xs" /><span class="hidden-sm hidden-md hidden-lg">PayPal&nbsp;&nbsp;<i class="fa fa-cc-paypal"></i></span>' : $pay[name];
                         echo '
                           <div class="rezgo-input-radio">
                             <input 
