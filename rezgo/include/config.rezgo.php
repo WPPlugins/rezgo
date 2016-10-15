@@ -55,6 +55,9 @@ define("REZGO_CART_TTL", 86400);
 
 define("REZGO_TEMPLATE", get_option('rezgo_template'));
 
+// For sites that want all site pages to be secure
+define("REZGO_ALL_SECURE", get_option('rezgo_all_secure'));
+
 // Forward secure booking pages to the rezgo white-label, set to 0 if you want to
 // use your own domain for the secure pages
 define("REZGO_FORWARD_SECURE", get_option('rezgo_forward_secure'));
