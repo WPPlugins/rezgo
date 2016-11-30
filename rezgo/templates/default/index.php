@@ -1,29 +1,33 @@
-  
 <div class="container-fluid rezgo-container">
   <div class="row">
-  <?php if($site->getPageContent('intro')) { ?>
-    <div class="rezgo-intro col-xs-12">
-        <?php echo $site->getPageContent('intro'); ?>
-    </div>
-  <?php } ?>
-    
-  <?php if($site->getCartState()) { ?>
-    <?php echo $site->getTemplate('topbar_order'); ?>
-  <?php } ?>
-    
-  <div class="col-xs-12" id="rezgo-list-content"></div>
-  
-  <div class="col-xs-12" id="rezgo-list-content-footer"></div>
-  
-  <div class="col-xs-12" id="rezgo-list-content-more">
-      <button type="button" class="btn btn-default btn-lg btn-block" id="rezgo-more-button" data-rezgo-page="<?php echo $site->requestNum('pg'); ?>"><i class="fa fa-list"></i>&nbsp;View more items &hellip;</button>
-  </div>
-  
-  <div class="col-xs-12" id="rezgo-list-content-bottom">&nbsp;</div>
-  
-  </div>  
-</div><!-- // .rezgo-container -->
+    <?php if($site->getPageContent('intro')) { ?>
+      <div class="rezgo-intro col-xs-12">
+          <?php echo $site->getPageContent('intro'); ?>
+      </div>
+    <?php } ?>
 
+    <?php if($site->getCartState()) { ?>
+      <?php echo $site->getTemplate('topbar_order'); ?>
+    <?php } ?>
+
+    <div class="col-xs-12" id="rezgo-list-content"></div>
+
+    <div class="col-xs-12" id="rezgo-list-content-footer"></div>
+
+    <div class="col-xs-12" id="rezgo-list-content-more">
+      <button 
+      type="button" 
+      class="btn btn-default btn-lg btn-block" 
+      id="rezgo-more-button" 
+      data-rezgo-page="<?php echo $site->requestNum('pg'); ?>">
+        <i class="fa fa-list"></i>
+        <span>&nbsp;View more items &hellip;</span>
+      </button>
+    </div>
+
+    <div class="col-xs-12" id="rezgo-list-content-bottom">&nbsp;</div>
+  </div>
+</div>
 
 <script>
   var start = 1;
@@ -33,15 +37,15 @@
   var search_in = '<?php echo $site->requestStr('search_in'); ?>';
   var search_for = '<?php echo $site->requestStr('search_for'); ?>';
   var cid = '<?php echo $site->requestNum('cid'); ?>';
-  
+
   jQuery(document).ready(function($) {
     var $content = $('#rezgo-list-content');
     var $footer = $('#rezgo-list-content-footer');
-    
+
     if (typeof(ajaxnonce) !== 'undefined') {
       console.log(ajaxnonce)
     }
-    
+
     function getRezgoFeed() {
       $.ajax({
         url: '<?php echo admin_url('admin-ajax.php'); ?>',
@@ -83,19 +87,19 @@
         }
       });
     }
-    
+
     $footer.html('<div class="rezgo-wait-div"></div>');
-    
+
     getRezgoFeed();
-    
+
     $(document).on('click','#rezgo-more-button',function() {
       var page_num = $(this).attr('data-rezgo-page');
-      
+
       $footer.html('<div class="rezgo-wait-div"></div>');
 
       $('#rezgo-list-content-more').fadeOut();
 
       getRezgoFeed();
-    });    
+    });
   });
 </script> 

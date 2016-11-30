@@ -6,19 +6,19 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title><?php echo sanitize_text_field($_REQUEST['title']); ?></title>
   <style> body { overflow:hidden; } </style>
+
   <?php
   wp_print_scripts();
   wp_print_styles();
   ?>
-  
-  <?php if($site->exists($site->getStyles())) { ?>
-  <style>
-    <?php echo $site->getStyles(); ?>
-  </style>
-  <?php } ?>
-  
-  <base target="_<?php echo REZGO_FRAME_TARGET; ?>">
 
+  <?php if ($site->exists($site->getStyles())) { ?>
+    <style>
+      <?php echo $site->getStyles(); ?>
+    </style>
+  <?php } ?>
+
+  <base target="_<?php echo REZGO_FRAME_TARGET; ?>">
 </head>
 
 <body>

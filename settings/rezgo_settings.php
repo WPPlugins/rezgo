@@ -25,7 +25,7 @@ function rezgo_register_settings(){
   register_setting('rezgo_options', 'rezgo_all_secure');
 
   wp_register_style('rezgo_settings_css', plugins_url('/css/settings.css', __FILE__));
-		
+
   if (!get_option('rezgo_version')) {
     add_option('rezgo_version', REZGO_PLUGIN_VERSION);
     update_option('rezgo_template', 'default');
@@ -42,21 +42,27 @@ function rezgo_plugin_menu(){
 
 function rezgo_ajax(){
   global $site;
+
   $site = new RezgoSite();
+
   $method = sanitize_text_field($_REQUEST['method']);
+
   $get = '';
+
   if (preg_match('/(.+)(\?com=.+)/', $method, $matches)) {
     if (isset($matches[1])) {
       $method = $matches[1];
-    }  
-        
+    }
+
     if (isset($matches[2])) {
       $get = $matches[2];
-    } 
-        
+    }
+
     $method = str_replace('.php', '', $method);
   }
+
   include( dirname(plugin_dir_path(__FILE__)) . '/' . $method . '.php');
+
   die();
 }
 
@@ -69,16 +75,18 @@ function rezgo_query_vars($query_vars){
 function rezgo_parse_request($items){
   if (array_key_exists('rezgo', $items->query_vars)) {
     rezgo_plugin_scripts_and_styles();
+
     include( dirname(plugin_dir_path(__FILE__)) . '/frame_router.php');
+
     die();
   }
 }
 
 function rezgo_plugin_scripts_and_styles(){
   global $wp_styles;
-	
+
   $path = dirname( plugin_dir_url( __FILE__ ) ) . '/';
-  
+
   // JS FILES 
   $jsIframeresizer = $path.'js/iframeResizer.min.js';
   $jsIframeresizerContentWindow = $path.'js/iframeResizer.contentWindow.min.js';
@@ -89,6 +97,7 @@ function rezgo_plugin_scripts_and_styles(){
   $jsCalendar = $path.'rezgo/templates/default/js/responsive-calendar.min.js';
   $jsMapAPI = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyDkCWu6MoROFlsRGoqFj-AXPEApsVjyTiA&sensor=false&libraries=places';
   $jsBarcode = $path.'rezgo/templates/default/js/JsBarcode.all.min.js';
+  $jsIntlTelInput = $path.'rezgo/templates/default/js/intlTelInput/intlTelInput.min.js';
 
   // CSS FILES
   $cssBootstrap = $path.'rezgo/templates/default/css/bootstrap.min.css';
@@ -96,11 +105,12 @@ function rezgo_plugin_scripts_and_styles(){
   $cssRezgo = $path.'rezgo/templates/default/css/rezgo.css';
   $cssCalendar = $path.'rezgo/templates/default/css/responsive-calendar.css';
   $cssCalendarRezgo = $path.'rezgo/templates/default/css/responsive-calendar.rezgo.css';
-  
+  $cssIntlTelInput = $path.'rezgo/templates/default/css/intlTelInput.css';
+
   // ENQUEUES
   wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
   wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
-  
+
   if (isset($_REQUEST['rezgo'])) {
     wp_enqueue_style( 'css-bootstrap', $cssBootstrap );
     wp_enqueue_style( 'css-font-awesome', $cssFontAwesome);
@@ -111,7 +121,7 @@ function rezgo_plugin_scripts_and_styles(){
   if (!isset($_REQUEST['mode'])) {
     return;
   }
-  
+
   $arr = array(
     'page_contact',
     'page_book'
@@ -126,18 +136,25 @@ function rezgo_plugin_scripts_and_styles(){
   if ($_REQUEST['mode'] == 'page_details') {
     wp_enqueue_style( 'css-calendar', $cssCalendar);
     wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo);
-    wp_enqueue_script( "js-calendar", $jsCalendar);
+    wp_enqueue_script( 'js-calendar', $jsCalendar);
   }
   
   if ($_REQUEST['mode'] == 'booking_voucher') {
-    wp_enqueue_script( "js-barcode", $jsBarcode);
+    wp_enqueue_script( 'js-barcode', $jsBarcode);
   }
   
+  if ($_REQUEST['mode'] == 'page_book') {
+    wp_enqueue_script( 'js-IntlTelInput', $jsIntlTelInput);
+    wp_enqueue_style( 'css-IntlTelInput', $cssIntlTelInput);
+  }
+
   $arr = array(
     'page_details',
-    'page_contact'
+    'page_contact',
+    'booking_complete',
+    'booking_complete_print'
   );
-  
+
   if (in_array($_REQUEST['mode'],$arr)) {
     wp_enqueue_script( "js-map-api", $jsMapAPI);
   }
@@ -218,13 +235,14 @@ function rezgo_plugin_settings_update(){
   if (!isset($_POST['rezgo_forward_secure'])) {
     $_POST['rezgo_forward_secure'] = 0;
   }
+  
+  if (!isset($_POST['rezgo_all_secure'])) {
+    $_POST['rezgo_all_secure'] = 0;
+  }
 
   update_option('rezgo_forward_secure', $_POST['rezgo_forward_secure']);
   update_option('rezgo_secure_url', $_POST['rezgo_secure_url']);
-	
-  if (isset($_POST['rezgo_all_secure'])) {
-    update_option('rezgo_all_secure', $_POST['rezgo_all_secure']);
-  }
+  update_option('rezgo_all_secure', $_POST['rezgo_all_secure']);
 
   return true;
 }

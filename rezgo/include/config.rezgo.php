@@ -16,14 +16,10 @@ define("REZGO_CAPTCHA_PRIV_KEY", get_option('rezgo_captcha_priv_key'));
 
 // Path to the rezgo install on your server, the default is /rezgo in the root.
 // this is used by the template includes as well as fetching files in the templates
-$full_path = realpath(__DIR__. '/../../');
-$plugin_dir = str_replace(WP_PLUGIN_DIR . '/', '', $full_path);
-$plugin_path = plugins_url().'/'.$plugin_dir;
-
-define("REZGO_DIR", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/$plugin_dir/rezgo");
+define("REZGO_DIR", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo/rezgo");
 // The web root you want to precede links, the default is "" (empty) for root
 // to change to your own custom directory, add it like /my_directory or /my/directory
-define("REZGO_URL_BASE", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/$plugin_dir");
+define("REZGO_URL_BASE", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo");
 
 define('REZGO_WP_DIR', preg_replace('/(https?\:\/\/)/', '', get_bloginfo('url')));
 
@@ -114,6 +110,4 @@ define("REZGO_DISPLAY_RESPONSES", 0);
 
 // Separate WordPress specific functionality 
 define("REZGO_WORDPRESS", 1);
-
-
 ?>

@@ -13,43 +13,43 @@
 
 <?php if($site->exists($site->getStyles())) { ?>
   <style>
-  	<?php echo $site->getStyles();?>
+    <?php echo $site->getStyles();?>
   </style>
 <?php } ?>
 
 </head>
 <body class="rezgo-booking-payment-body">
-	<script>
+  <script>
     jQuery(document).ready(function($){
-  		function check_valid() {
-  			var valid = $("#payment").valid();			
+      function check_valid() {
+        var valid = $("#payment").valid();      
         
-  			return valid;
-  		}
+        return valid;
+      }
       
-    	function creditConfirm(token) {
-    		// the credit card transaction was completed, give us the token
-    		$(parent.document).find("#tour_card_token").val(token);
-    	}
+      function creditConfirm(token) {
+        // the credit card transaction was completed, give us the token
+        $(parent.document).find("#tour_card_token").val(token);
+      }
       
       <?php if ($_REQUEST['rezgoAction'] == 'return') { ?>
         creditConfirm("<?php echo sanitize_text_field($_REQUEST['token']); ?>");     
       <?php } ?>
     });
-	</script>
-	
-	<form 
+  </script>
+  
+  <form 
   method="post" 
   id="payment" 
   action="https://process.rezgo.com/form"
   autocomplete="off">
-  	<input 
+    <input 
     type="hidden" 
     name="return" 
     value="<?php echo home_url(); ?>?rezgo=1&mode=booking_payment&rezgoAction=return&"
     />
 
-  	<div id="payment_card_info" class="container-fluid">
+    <div id="payment_card_info" class="container-fluid">
       <div class="form-group col-sm-6 col-xs-12 rezgo-form-input">
         <label for="name" class="control-label">Cardholder Name</label>
         <input type="text" class="form-control" id="name" name="name" value="<?php echo $site->requestStr('name'); ?>" required />
@@ -90,7 +90,7 @@
           <?php for($d=date("Y"); $d <= date("Y")+12; $d++) { ?>
             <option value="<?php echo substr($d, -2); ?>"><?php echo $d; ?></option>
           <?php } ?>
-        </select>	
+        </select>  
       </div>
 
       <?php if ($site->getCVV()) { ?>
@@ -118,7 +118,7 @@
           required />
         </div>
       <?php } ?>
-		</div>
-	</form>
+    </div>
+  </form>
 </body>
 </html>

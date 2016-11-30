@@ -9,11 +9,11 @@ function rezgo_iframe($args) {
         $wp_current_page = $wp->query_vars['pagename'];
     }
 
-		// account for subdirectory installs
+    // account for subdirectory installs
     if (REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
       $wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
     }
-		
+    
     parse_str($wp->matched_query, $matched_query);
 
     foreach($matched_query as $k => $v) {
@@ -31,21 +31,23 @@ function rezgo_iframe($args) {
         }
       }
     }
-		
-		// after parsing shortcode vars, catch rezgo_page and set mode if true
-		// only override to details if mode is currently index
-		if (
+    
+    // after parsing shortcode vars, catch rezgo_page and set mode if true
+    // only override to details if mode is currently index
+
+    if (
     isset($_REQUEST['rezgo_page']) && 
     $_REQUEST['rezgo_page'] == 'tour_details' && 
     $_REQUEST['mode'] == 'index'
     ) {
-			$_REQUEST['mode'] = 'page_details';
-		}
+      $_REQUEST['mode'] = 'page_details';
+    }
 
-    rezgo_include_file('frame.php', array(
-      'wp_current_page' => $wp_current_page
-    ));
-		
+    if (!$_REQUEST['rezgo_page'] == 'booking_complete_print') { 
+      rezgo_include_file('frame.php', array(
+        'wp_current_page' => $wp_current_page
+      ));
+    }
 }
 
 function rezgo_add_rewrite_rules($wp_rewrite) {
@@ -60,10 +62,10 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 
         '(.+?)/tag/([^\/]*)/?$'
         => 'index.php?pagename=$matches[1]&mode=index&tags=$matches[2]',
-				
+        
         '(.+?)/keyword/([^\/]*)/?$'
         => 'index.php?pagename=$matches[1]&mode=index&search_in=smart&search_for=$matches[2]',
-				
+        
         '(.+?)/supplier/([^\/]*)/?$'
         => 'index.php?pagename=$matches[1]&mode=index&cid=$matches[2]',
 
@@ -98,18 +100,25 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
     $wp_rewrite->rules = $new_rules + $wp_rewrite->rules;
 }
 
-
 add_filter( 'template_include', 'rezgo_no_theme' ); 
 
 function rezgo_no_theme( $template ) {
-	global $wp;
-	
-	parse_str($wp->matched_query, $matched_query);
-	
-	// no header and footer for printable receipt and terms popup
-	if ( $matched_query['mode'] == 'booking_complete_print' || $matched_query['mode'] == 'page_terms' ) {
-		return dirname( __FILE__ ) . '/rezgo_blank_template.php'; 
-	} else {
-		return $template;
-	}
+  global $wp;
+
+  parse_str($wp->matched_query, $matched_query);
+
+  // no header and footer for printable receipt and terms popup
+  if ($matched_query['mode'] == 'page_terms') 
+  {
+    return dirname( __FILE__ ) . '/rezgo_blank_template.php'; 
+  }
+  else if ($matched_query['mode'] == 'booking_complete_print')
+  {
+    $_REQUEST['rezgo'] = 1;
+    $_REQUEST['trans_num'] = $matched_query['trans_num'];
+    return dirname( __FILE__ ) . '/booking_complete_print.php';
+  }
+  else {
+    return $template;
+  }
 }

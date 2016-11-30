@@ -1,6 +1,6 @@
 <?php
 if (!function_exists('_recaptcha_qsencode')) {
-  require($plugin_path.'/recaptchalib.php');
+  require(plugins_url().'/rezgo/recaptchalib.php');
 }
 
 if ($_POST['rezgoAction'] == 'contact') {

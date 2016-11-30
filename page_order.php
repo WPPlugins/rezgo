@@ -4,9 +4,9 @@
 	
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
-
+  
 	if (isset($_REQUEST['parent_url'])) {
-			$site->base = DIRECTORY_SEPARATOR . $site->requestStr('parent_url');
+		$site->base = DIRECTORY_SEPARATOR . $site->requestStr('parent_url');
 	}
 ?>
 

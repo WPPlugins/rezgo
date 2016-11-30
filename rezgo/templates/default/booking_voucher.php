@@ -27,7 +27,7 @@
   <?php if ($checkin) {	?>
 		<?php echo $site->getVoucherHeader(); ?>
 
-		<?php  if ($site->exists($site->getStyles())) { ?>
+		<?php if ($site->exists($site->getStyles())) { ?>
       <style><?php echo $site->getStyles(); ?></style>
     <?php } ?>
 
@@ -57,62 +57,50 @@
 		          <h1 id="rezgo-voucher-tour"><?php echo $booking->tour_name; ?></h1>
 		          <h3 id="rezgo-voucher-option"><?php echo $booking->option_name; ?>
                 <span class="small">&nbsp;&nbsp;(SKU: <?php echo $item->uid; ?>)</span>
-              </h3>
-		          <h4 id="rezgo-voucher-booking-date">
-                <label>Booked for Date:</label>
-                <span>&nbsp;</span>
-                <span><?php echo date((string) $company->date_format, (int) $booking->date); ?></span>
-              </h4>
-		          <h4 id="rezgo-voucher-created-date">
-                <label>Issued Date:</label>
-                <span>&nbsp;</span>
-                <span><?php echo date((string) $company->date_format, (int) $booking->date_purchased_local); ?> (local time)</span>
-              </h4>
-		          <h4 id="rezgo-voucher-transnum">
-                <label>Booking Reference:</label>
-                <span>&nbsp;</span>
-                <span><?php echo $booking->trans_num; ?></span>
-              </h4>
-		          <h4 id="rezgo-voucher-contact">
-                <label>Booking Contact:</label>
-                <span>&nbsp;</span>
-                <span><?php echo $booking->first_name; ?> <?php echo $booking->last_name; ?></span>
-              </h4>
-		          <h4 id="rezgo-voucher-paxcount">
-                <label>Booking Pax:</label>
-                <span>&nbsp;</span>
-  							<?php foreach( $site->getBookingCounts() as $count ) { ?>
-  		            <?php if ($n) { echo ', '; } else { $n = 1; } ?>
-  		            <?php echo $count->num; ?> x <?php echo $count->label; ?>
-  		          <?php } ?>
-		          </h4>
-							<?php if ($site->exists($booking->trigger_code)) { ?>
-		            <h4 id="rezgo-voucher-promocode">
-                  <label>Promotional Code:</label>
-                  <span>&nbsp;</span>
-                  <?php echo $booking->trigger_code; ?>
+                <?php if ((string) $booking->date != 'open') { ?>
+			          <h4 id="rezgo-voucher-booking-date"><label>Booked for Date:</label>&nbsp;<?php echo date((string) $company->date_format, (int) $booking->date); ?></h4>
+                <?php } ?>
+			          <?php if ($booking->time != '') { ?>
+                <h4 id="rezgo-voucher-booking-time"><label>Time:</label>&nbsp;<?php echo $booking->time; ?></h4>
+                <?php } ?>
+			          <h4 id="rezgo-voucher-created-date"><label>Issued Date:</label>&nbsp;<?php echo date((string) $company->date_format, (int) $booking->date_purchased_local); ?> (local time)</h4>
+                <?php if (isset($booking->expiry)) { ?>
+			          <h4 id="rezgo-voucher-expiry"><label>Expires:</label>&nbsp;
+									<?php 
+                  if ((int) $booking->expiry !== 0) {
+                    echo date((string) $company->date_format, (int) $booking->expiry);
+                  } else {
+                    echo 'Never';
+                  }
+                  ?>
                 </h4>
-		          <?php } ?>
-		          <p id="rezgo-voucher-paxlist">
-  							<?php foreach( $site->getBookingPassengers() as $passenger ) { ?>
-  		            <label><?php echo $passenger->label; ?> <?php echo $passenger->num; ?>:</label> 
-                  <span><?php echo $passenger->first_name; ?> </span>
-                  <span><?php echo $passenger->last_name; ?></span>
-                  <br/>
-  		          <?php } ?>
-  		          <span>&nbsp;</span>
-              </p>
-              <div id="rezgo-voucher-pickup">
-                <p><label>Pickup/Departure:</label></p>
-                <p><?php echo htmlspecialchars_decode($item->details->pick_up); ?></p>
-              </div>
-              <div id="rezgo-voucher-dropoff">
-                <p><label>Dropoff:</label></p>
-                <p><?php echo htmlspecialchars_decode($item->details->drop_off); ?></p>
-              </div>
-              <div id="rezgo-voucher-cancel">
-                <p><label>Cancellation Policy:</label></p>
-                <p>
+                <?php } ?>
+			          <h4 id="rezgo-voucher-transnum"><label>Booking Reference:</label>&nbsp;<?php echo $booking->trans_num; ?></h4>
+			          <h4 id="rezgo-voucher-contact"><label>Booking Contact:</label>&nbsp;<?php echo $booking->first_name; ?> <?php echo $booking->last_name; ?></h4>
+			          <h4 id="rezgo-voucher-paxcount"><label>Booking Pax:</label>&nbsp;      
+								<?php foreach( $site->getBookingCounts() as $count ) { ?>
+			          <?php if($n) { echo ', '; } else { $n = 1; } ?><?php echo $count->num; ?> x <?php echo $count->label; ?>
+			          <?php } ?>
+			          </h4>
+								<?php if($site->exists($booking->trigger_code)) { ?>
+			            <h4 id="rezgo-voucher-promocode"><label class="rezgo-promo-label"><span>Promotional Code:</span></label>&nbsp;<?php echo $booking->trigger_code; ?></h4>
+			          <?php } ?>
+			          <p id="rezgo-voucher-paxlist" class="rezgo-voucher-para">
+								<?php foreach( $site->getBookingPassengers() as $passenger ) { ?>
+			            <label><?php echo $passenger->label; ?> <?php echo $passenger->num; ?>:</label> <?php echo $passenger->first_name; ?> <?php echo $passenger->last_name; ?><br />
+			          <?php } ?>
+			          &nbsp;</p>
+                <div id="rezgo-voucher-pickup" class="rezgo-voucher-para">
+                  <p><label>Pickup/Departure:</label></p>
+                  <p><?php echo htmlspecialchars_decode($item->details->pick_up); ?></p>
+                </div>
+                <div id="rezgo-voucher-dropoff" class="rezgo-voucher-para">
+                  <p><label>Dropoff:</label></p>
+                  <p><?php echo htmlspecialchars_decode($item->details->drop_off); ?></p>
+                </div>
+                <div id="rezgo-voucher-cancel" class="rezgo-voucher-para">
+                  <p><label>Cancellation Policy:</label></p>
+                  <p>
                   <?php if($site->exists($booking->rezgo_gateway)) { ?>
                     <span>Canceling a booking with Rezgo can result in cancellation fees being applied by Rezgo, as outlined below. Additional fees may be levied by the individual supplier/operator (see your Rezgo Voucher for specific details). When canceling any booking you will be notified via email, facsimile or telephone of the total cancellation fees.</span>
                     <br/><br/>

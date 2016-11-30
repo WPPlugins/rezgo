@@ -299,7 +299,7 @@ if ($_POST['rezgoAction'] == 'contact') {
           }
         }
             
-        <?php  
+        <?php 
         // if there is no lat and lon set, we want to try to center the map on the company address
         // we don't set a tag, we are just trying to make it easier for them to set one.
         if ($company->map->lat == '' || $company->map->lon == '') { ?>
