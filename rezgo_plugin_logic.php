@@ -43,7 +43,7 @@ function rezgo_iframe($args) {
       $_REQUEST['mode'] = 'page_details';
     }
 
-    if (!$_REQUEST['rezgo_page'] == 'booking_complete_print') { 
+    if ($_REQUEST['rezgo_page'] != 'booking_complete_print') { 
       rezgo_include_file('frame.php', array(
         'wp_current_page' => $wp_current_page
       ));
