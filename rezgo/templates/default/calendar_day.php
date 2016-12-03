@@ -55,7 +55,7 @@
     <?php foreach ($options as $option): ?>
       <?php $site->readItem($option); ?>
 
-      <?php // how does this apply to open?
+      <?php 
         if ($option->date->availability == 0) {
           $panel_unclass = ' panel-unavailable';
         } 
@@ -71,14 +71,13 @@
         <div class="panel panel-default<?php echo $panel_unclass?>">
           <script>
             var fields_<?php echo $option_num.'_'.$sub_option; ?> = new Array();
-
             var required_num_<?php echo $option_num.'_'.$sub_option; ?> = 0;
-      
-            jQuery(document).ready(function($){
-              function isInt(n) {
-                 return n % 1 === 0;
-              } 
 
+            function isInt(n) {
+               return n % 1 === 0;
+            }
+
+            jQuery(document).ready(function($){
               function check_<?php echo $option_num.'_'.$sub_option; ?>(e) {
                 var err;
                 var count_<?php echo $option_num.'_'.$sub_option; ?> = 0;
@@ -126,9 +125,9 @@
                   return false;
                 }
               }
-              
-              $(document).on('click','#book_btn_<?php echo $option_num."_".$sub_option; ?>',function(e){
-                return check_<?php echo $option_num.'_'.$sub_option; ?>(e);
+
+              $('#book_btn_<?php echo $option_num."_".$sub_option; ?>').on('click',function(e){
+                check_<?php echo $option_num.'_'.$sub_option; ?>(e);
               });
             });
           </script>
@@ -234,9 +233,7 @@
                       <?php $total_required = 0; ?>
 
                       <?php foreach( $prices as $price ) { ?>
-                        <script>
-                        fields_<?php echo $option_num.'_'.$sub_option; ?>['<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>'] = <?php echo (($price->required) ? 1 : 0); ?>;
-                        </script>
+                        <script>fields_<?php echo $option_num.'_'.$sub_option; ?>['<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>'] = <?php echo (($price->required) ? 1 : 0); ?>;</script>
 
                         <div class="form-group row">
                           <div class="col-md-3 col-xs-4 max-80">
@@ -271,14 +268,12 @@
                         <?php if ($price->required) { $total_required++; } ?>
                       <?php } ?>
 
-                      <script>
-                      required_num_<?php echo $option_num.'_'.$sub_option; ?> = <?php echo $total_required; ?>;
-                      </script>
+                      <script>required_num_<?php echo $option_num.'_'.$sub_option; ?> = <?php echo $total_required; ?>;</script>
 
                       <div 
                       class="text-danger rezgo-option-error" 
                       id="error_mobile_text_<?php echo $option_num.'_'.$sub_option; ?>" 
-                      style="display:none;"></div>            
+                      style="display:none;"></div>
                     </div>
 
                     <div class="col-lg-8 col-md-9 col-xs-12 pull-right">

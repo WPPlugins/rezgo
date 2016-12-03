@@ -24,7 +24,6 @@
 <div class="rezgo-edit-pax-content">
     <script>
       var fields_<?php echo $order_id; ?> = new Array();
-
       var required_num_<?php echo $order_id; ?> = 0;
 
       function isInt(n) {
@@ -32,7 +31,6 @@
       }
 
       jQuery(document).ready(function($){
-        // validate form data
         function check_pax_<?php echo $order_id; ?>(e) {
           var err;
           var count = 0;
@@ -87,9 +85,9 @@
           }
         }
 
-        $(document).on('click','.rezgo-btn-book[rel="<?php echo $order_id; ?>"]', function(e){
+        $('.rezgo-btn-book[rel="<?php echo $order_id; ?>"]').on('click', function(e){
           check_pax_<?php echo $order_id; ?>(e);
-        })
+        });
       });
     </script>
 
@@ -110,7 +108,7 @@
         name="edit[<?php echo $order_id; ?>][date]" 
         value="<?php echo $data['date']; ?>" 
         />
-        
+
         <?php if (!$site->getCartState()): ?>
           <input 
           type="hidden" 
@@ -144,7 +142,7 @@
             <span> ) price point is required to book.</span>
           </span>
         <?php endif; ?>
-        
+
         <?php if ($option[0]->per > 1): ?>
           <span class="rezgo-memo">At least <?php echo $option[0]->per; ?> are required to book.</span>
         <?php endif; ?>
