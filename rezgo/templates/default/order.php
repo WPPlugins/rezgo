@@ -401,7 +401,7 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
         },
         context: document.body,
         success: function(data) {
-          console.log(data);
+          // console.log(data);
           $('#pax-edit-'+cart_id).html(data);
         }
       });
