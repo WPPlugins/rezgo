@@ -12,7 +12,7 @@
 
   $result = curl_exec($ch);
 
-  if(curl_error($ch)) {
+  if (curl_error($ch)) {
     $this->error(curl_error($ch).' (outbound: '.$url.')');
   }
 

@@ -40,7 +40,8 @@
     $item = $site->getTours($trs, 0);
 
     // if the item does not exist, we want to generate an error message and change the page accordingly
-    if (!$item) { 
+    if (!$item) {
+      $item = new stdClass();
       $item->unavailable = 1;
       $item->name = 'Item Not Available'; 
     }
@@ -59,8 +60,9 @@
       <meta property="og:image" content="' . $item->media->image[0]->path . '" /> 
       <meta http-equiv="X-UA-Compatible" content="IE=edge">
     ');
-  } 
-  elseif ($_REQUEST['mode'] == 'index') {  
+  }
+
+  elseif ($_REQUEST['mode'] == 'index') {
     // expand to include keywords and dates
 
     if ($_REQUEST['tags']) {
@@ -76,27 +78,27 @@
 <?php echo $site->getTemplate('header'); ?>
 
 <script type="text/javascript">
-// for iFrameResize native version
-// MDN PolyFil for IE8 
-if (!Array.prototype.forEach) {
-  Array.prototype.forEach = function(fun) {
-    "use strict";
+  // for iFrameResize native version
+  // MDN PolyFil for IE8 
+  if (!Array.prototype.forEach) {
+    Array.prototype.forEach = function(fun) {
+      "use strict";
 
-    if (this === void 0 || this === null || typeof fun !== "function") {
-      throw new TypeError();
-    }
-
-    var t = Object(this);
-    var len = t.length >>> 0;
-    var thisArg = arguments.length >= 2 ? arguments[1] : void 0;
-
-    for (var i = 0; i < len; i++) {
-      if (i in t) {
-        fun.call(thisArg, t[i], i, t);
+      if (this === void 0 || this === null || typeof fun !== "function") {
+        throw new TypeError();
       }
-    }
-  };
-}
+
+      var t = Object(this);
+      var len = t.length >>> 0;
+      var thisArg = arguments.length >= 2 ? arguments[1] : void 0;
+
+      for (var i = 0; i < len; i++) {
+        if (i in t) {
+          fun.call(thisArg, t[i], i, t);
+        }
+      }
+    };
+  }
 </script>
 
 <div id="rezgo_content_container" style="width:100%;">
@@ -115,6 +117,7 @@ if (!Array.prototype.forEach) {
   $src .= '&option='     .sanitize_text_field($_REQUEST['option']);
   $src .= '&cid='        .sanitize_text_field($_REQUEST['cid']);
   $src .= '&trans_num='  .sanitize_text_field($_REQUEST['trans_num']);
+  $src .= '&page_title=' .sanitize_text_field($site->pageTitle);
   ?>
 
   <iframe 
@@ -128,7 +131,7 @@ if (!Array.prototype.forEach) {
 <script type="text/javascript">
   iFrameResize ({
     enablePublicMethods: true,
-    scrolling: true
+    scrolling: false
   });
 </script>
 

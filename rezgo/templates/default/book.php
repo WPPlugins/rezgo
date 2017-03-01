@@ -6,13 +6,15 @@
     $new_header = '/book?order=clear&add[0][uid]='.sanitize_text_field($_REQUEST[uid]).'&add[0][date]='.sanitize_text_field($_REQUEST[date]);
 
     foreach ($for_array as $v) {
-      if ($_REQUEST[$v.'_num']) $new_header .= '&add[0]['.$v.'_num]='.sanitize_text_field($_REQUEST[$v.'_num']);
+      if ($_REQUEST[$v.'_num']) {
+        $new_header .= '&add[0]['.$v.'_num]='.$_REQUEST[$v.'_num'];
+      }
     }
-
     $site->sendTo($new_header);
   }
 
   $company = $site->getCompanyDetails();
+
   $companyCountry = $site->getCompanyCountry();
 
   // non-open date date_selection elements
@@ -27,159 +29,13 @@
   var form_decimals = '2';
   var form_separator = ',';
 
-  // money formatting
-  Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) {
-    var n = this,
-    decPlaces = isNaN(decPlaces = Math.abs(decPlaces)) ? form_decimals : decPlaces,
-    decSeparator = decSeparator == undefined ? "." : decSeparator,
-    thouSeparator = thouSeparator == undefined ? form_separator : thouSeparator,
-    sign = n < 0 ? "-" : "",
-    i = parseInt(n = Math.abs(+n || 0).toFixed(decPlaces)) + "",
-    j = (j = i.length) > 3 ? j % 3 : 0;
-    
-    var dec;
-    var out = sign + (j ? i.substr(0, j) + thouSeparator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thouSeparator);
-    if(decPlaces) dec = Math.abs(n - i).toFixed(decPlaces).slice(2);
-    if(dec) out += decSeparator + dec;
-    return out;
-  };
-
-  function clean_money_string(str) {
-    // convert to str in case it has strange characters (like a ,)
-    str += '';
-    // clean (except . and -) and convert back to float
-    return parseFloat(str.replace(/[^0-9.-]/, ""));
-  }
-
-  function add_element(id, name, price, order_num) {
-    
-    // ensure our array has an array for the actual elements
-    if(!elements[order_num]) elements[order_num] = new Array();
-    
-    var num = add_price = clean_money_string(price);
-    if(elements[order_num][id]) num = num + clean_money_string(elements[order_num][id]);
-    
-    var price = num.formatMoney();
-
-    var display_price = form_symbol + price;
-    
-    name = name.replace("\\'", "'");
-
-    if (!elements[order_num][id]) {
-      var content;
-
-      content += '<tr>';
-      content += '<td colspan="3" class="text-right" id="element_'+order_num+'_'+id+'">';
-      content += '<strong>'+name+'</strong>';
-      content += '</td>';
-      content += '<td class="text-right" id="val_'+order_num+'_'+id+'">';
-      content += display_price;
-      content += '</td>';
-      content += '</tr>';
-
-      $("#fee_box_" + order_num).html( $("#fee_box_" + order_num).html() + content );
-
-      $("#fee_box_" + order_num).show();
-    } else {
-      if (document.getElementById('element_' + order_num + '_' + id).style.display == 'none') {
-        document.getElementById('element_' + order_num + '_' + id).style.display = '';
-      }
-    
-      if (document.getElementById('val_' + order_num + '_' + id).style.display == 'none') {
-        document.getElementById('val_' + order_num + '_' + id).style.display = '';
-      }
-
-      $("#val_" + order_num + "_" + id).html(display_price);
-    }  
-    elements[order_num][id] = price;
-
-    // add to total amount
-    var total = split_total[order_num];
-    total = clean_money_string(total) + add_price;
-    total = total.formatMoney();
-    split_total[order_num] = total;
-
-    // set the total for this item
-    $("#total_value_" + order_num).html(form_symbol + total);
-
-    // set the order total if this item doesn't have a deposit set
-    if (!$("#deposit_value_" + order_num).html()) {
-      overall_total = clean_money_string(overall_total) + add_price;
-      overall_total = overall_total.formatMoney();
-  
-      $("#total_value").html(form_symbol + overall_total);
-    }
-
-    // if total is greater than 0 then show payment section
-    if (overall_total > 0) {
-      $('#payment_info').show();
-      $('#payment_info_head').show();
-    }
-  }
-
-  function sub_element(id, price, order_num) {
-    // ensure our array has an array for the actual elements
-    if (!elements[order_num]) {
-      elements[order_num] = new Array();
-    }
-
-    if(!elements[order_num][id] || elements[order_num][id] == 0) {
-      return false;
-    }
-
-    var num = sub_price = clean_money_string(price);
-    num = clean_money_string(elements[order_num][id]) - num;
-
-    var price = num.formatMoney();
-
-    if (price < 0) {
-      price = 0;
-    }
-
-    var display_price = form_symbol + price;
-
-    if (price == 0) {
-      document.getElementById('element_' + order_num + '_' + id).style.display = 'none';
-
-      document.getElementById('val_' + order_num + '_' + id).style.display = 'none';
-    } else {
-      document.getElementById('val_' + order_num + '_' + id).innerHTML = display_price;
-    }
-
-    elements[order_num][id] = price;
-
-    // sub from total amount
-    var total = split_total[order_num];
-    total = clean_money_string(total) - sub_price;
-    total = total.formatMoney();
-    split_total[order_num] = total;
-
-    // set the total for this item
-    $("#total_value_" + order_num).html(form_symbol + total);
-
-    // set the order total if this item doesn't have a deposit set
-    if(!$("#deposit_value_" + order_num).html()) {
-      overall_total = clean_money_string(overall_total) - sub_price;
-      overall_total = overall_total.formatMoney();
-  
-      $("#total_value").html(form_symbol + overall_total);
-    }
-
-    // if total is 0 then hide payment section
-    if(overall_total <= 0) {
-      $('#payment_info').hide();
-      $('#payment_info_head').hide();
-    }
-  }
-
   jQuery(document).ready(function($) {
-    // start international phone input
+    // Start international phone input
 
     $("#tour_sms").intlTelInput({
       initialCountry: '<?php echo $companyCountry; ?>',
       formatOnInit: true,
       preferredCountries: ['us', 'ca', 'gb', 'au'],
-      //nationalMode: false,
       utilsScript: '<?php echo $site->path; ?>/js/intlTelInput/utils.js'
     });
 
@@ -188,7 +44,8 @@
       //window.console.log('sms: ' + $("#tour_sms").intlTelInput("getNumber"));
     });
 
-    // end international phone input
+    // End international phone input
+
     $.validator.setDefaults({
       highlight: function(element) {
         if ( $(element).attr("type") == "checkbox" ) {
@@ -223,7 +80,8 @@
       }
     });
 
-    // set validation messages    
+    // Set validation messages
+
     $('#book').validate({
       messages: {
         tour_first_name: {
@@ -310,24 +168,24 @@
 
           <?php 
           $c = 0;
-          $cart = $site->getCart(1);
+
+          $cart = $site->getCart(1); // get the cart, remove any dead entries
+
           if (!count($cart)) {
             $site->sendTo('/'.$site->base);
           }
+
           $cart_count = count($cart);
           ?>
 
-          <?php 
-          // start cart loop for each tour in the order
-          foreach ($cart as $item) { 
+          <?php foreach ($cart as $item) { ?>
+            <?php // start cart loop for each tour in the order
             $required_fields = 0;
-
             $site->readItem($item);
+            ?>
 
-            if ((int) $item->availability >= (int) $item->pax_count) {
-              // only increment if it's still available
-              $c++;
-          ?>
+            <?php if ((int) $item->availability >= (int) $item->pax_count) { ?>
+              <?php $c++; // only increment if it's still available ?>
 
               <script>
                 split_total[<?php echo $c; ?>] = <?php echo $item->overall_total; ?>;
@@ -427,12 +285,15 @@
               <?php } ?>
 
               <?php if ($item->discount_rules->rule) { ?>
-                <h4>
-                  <span>Discount: </span>
+                <h4 class="rezgo-booking-discount">
+                  <span class="rezgo-discount-span">Discount: </span>
+
                   <?php unset($discount_string); ?>
+
                   <?php foreach ($item->discount_rules->rule as $discount) {
                     $discount_string .= ($discount_string) ? ', '.$discount : $discount;
                   } ?>
+
                   <span class="rezgo-red"><?php echo $discount_string; ?></span>
                 </h4>
               <?php } ?>
@@ -455,32 +316,50 @@
                       </div>
 
                       <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-first-last">
-                        <div>
-                          <label 
-                          for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_first_name" 
-                          class="col-sm-2 control-label rezgo-label-right">
-                            <span>First Name</span>
-                            <?php if ($item->group == "require" || $item->group == "require_name") { ?>
-                              <span>&nbsp;<em class="fa fa-asterisk"></em></span>
-                            <?php } ?>
-                          </label>
+                        <label 
+                        for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_first_name" 
+                        class="col-sm-2 control-label rezgo-label-right">
+                          <span>First Name</span>
+                          <?php if ($item->group == "require" || $item->group == "require_name") { ?>
+                            <span>&nbsp;<em class="fa fa-asterisk"></em></span>
+                          <?php } ?>
+                        </label>
 
-                          <div class="col-sm-4 rezgo-form-input">
-                            <input 
-                            type="text"
-                            class="form-control <?php ($item->group == "require" || $item->group == "require_name") ? 'required' : '' ?>" 
-                            id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_first_name" 
-                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[first_name]"
-                            /> 
-                          </div>
+                        <div class="col-sm-4 rezgo-form-input">
+                          <input 
+                          type="text"
+                          class="form-control <?php echo ($item->group == "require" || $item->group == "require_name") ? 'required' : '' ?>" 
+                          id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_first_name" 
+                          name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][first_name]"; ?>"
+                          /> 
                         </div>
 
-                        <div>
+                        <label 
+                        for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_last_name" 
+                        class="col-sm-2 control-label rezgo-label-right">
+                          <span>Last Name</span>
+                          <?php if ($item->group == "require" || $item->group == "require_name") { ?>
+                            <span>&nbsp;<em class="fa fa-asterisk"></em></span>
+                          <?php } ?>
+                        </label>
+
+                        <div class="col-sm-4 rezgo-form-input">
+                          <input 
+                          type="text" 
+                          class="form-control <?php echo ($item->group == "require" || $item->group == "require_name") ? 'required' : '' ?>" 
+                          id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_last_name" 
+                          name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[last_name]" 
+                          />
+                        </div>
+                      </div>
+
+                      <?php if ($item->group != 'request_name') { ?>
+                        <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-phone-email">
                           <label 
-                          for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_last_name" 
+                          for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_phone" 
                           class="col-sm-2 control-label rezgo-label-right">
-                            <span>Last Name</span>
-                            <?php if ($item->group == "require" || $item->group == "require_name") { ?>
+                            <span>Phone</span>
+                            <?php if ($item->group == "require") { ?>
                               <span>&nbsp;<em class="fa fa-asterisk"></em></span>
                             <?php } ?>
                           </label>
@@ -488,58 +367,33 @@
                           <div class="col-sm-4 rezgo-form-input">
                             <input 
                             type="text" 
-                            class="form-control <?php ($item->group == "require" || $item->group == "require_name") ? 'required' : '' ?>" 
-                            id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_last_name" 
-                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[last_name]" 
+                            class="form-control <?php echo ($item->group == "require") ? 'required' : ''; ?>" 
+                            id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_phone" 
+                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[phone]" 
                             />
                           </div>
-                        </div>
-                      </div>
 
-                      <?php if ($item->group != 'request_name') { ?>
-                        <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-phone-email">
-                          <div>
-                            <label 
-                            for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_phone" 
-                            class="col-sm-2 control-label rezgo-label-right">
-                              <span>Phone</span>
-                              <?php if ($item->group == "require") { ?>
-                                <span>&nbsp;<em class="fa fa-asterisk"></em></span>
-                              <?php } ?>
-                            </label>
+                          <label 
+                          for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_email" 
+                          class="col-sm-2 control-label rezgo-label-right">
+                            <span>Email</span>
+                            <?php if ($item->group == "require") { ?>
+                              <span>&nbsp;<em class="fa fa-asterisk"></em></span>
+                            <?php } ?>
+                          </label>
 
-                            <div class="col-sm-4 rezgo-form-input">
-                              <input 
-                              type="text" 
-                              class="form-control <?php echo ($item->group == "require") ? 'required' : ''; ?>" 
-                              id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_phone" 
-                              name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[phone]" 
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label 
-                            for="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_email" 
-                            class="col-sm-2 control-label rezgo-label-right">
-                              <span>Email</span>
-                              <?php if ($item->group == "require") { ?>
-                                <span>&nbsp;<em class="fa fa-asterisk"></em></span>
-                              <?php } ?>
-                            </label>
-                            <div class="col-sm-4 rezgo-form-input">
-                              <input 
-                              type="email" 
-                              class="form-control <?php echo ($item->group == "require") ? 'required' : ''; ?>" 
-                              id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_email" 
-                              name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[email]" 
-                              />
-                            </div>
+                          <div class="col-sm-4 rezgo-form-input">
+                            <input 
+                            type="email" 
+                            class="form-control <?php echo ($item->group == "require") ? 'required' : ''; ?>" 
+                            id="<?php echo "frm_".$c."_".$price->name."_".$num; ?>_email" 
+                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][email]"; ?>" 
+                            />
                           </div>
                         </div>
                       <?php } ?>
 
-                      <?php $form_counter = 1; ?>
+                      <?php $form_counter = 1; // form counter to create unique IDs ?>
 
                       <?php foreach ($site->getTourForms('group') as $form) { ?>
                         <?php if ($form->require) {
@@ -551,14 +405,14 @@
                             <label>
                               <span><?php echo $form->title; ?></span>
                               <?php if ($form->require) { ?> 
-                                <span>&nbsp;<em class="fa fa-asterisk"></em></span>
+                                <span> <em class="fa fa-asterisk"></em></span>
                               <?php } ?>
                             </label>
 
                             <input 
                             type="text" 
                             class="form-control <?php echo ($form->require) ? 'required' : ''; ?>" 
-                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[forms][<?php echo $form->id; ?>]" 
+                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][forms][".$form->id."]"; ?>" 
                             />
 
                             <p class="rezgo-form-comment"><?php echo $form->instructions; ?></p>
@@ -576,8 +430,8 @@
 
                             <select 
                             class="form-control <?php echo ($form->require) ? 'required' : ''; ?>" 
-                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[forms][<?php echo $form->id; ?>]">
-                              <?php foreach($form->options as $option) { ?>
+                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][forms][".$form->id."]"; ?>">
+                              <?php foreach ($form->options as $option) { ?>
                                 <option><?php echo $option; ?></option>
                               <?php } ?>
                             </select>
@@ -598,8 +452,8 @@
                             <select 
                             class="form-control <?php echo ($form->require) ? 'required' : ''; ?>" 
                             multiple="multiple" 
-                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[forms][<?php echo $form->id; ?>][]">
-                              <?php foreach($form->options as $option) { ?>
+                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][forms][".$form->id."][]"; ?>">
+                              <?php foreach ($form->options as $option) { ?>
                                 <option><?php echo $option; ?></option>
                               <?php } ?>
                             </select>
@@ -619,7 +473,7 @@
 
                             <textarea 
                             class="form-control<?php echo ($form->require) ? ' required' : ''; ?>" 
-                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[forms][<?php echo $form->id; ?>]" 
+                            name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][forms][".$form->id."]"; ?>" 
                             cols="40" 
                             rows="4"></textarea>
 
@@ -635,7 +489,7 @@
                                 type="checkbox"
                                 class="<?php echo ($form->require) ? 'required' : ''; ?>"
                                 id="<?php echo $form->id."|".htmlentities($form->title)."|".$form->price."|".$c."|".$price->name."|".$num; ?>"
-                                name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[forms][<?php echo $form->id; ?>]"
+                                name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][forms][".$form->id."]"; ?>"
                                 data-id="<?php echo $form_counter ; ?>"
                                 data-name="<?php echo htmlentities($form->title); ?>"
                                 data-price="<?php if ($form->price_mod=='-') { echo $form->price_mod; } ?><?php echo $form->price; ?>"
@@ -673,7 +527,7 @@
                                 type="checkbox"
                                 class="<?php echo ($form->require) ? 'required' : ''; ?>"
                                 id="<?php echo $form->id."|".htmlentities($form->title)."|".$form->price."|".$c."|".$price->name."|".$num; ?>" 
-                                name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."]"; ?>[forms][<?php echo $form->id; ?>]"
+                                name="<?php echo "booking[".$c."][tour_group][".$price->name."][".$num."][forms][".$form->id."]"; ?>"
                                 data-id="<?php echo $form_counter; ?>"
                                 data-name="<?php echo htmlentities($form->title); ?>"
                                 data-price="<?php if ($form->price_mod == '-') {echo $form->price_mod;} ?><?php echo $form->price; ?>"
@@ -764,7 +618,7 @@
                         name="<?php echo "booking[".$c."][tour_forms][".$form->id."]"; ?>"
                         class="<?php echo ($form->require) ? 'required' : ''; ?>"
                         >
-                          <?php foreach($form->options as $option) { ?>
+                          <?php foreach ($form->options as $option) { ?>
                             <option><?php echo $option; ?></option>
                           <?php } ?>
                         </select>
@@ -788,7 +642,7 @@
 
                         <select 
                         multiple="multiple" 
-                        name="<?php echo "booking[".$c."][tour_forms][".$form->id."]"; ?>[]"
+                        name="<?php echo "booking[".$c."][tour_forms][".$form->id."][]"; ?>"
                         class="<?php echo ($form->require) ? 'required' : ''; ?>"
                         >
                           <?php foreach ($form->options as $option) { ?>
@@ -892,7 +746,7 @@
                                 <span>&nbsp;</span>
                                 <em><?php echo $site->formatCurrency($form->price); ?></em>
                               </span>
-                            <?php } ?> 
+                            <?php } ?>
 
                             <p class="rezgo-form-comment"><?php echo $form->instructions; ?></p>
                           </label>
@@ -917,13 +771,13 @@
                 </script>
               <?php } ?>
             <?php } else { ?>
-              <?php $cart_count--; ?> 
+              <?php $cart_count--; ?>
             <?php } ?>
           <?php } ?>
 
           <div class="row" id="rezgo-booking-btn">
             <div class="col-sm-6 col-xs-3 rezgo-btn-wrp rezgo-chevron-left">
-              <?php if($site->getCartState()) { ?>
+              <?php if ($site->getCartState()) { ?>
                 <button 
                 type="button" 
                 class="btn rezgo-btn-default btn-lg center-block" 
@@ -939,10 +793,10 @@
 
             <div class="col-sm-6 col-xs-9 rezgo-btn-wrp">
               <button 
-              type="button"
-              id="btn-step-forward" 
-              class="btn rezgo-btn-book btn-lg center-block">
-                Continue
+              type="button" 
+              class="btn rezgo-btn-book btn-lg center-block"
+              id="btn-step-forward">
+                <span>Continue</span>
               </button>
             </div>
           </div>
@@ -1021,7 +875,7 @@
                     <?php if (in_array((string) $item->date_selection, $date_types)) { ?>
                       <tr>
                         <td class="rezgo-td-label">Date:</td>
-                        <td class="rezgo-td-data"><?php echo date((string) $company->date_format, (string) $item->booking_date)?></td>
+                        <td class="rezgo-td-data"><?php echo date((string) $company->date_format, (string) $item->booking_date); ?></td>
                       </tr>
                     <?php } ?>
 
@@ -1032,23 +886,22 @@
                       </tr>
                     <?php } ?>
 
-                    <?php if ($item->discount_rules->rule) {
-                      echo '<tr>
+                    <?php if ($item->discount_rules->rule) { ?>
+                      <tr>
                         <td class="rezgo-td-label rezgo-booking-discount">
                           <span class="rezgo-discount-span">Discount:</span>
                         </td>
-                        <td class="rezgo-td-data">';
+                        <td class="rezgo-td-data">
+                          <?php unset ($discount_string); ?>
 
-                      unset($discount_string);
+                          <?php foreach ($item->discount_rules->rule as $discount) {
+                            $discount_string .= ($discount_string) ? ', '.$discount : $discount;
+                          } ?>
 
-                      foreach($item->discount_rules->rule as $discount) {
-                        $discount_string .= ($discount_string) ? ', '.$discount : $discount;
-                      }
-
-                      echo '<span class="rezgo-red">'.$discount_string.'</span>
+                          <span class="rezgo-red"><?php echo $discount_string; ?></span>
                         </td>
-                        </tr>';
-                    } ?>
+                      </tr>
+                    <?php } ?>
                   </table>
                 </div>
 
@@ -1090,12 +943,12 @@
 
                         <?php $line_items = $site->getTourLineItems(); ?>
                         
-                        <?php foreach( $line_items as $line ) { ?>
+                        <?php foreach ( $line_items as $line ) { ?>
                           <?php unset($label_add); ?> 
 
                           <?php if ($site->exists($line->percent) || $site->exists($line->multi)) {
                             $label_add = ' (';
-                      
+
                             if ($site->exists($line->percent)) {
                               $label_add .= $line->percent.'%';
                             }
@@ -1107,7 +960,7 @@
 
                               $label_add .= ' x '.$item->pax;
                             }
-                      
+
                             $label_add .= ')';  
                           } ?>
 
@@ -1128,7 +981,9 @@
 
                         <?php if ($site->exists($item->deposit)) { ?>
                           <tr>
-                            <td colspan="3" class="text-right"><strong>Deposit to Pay Now</strong></td>
+                            <td colspan="3" class="text-right">
+                              <strong>Deposit to Pay Now</strong>
+                            </td>
                             <td class="text-right">
                               <strong id="deposit_value_<?php echo $c; ?>"><?php echo $site->formatCurrency($item->deposit_value); ?></strong>
                             </td>
@@ -1247,12 +1102,12 @@
                     name="tour_city" 
                     />
                   </div>
-                  
+
                   <label 
                   for="tour_postal_code" 
                   class="control-label col-xs-12 hidden-lg hidden-md hidden-sm rezgo-form-label"
                   >Zip/Postal</label>
-                  
+
                   <div class="col-sm-4 col-xs-12 rezgo-form-input">
                     <input 
                     type="text" 
@@ -1297,7 +1152,7 @@
                       class="control-label col-xs-12 rezgo-form-label"
                       >State/Prov</label>
                     </div>
-                                        
+
                     <select
                     id="tour_stateprov"
                     class="form-control"
@@ -1370,9 +1225,7 @@
               <div class="form-group">
                 <div class="rezgo-form-row">
                   <div class="col-sm-12 rezgo-sms">
-                    <span>Would you like to receive SMS messages regarding your booking?</span>
-                    <span>If so, please enter your mobile number in the space provided.</span>
-                    <span>Please note that your provider may charge additional fees.</span> 
+                    <span>Would you like to receive SMS messages regarding your booking? If so, please enter your mobile number in the space provided.Please note that your provider may charge additional fees.</span> 
                   </div>
                 </div>
               </div>      
@@ -1408,16 +1261,12 @@
               <h3 
               class="text-info" 
               id="payment_info_head" 
-              style="<?php echo (($complete_booking_total > 0) ? '' : 'display:none;'); ?>"
-              >Payment Information</h3>
-            
-              <div 
-              class="rezgo-payment-frame" 
-              id="payment_info" 
               style="<?php echo (($complete_booking_total > 0) ? '' : 'display:none;'); ?>">
-                <div 
-                class="form-group" 
-                id="payment_methods">
+                <span>Payment Information</span>
+              </h3>
+
+              <div class="rezgo-payment-frame" id="payment_info" style="<?php echo (($complete_booking_total > 0) ? '' : 'display:none;'); ?>">
+                <div class="form-group" id="payment_methods">
                   <?php 
                     $card_fa_logos = array(
                       'visa' => 'fa-cc-visa',
@@ -1426,30 +1275,40 @@
                       'discover' => 'fa-cc-discover'
                     );
                     $pmc = 1;
-                    foreach ($site->getPaymentMethods() as $pay) {
-                      if ($pay[name] == 'Credit Cards') {
-                        echo '
-                        <div class="rezgo-input-radio">
-                          <input type="radio" name="payment_method" 
-                          id="payment_method_credit" 
-                          class="rezgo-payment-method" 
-                          value="Credit Cards" 
-                          checked
-                          />
-                          &nbsp;&nbsp;
-                          <label for="payment_method_credit">
-                            <span class="hidden-xs">Credit </span>
-                            <span>Card</span>
-                            &nbsp;&nbsp;
-                        '; 
-                
-                          foreach( $site->getPaymentCards() as $card ) {
-                            echo '<img src="'.$site->path.'/img/logos/'.$card.'.png" class="hidden-xs" />'; 
-                            echo '<span class="hidden-sm hidden-md hidden-lg"><i class="fa '.$card_fa_logos[$card].'"></i></span>';
-                          }
-                
-                        echo '</label>
+                  ?>
+
+                  <?php foreach ($site->getPaymentMethods() as $pay) { ?>
+                    <?php if ($pay[name] == 'Credit Cards') { ?>
+                      <div class="rezgo-input-radio">
+                        <input 
+                        type="radio" 
+                        name="payment_method" 
+                        id="payment_method_credit" 
+                        class="rezgo-payment-method" 
+                        value="Credit Cards" 
+                        checked
+                        />
+
+                        <span>&nbsp;&nbsp;</span>
+
+                        <label for="payment_method_credit">
+                          <span class="hidden-xs">Credit </span>
+
+                          <span>Card</span>
+
+                          <span>&nbsp;&nbsp;</span>
+
+                          <?php foreach ($site->getPaymentCards() as $card) { ?>
+                            <img src="<?php echo $site->path; ?>/img/logos/<?php echo $card; ?>.png" class="hidden-xs" />
+
+                            <span class="hidden-sm hidden-md hidden-lg">
+                              <i class="fa <?php echo $card_fa_logos[$card]; ?>"></i>
+                            </span>
+                          <?php } ?>
+                        </label>
+
                         <input type="hidden" name="tour_card_token" id="tour_card_token" value="" />
+
                         <script>
                           jQuery(document).ready(function($) {
                             $("#tour_card_token").val("");
@@ -1458,26 +1317,34 @@
                             }, 600);
                           })
                         </script>
-                        </div>
-                        ';        
-                      } else {
-                        $set_name = ($pay[name] == 'PayPal') ? '<img src="'.$site->path.'/img/logos/paypal.png" class="hidden-xs" /><span class="hidden-sm hidden-md hidden-lg">PayPal&nbsp;&nbsp;<i class="fa fa-cc-paypal"></i></span>' : $pay[name];
-                        echo '
-                          <div class="rezgo-input-radio">
-                            <input 
-                            type="radio" 
-                            name="payment_method" 
-                            id="payment_method_'.$pmc.'" 
-                            class="rezgo-payment-method" 
-                            value="'.$pay[name].'" 
-                            />
-                            &nbsp;&nbsp;
-                            <label for="payment_method_'.$pmc.'">'.$set_name.'</label>
-                          </div>';
-                        $pmc++;
-                      }
-                    }
-                  ?>
+                      </div>
+                    <?php } else { ?>
+                      <?php if ($pay[name] == 'PayPal') { ?>
+                        <?php $set_name = '
+                          <img src="'.$site->path.'/img/logos/paypal.png" class="hidden-xs" />
+                          <span class="hidden-sm hidden-md hidden-lg">PayPal <i class="fa fa-cc-paypal"></i></span>
+                        '; ?>
+                      <?php } else { ?>
+                        <?php $set_name = $pay[name]; ?>
+                      <?php } ?>
+
+                      <div class="rezgo-input-radio">
+                        <input 
+                        type="radio" 
+                        name="payment_method" 
+                        id="payment_method_<?php echo $pmc; ?>" 
+                        class="rezgo-payment-method" 
+                        value="<?php echo $pay[name]; ?>" 
+                        />
+
+                        <span>&nbsp;&nbsp;</span>
+
+                        <label for="payment_method_<?php echo $pmc; ?>"><?php echo $set_name; ?></label>
+                      </div>
+
+                      <?php $pmc++; ?>
+                    <?php } ?>
+                  <?php } ?>
                 </div>
 
                 <div id="payment_data">
@@ -1497,7 +1364,7 @@
                         <script type="text/javascript">
                           iFrameResize ({
                             enablePublicMethods: true,
-                            scrolling: true
+                            scrolling: false
                           });
                         </script>
                       </div>
@@ -1519,17 +1386,17 @@
                             name="payment_method_add" 
                             value="" 
                             disabled="disabled" 
-                            />                    
+                            />
                           </div>
                         <?php } ?>
                       </div>
-                
+
                       <?php $pmdc++; ?>
                     <?php } ?>
                   <?php } ?>
                 </div>
               </div>
-      
+
               <div class="rezgo-form-row">
                 <div class="col-sm-12 rezgo-payment-terms">
                   <div class="rezgo-form-input">
@@ -1564,11 +1431,13 @@
                     </div>
                   </div>
 
+                  <hr />
+
                   <div id="rezgo-book-terms">
                     <div 
                     class="help-block" 
                     id="terms_credit_card" 
-                    style="display:<?php if(!$site->getPaymentMethods('Credit Cards')) { ?>none<?php } ?> ;"
+                    style="display:<?php if (!$site->getPaymentMethods('Credit Cards')) { ?>none<?php } ?> ;"
                     >
                       <?php if ($site->getGateway() OR $site->isVendor()) { ?>
                         <?php if ($complete_booking_total > 0) { ?>
@@ -1588,12 +1457,12 @@
                     <div 
                     class="help-block" 
                     id="terms_other" 
-                    style="display:<?php if($site->getPaymentMethods('Credit Cards')) { ?>none<?php } ?>;"
+                    style="display:<?php if ($site->getPaymentMethods('Credit Cards')) { ?>none<?php } ?>;"
                     >
                       <span>If you are satisfied with your entries, please click the &quot;Complete Booking&quot; button.</span>
                     </div>
                   </div>
-                  
+
                   <div id="rezgo-book-message" style="display:none;">
                     <div id="rezgo-book-message-body"></div>
                   </div>
@@ -1659,9 +1528,9 @@
   var au_states = <?php echo json_encode( $site->getRegionList('au') ); ?>;  
 
   jQuery(document).ready(function($){
-    // catch form submissions
-    $('#book').submit(function(e) {
-      e.preventDefault();
+    // Catch form submissions
+    $('#book').submit(function(evt) {
+      evt.preventDefault();
 
       submit_booking();
     });
@@ -1716,7 +1585,8 @@
       };
     }
 
-    // change the modal dialog box or pass the user to the receipt depending on the response
+    // Change the modal dialog box or pass the user to the receipt depending on the response
+
     function show_response()  {
       response = response.trim();
   
@@ -1741,9 +1611,9 @@
       } else {
       
         // this section is mostly for debug handling
-        if(response.indexOf('STOP::') != -1) {  
+        if (response.indexOf('STOP::') != -1) {  
           var split = response.split('<br><br>');
-          if(split[1] == '2' || split[1] == '3' || split[1] == '4') {
+          if (split[1] == '2' || split[1] == '3' || split[1] == '4') {
             split[1] = '<br /><br />Error Code: ' + split[1] + '<br />';
           } else {
             split[1] = '<div class="clearfix">&nbsp;</div><span>BOOKING COMPLETED WITHOUT ERRORS</span><div class="clearfix">&nbsp;</div><button type="button" class="btn btn-default" onclick="window.location.replace(\'<?php echo $site->base; ?>/complete/' + split[1] + '\');">Continue to Receipt</button><div class="clearfix">&nbsp;</div>';
@@ -1761,7 +1631,8 @@
       $('#rezgo-book-message-body').addClass('alert alert-warning');
     }
 
-    // this function delays the output so we see the loading graphic
+    // This function delays the output so we see the loading graphic
+
     function delay_response(responseText) {
       response = responseText;
 
@@ -1774,9 +1645,9 @@
     }
 
     function validate_form() {
-    
+
       var valid = $("#book").valid();
-    
+
       return valid;
     }
 
@@ -1794,9 +1665,9 @@
       if (toComplete == 0) {
         return false;
       }
-    
+
       var validate_check = validate_form();
-      
+
       $('#rezgo-complete-booking').val('Please wait ...');
       $('#rezgo-complete-booking').attr('disabled','disabled');
       $('#rezgo-book-message-body').removeClass();
@@ -1929,6 +1800,7 @@
         }, 100);
       }
 
+      // show copy pax checkbox if we have pax info
       if ($('#frm_1_adult_1_first_name').val()) {
         $('#rezgo-copy-pax-span').show();
       }
@@ -1967,16 +1839,16 @@
 
       if ('parentIFrame' in window) {
         setTimeout(function () {
-              parentIFrame.scrollTo(0,0);
-          }, 100);
+          parentIFrame.scrollTo(0,0);
+        }, 100);
       }
     }
 
     function toggleCard() {
       if ($('input[name=payment_method]:checked').val() == 'Credit Cards') {
         <?php $pmn = 0; ?>
-        <?php foreach( $site->getPaymentMethods() as $pay ) { ?>  
-          <?php if($pay[name] == 'Credit Cards') { ?>
+        <?php foreach ( $site->getPaymentMethods() as $pay ) { ?>  
+          <?php if ($pay[name] == 'Credit Cards') { ?>
           <?php } else { ?>
             <?php $pmn++; ?>
             $('#payment_method_<?php echo $pmn; ?>_box').fadeOut();
@@ -1991,10 +1863,10 @@
         document.getElementById("terms_other").style.display = 'none';
 
         document.getElementById("terms_credit_card").style.display = '';  
-      } else if($('input[name=payment_method]:checked').val() == 'PayPal') {
+      } else if ($('input[name=payment_method]:checked').val() == 'PayPal') {
         <?php $pmn = 0; ?>
-        <?php foreach( $site->getPaymentMethods() as $pay ) { ?>  
-          <?php if($pay[name] == 'Credit Cards') { ?>
+        <?php foreach ( $site->getPaymentMethods() as $pay ) { ?>  
+          <?php if ($pay[name] == 'Credit Cards') { ?>
             $('#payment_cards').fadeOut();
           <?php } else { ?>
             <?php $pmn++; ?>
@@ -2008,8 +1880,8 @@
         document.getElementById("terms_other").style.display = '';
       } else {
         <?php $pmn = 0; ?>
-        <?php foreach( $site->getPaymentMethods() as $pay ) { ?>  
-          <?php if($pay[name] == 'Credit Cards') { ?>
+        <?php foreach ( $site->getPaymentMethods() as $pay ) { ?>  
+          <?php if ($pay[name] == 'Credit Cards') { ?>
             $('#payment_cards').fadeOut();
           <?php } else { ?>
             <?php $pmn++; ?>
@@ -2032,6 +1904,7 @@
 
     // these functions do a soft-commit when you click on the paypal option so they
     // can get an express payment token from the paypal API via the XML gateway
+
     function getPaypalToken(force) {
       // if we aren't forcing it, don't load if we already have an id
       if (!force && paypalAccount == 1) {
@@ -2066,27 +1939,182 @@
       $('#payment_method_paypal').attr('checked', false);
     }
 
+    function creditConfirm(token) {
+      // the credit card transaction was completed, give us the token
+      $('#tour_card_token').val(token);
+    }
+
     // this function checks through each element on the form, if that element is
     // a checkbox and has a price value and is checked (thanks to browser form retention)
     // then we go ahead and add that to the total like it was clicked
+
     function saveForm (form) {
       $(':input', form).each(function() {
         if (this.type == 'checkbox' && this.checked == true) {
           var split = this.id.split("|");
           // if the ID contains a price value then add it
-          if(split[2]) add_element(split[0], split[1], split[2], split[3]);
+          if (split[2]) add_element(split[0], split[1], split[2], split[3]);
         }
        });
     };
 
     saveForm('#book');
 
+    // Money Formatting
+    // Add/sub elements
+
+    Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) {
+      var n = this,
+      decPlaces = isNaN(decPlaces = Math.abs(decPlaces)) ? form_decimals : decPlaces,
+      decSeparator = decSeparator == undefined ? "." : decSeparator,
+      thouSeparator = thouSeparator == undefined ? form_separator : thouSeparator,
+      sign = n < 0 ? "-" : "",
+      i = parseInt(n = Math.abs(+n || 0).toFixed(decPlaces)) + "",
+      j = (j = i.length) > 3 ? j % 3 : 0;
+
+      var dec;
+      var out = sign + (j ? i.substr(0, j) + thouSeparator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thouSeparator);
+      if (decPlaces) dec = Math.abs(n - i).toFixed(decPlaces).slice(2);
+      if (dec) out += decSeparator + dec;
+      return out;
+    };
+
+    function clean_money_string(str) {
+      // convert to str in case it has strange characters (like a ,)
+      str += '';
+      // clean (except . and -) and convert back to float
+      return parseFloat(str.replace(/[^0-9.-]/, ""));
+    }
+
+    function add_element(id, name, price, order_num) {
+      // ensure our array has an array for the actual elements
+      if (!elements[order_num]) elements[order_num] = new Array();
+
+      var num = add_price = clean_money_string(price);
+
+      if (elements[order_num][id]) {
+        num = num + clean_money_string(elements[order_num][id]);
+      }
+
+      var price = num.formatMoney();
+
+      var display_price = form_symbol + price;
+
+      name = name.replace("\\'", "'");
+
+      if (!elements[order_num][id]) {
+        var content;
+
+        content += '<tr>';
+        content += '<td colspan="3" class="text-right" id="element_'+order_num+'_'+id+'">';
+        content += '<strong>'+name+'</strong>';
+        content += '</td>';
+        content += '<td class="text-right" id="val_'+order_num+'_'+id+'">';
+        content += display_price;
+        content += '</td>';
+        content += '</tr>';
+
+        $("#fee_box_" + order_num).html( $("#fee_box_" + order_num).html() + content );
+
+        $("#fee_box_" + order_num).show();
+      } else {
+        if (document.getElementById('element_' + order_num + '_' + id).style.display == 'none') {
+          document.getElementById('element_' + order_num + '_' + id).style.display = '';
+        }
+    
+        if (document.getElementById('val_' + order_num + '_' + id).style.display == 'none') {
+          document.getElementById('val_' + order_num + '_' + id).style.display = '';
+        }
+
+        $("#val_" + order_num + "_" + id).html(display_price);
+      }
+      elements[order_num][id] = price;
+
+      // add to total amount
+      var total = split_total[order_num];
+      total = clean_money_string(total) + add_price;
+      total = total.formatMoney();
+      split_total[order_num] = total;
+
+      // set the total for this item
+      $("#total_value_" + order_num).html(form_symbol + total);
+
+      // set the order total if this item doesn't have a deposit set
+      if (!$("#deposit_value_" + order_num).html()) {
+        overall_total = clean_money_string(overall_total) + add_price;
+        overall_total = overall_total.formatMoney();
+  
+        $("#total_value").html(form_symbol + overall_total);
+      }
+
+      // if total is greater than 0 then show payment section
+      if (overall_total > 0) {
+        $('#payment_info').show();
+        $('#payment_info_head').show();
+      }
+    }
+
+    function sub_element(id, price, order_num) {
+      // ensure our array has an array for the actual elements
+      if (!elements[order_num]) {
+        elements[order_num] = new Array();
+      }
+
+      if (!elements[order_num][id] || elements[order_num][id] == 0) {
+        return false;
+      }
+
+      var num = sub_price = clean_money_string(price);
+      num = clean_money_string(elements[order_num][id]) - num;
+
+      var price = num.formatMoney();
+
+      if (price < 0) {
+        price = 0;
+      }
+
+      var display_price = form_symbol + price;
+
+      if (price == 0) {
+        document.getElementById('element_' + order_num + '_' + id).style.display = 'none';
+
+        document.getElementById('val_' + order_num + '_' + id).style.display = 'none';
+      } else {
+        document.getElementById('val_' + order_num + '_' + id).innerHTML = display_price;
+      }
+
+      elements[order_num][id] = price;
+
+      // sub from total amount
+      var total = split_total[order_num];
+      total = clean_money_string(total) - sub_price;
+      total = total.formatMoney();
+      split_total[order_num] = total;
+
+      // set the total for this item
+      $("#total_value_" + order_num).html(form_symbol + total);
+
+      // set the order total if this item doesn't have a deposit set
+      if (!$("#deposit_value_" + order_num).html()) {
+        overall_total = clean_money_string(overall_total) - sub_price;
+        overall_total = overall_total.formatMoney();
+  
+        $("#total_value").html(form_symbol + overall_total);
+      }
+
+      // if total is 0 then hide payment section
+      if (overall_total <= 0) {
+        $('#payment_info').hide();
+        $('#payment_info_head').hide();
+      }
+    }
+
     $('.rezgo-form-checkbox').find('input[type="checkbox"]').on('click', function(){
       var cb_id = $(this).data('id');
       var cb_name = $(this).data('name');
       var cb_price = $(this).data('price');
       var cb_order_num = $(this).data('order');
-    
+
       if (cb_price) {
         if ($(this).attr("checked")) {
           add_element(cb_id, cb_name, cb_price, cb_order_num)
@@ -2096,12 +2124,10 @@
       }
     });
 
+    // Step forward/backward
+
     $('#btn-step-forward').on('click',function(){
       stepForward();
-    });
-
-    $('.rezgo-payment-method').on('click',function(){
-      toggleCard();
     });
 
     $('#btn-step-back').on('click',function(){
@@ -2111,7 +2137,14 @@
 
     $('#btn-guest-info').on('click',function(){
       $('#book_steps a:first').tab('show'); 
+
       return false;
+    });
+
+    // Toggle Payment Method
+
+    $('.rezgo-payment-method').on('click',function(){
+      toggleCard();
     });
   })
 </script>

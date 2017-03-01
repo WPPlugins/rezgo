@@ -36,11 +36,14 @@
 <?php if ($options) { ?>
   <?php echo $availability_title; ?>
 
-  <span class="rezgo-date-memo rezgo-calendar-date-<?php echo $_REQUEST['date']?>"></span>
+  <span class="rezgo-date-memo rezgo-calendar-date-<?php echo $_REQUEST['date']; ?>"></span>
 
   <div class="panel-group" id="rezgo-select-option-<?php echo $option_num; ?>">
     <?php if (count($options) != 1) { ?>
-      <span class="rezgo-choose-options">Choose one of the options below <i class="fa fa-angle-double-down"></i></span>
+      <span class="rezgo-choose-options">
+        <span>Choose one of the options below </span>
+        <i class="fa fa-angle-double-down"></i>
+      </span>
     <?php } ?>
 
     <?php 
@@ -59,6 +62,7 @@
         if ($option->date->availability == 0) {
           $panel_unclass = ' panel-unavailable';
         } 
+
         else {
           $panel_unclass = '';
         }
@@ -68,9 +72,10 @@
         (($_REQUEST['type'] == 'calendar' || $_REQUEST['type'] == 'single') && (string) $option->date['value'] != 'open') || 
         ($_REQUEST['type'] == 'open' && (string) $option->date['value'] == 'open' )
       ): ?>
-        <div class="panel panel-default<?php echo $panel_unclass?>">
+        <div class="panel panel-default<?php echo $panel_unclass; ?>">
           <script>
             var fields_<?php echo $option_num.'_'.$sub_option; ?> = new Array();
+
             var required_num_<?php echo $option_num.'_'.$sub_option; ?> = 0;
 
             function isInt(n) {
@@ -80,7 +85,9 @@
             jQuery(document).ready(function($){
               function check_<?php echo $option_num.'_'.$sub_option; ?>(e) {
                 var err;
+
                 var count_<?php echo $option_num.'_'.$sub_option; ?> = 0;
+
                 var required_<?php echo $option_num.'_'.$sub_option; ?> = 0;
 
                 for (v in fields_<?php echo $option_num.'_'.$sub_option; ?>) {
@@ -88,7 +95,7 @@
                   count_<?php echo $option_num.'_'.$sub_option; ?> += $('#' + v).val() * 1;
                   // has a required price point been used
                   if (fields_<?php echo $option_num.'_'.$sub_option; ?>[v] && $('#' + v).val() >= 1) { 
-                    required_<?php echo $option_num.'_'.$sub_option; ?> = 1;
+                    required_<?php echo $option_num.'_'.$sub_option; ?> = 1; 
                   }
                 }
 
@@ -122,6 +129,7 @@
                     $('#error_mobile_text_<?php echo $option_num.'_'.$sub_option; ?>').html(err);
                     $('#error_mobile_text_<?php echo $option_num.'_'.$sub_option; ?>').slideDown().delay(2000).slideUp('slow');
                   <?php } ?>
+
                   return false;
                 }
               }
@@ -173,11 +181,19 @@
                   <?php } ?>
 
                   <?php if ($_COOKIE['rezgo_promo']) { ?>
-                    <input type="hidden" name="promo" value="<?php echo $_COOKIE['rezgo_promo']; ?>">
+                    <input 
+                    type="hidden" 
+                    name="promo" 
+                    value="<?php echo $_COOKIE['rezgo_promo']; ?>"
+                    />
                   <?php } ?>
 
                   <?php if ($_COOKIE['rezgo_refid_val']) { ?>
-                    <input type="hidden" name="refid" value="<?php echo $_COOKIE['rezgo_refid_val']; ?>">
+                    <input 
+                    type="hidden" 
+                    name="refid" 
+                    value="<?php echo $_COOKIE['rezgo_refid_val']; ?>"
+                    />
                   <?php } ?>
 
                   <div class="row">
@@ -232,7 +248,7 @@
 
                       <?php $total_required = 0; ?>
 
-                      <?php foreach( $prices as $price ) { ?>
+                      <?php foreach ($prices as $price) { ?>
                         <script>fields_<?php echo $option_num.'_'.$sub_option; ?>['<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>'] = <?php echo (($price->required) ? 1 : 0); ?>;</script>
 
                         <div class="form-group row">
@@ -243,17 +259,21 @@
                             value="<?php echo $_REQUEST[$price->name.'_num']; ?>" 
                             id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" 
                             class="form-control input-sm" 
-                            id="" 
                             placeholder=""
-                            >
+                            />
                           </div>
 
                           <label 
                           for="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" 
                           class="col-xs-8 control-label rezgo-label-margin rezgo-label-padding-left">
                             <span>x&nbsp;</span>
-                            <span><?php echo utf8_decode($price->label); ?></span>
-                            <?php echo (($price->required && $site->getTourRequired()) ? ' <em><i class="fa fa-asterisk"></i></em>' : ''); ?> 
+
+                            <span><?php echo utf8_decode($price->label); ?> </span>
+
+                            <?php if ($price->required && $site->getTourRequired()) { ?>
+                              <em><i class="fa fa-asterisk"></i></em>
+                            <?php } ?>
+
                             <span class="rezgo-pax-price">
                               <span>(&nbsp;</span>
                               <?php if ($site->exists($price->base)) { ?>
@@ -301,5 +321,5 @@
     <?php endforeach; ?>
   </div>
 <?php } else { ?>
-    <?php echo 'rezgo-option-hide'; ?>
+  <?php echo 'rezgo-option-hide'; ?>
 <?php } ?>

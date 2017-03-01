@@ -49,22 +49,28 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
                 <span class="lead"><?php echo date((string) $company->date_format, (string) $item->booking_date); ?></span>
               </label>
             <?php else: ?>
-              <?php $data_book_date = date('Y-m-d', strtotime('+1 day')); ?>
+              <?php 
+              // $data_book_date = date('Y-m-d', strtotime('+1 day'));
+              $now = date("Y-m-d h:i:s", current_time('timestamp')); 
+              $data_book_date = new DateTime($now);
+              $data_book_date->modify('+1 day');
+              $data_book_date = $open_date->format('y-m-d');
+              ?>
 
               <label>Open Availability</label>
             <?php endif; ?>
 
-            <?php 
-              if ($item->discount_rules->rule) {
-                echo '<br><label>Discount: ';
-                unset($discount_string);
-                foreach($item->discount_rules->rule as $discount) {  
-                  $discount_string .= ($discount_string) ? ', '.$discount : $discount;
-                }
-                echo '<span class="rezgo-red">'.$discount_string.'</span>
-                </label>';
-              } 
-            ?>
+            <?php if ($item->discount_rules->rule) {
+              echo '<br><label>Discount: ';
+              unset($discount_string);
+              foreach($item->discount_rules->rule as $discount) {  
+                $discount_string .= ($discount_string) ? ', '.$discount : $discount;
+              }
+              echo '<span class="rezgo-red">'.$discount_string.'</span>
+              </label>';
+            } ?>
+
+            <div class="rezgo-order-memo rezgo-order-date-<?php echo date('Y-m-d', (string) $item->booking_date)?> rezgo-order-item-<?php echo $item->uid; ?>"></div>
           </div>
 
           <?php if ($site->getCartState()) { ?>
@@ -111,7 +117,9 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
                <?php if ($item->{$price->name.'_num'}) { ?>
                   <tr>
                     <td class="text-right"><?php echo utf8_decode($price->label); ?></td>
+
                     <td class="text-right"><?php echo $item->{$price->name.'_num'}?></td>
+
                     <td class="text-right">
                       <?php if ($site->exists($price->base)) { ?>
                         <span class="discount"><?php echo $site->formatCurrency($price->base); ?></span>
@@ -119,6 +127,7 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
 
                       <?php echo $site->formatCurrency($price->price); ?>
                     </td>
+
                     <td class="text-right">
                       <?php if ($site->exists($price->base)) { ?>
                         <span class="discount"></span>
@@ -168,9 +177,9 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
             <?php } ?>
 
             <script>
-            jQuery(document).ready(function($){
-              $('.rezgo-order-unavailable span').tooltip();
-            });
+              jQuery(document).ready(function($){
+                $('.rezgo-order-unavailable span').tooltip(); 
+              });
             </script>
           </div>
         </div>
@@ -186,44 +195,45 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
 
       <?php if (!$site->isVendor()) { ?>
         <div class="row rezgo-form-group-short">
-
-        <?php if (!$_SESSION['rezgo_promo']) { ?>
-          <form 
-          class="form-inline" 
-          id="rezgo-promo-form" 
-          role="form" 
-          action="<?php echo home_url(); ?><?php echo $site->base; ?>/order?promo=">
+          <?php if (!$_SESSION['rezgo_promo']): ?>
+            <form 
+            class="form-inline" 
+            id="rezgo-promo-form" 
+            role="form" 
+            action="<?php echo home_url(); ?><?php echo $site->base; ?>/order?promo=">
+              <label for="rezgo-promo-code">
+                <i class="fa fa-tags"></i>
+                <span class="rezgo-promo-label">
+                  <span>Promo code</span>
+                </span>
+              </label>
+              <div class="input-group">
+                <input 
+                type="text" 
+                class="form-control" 
+                id="rezgo-promo-code" 
+                name="promo" 
+                placeholder="Enter Promo Code" 
+                value="<?php echo ($_SESSION['rezgo_promo'] ? $_SESSION['rezgo_promo'] : ''); ?>" 
+                />
+                <span class="input-group-btn">
+                  <button class="btn rezgo-btn-default" type="submit">Apply</button>
+                </span>
+              </div>
+            </form>
+          <?php else: ?>
             <label for="rezgo-promo-code">
               <i class="fa fa-tags"></i>
-              <span>Promo code</span>
+              <span>Entered promo code:</span>
             </label>
-            <div class="input-group">
-            <input 
-            type="text" 
-            class="form-control" 
-            id="rezgo-promo-code" 
-            name="promo" 
-            placeholder="Enter Promo Code" 
-            value="<?php echo ($_SESSION['rezgo_promo'] ? $_SESSION['rezgo_promo'] : ''); ?>" 
-            />
-            <span class="input-group-btn">
-              <button class="btn rezgo-btn-default" type="submit">Apply</button>
-            </span>
-            </div>
-          </form>
-        <?php } else { ?>
-          <label for="rezgo-promo-code">
-            <i class="fa fa-tags"></i>
-            <span>Entered promo code:</span>
-          </label>
-          <span id="rezgo-promo-value"><?php echo $_SESSION['rezgo_promo']; ?></span>
-          <a 
-          id="rezgo-promo-clear" 
-          class="btn rezgo-btn-default btn-sm" 
-          href="<?php echo home_url(); ?><?php echo $site->base; ?>/order?promo=" 
-          target="_top"
-          >clear</a>
-        <?php } ?>
+            <span id="rezgo-promo-value"><?php echo $_SESSION['rezgo_promo']; ?></span>
+            <a 
+            id="rezgo-promo-clear" 
+            class="btn rezgo-btn-default btn-sm" 
+            href="<?php echo home_url(); ?><?php echo $site->base; ?>/order?promo=" 
+            target="_top"
+            >clear</a>
+          <?php endif; ?>
         </div>
       <?php } ?>
 
@@ -249,14 +259,16 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
             value="clear"
             />
 
-            <?php foreach( $cart as $key => $item ) { ?>
+            <?php $add_date_value = ''; ?>
+
+            <?php foreach ($cart as $key => $item) { ?>
               <input 
               type="hidden" 
               name="add[<?php echo $item->cartID; ?>][uid]" 
-              value="<?php echo $item->uid; ?>"
+              value="<?php echo $item->uid; ?>" 
               />
 
-              <?php
+              <?php 
                 if (in_array((string) $item->date_selection, $date_types)) {
                   $add_date_value = date("Y-m-d", (string)$item->booking_date);
                 } else {
@@ -270,7 +282,7 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
               value="<?php echo $add_date_value; ?>"
               />
 
-              <?php foreach($site->getTourPrices($item) as $price ) { ?>
+              <?php foreach ($site->getTourPrices($item) as $price) { ?>
                 <?php if ($item->{$price->name.'_num'}) { ?>
                   <input 
                   type="hidden" 
@@ -312,7 +324,7 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
               type="submit"
               />
             <?php } ?>
-           </form>
+          </form>
         </div>
       </div>
     <?php endif; ?>
@@ -344,7 +356,7 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
 
         $order_share_link .= '&add['.$item->cartID.'][date]='.$order_share_date;
 
-        foreach($pax_nums as $pax) {
+        foreach ($pax_nums as $pax) {
           if ($item->{$pax} != '') {
             $order_share_link .= '&add['.$item->cartID.']['.$pax.']='.$item->{$pax};
           }
@@ -358,9 +370,9 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
     ?>
 
     <?php if ($site->getCartState() && count($cart)) { ?>
-      <a href="javascript:void(0);" id="rezgo-share-order">
+      <a id="rezgo-share-order">
         <i class="fa fa-share-alt-square"></i>
-        <span>&nbsp;share this order</span>
+        <span>share this order</span>
       </a>
 
       <br />
@@ -373,12 +385,12 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
       onclick="this.select();" 
       value="<?php echo $order_share_link; ?>" 
       />
-    <?php } ?>  
+    <?php } ?>
   </div>
 </div>
 
 <script>
-  jQuery(document).ready(function($) {
+  jQuery(document).ready(function($){
     $('.rezgo-pax-edit-btn').each(function() {
       var order_com = $(this).attr('data-order-com'); 
       var order_item = $(this).attr('data-order-item');
@@ -401,14 +413,14 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
         },
         context: document.body,
         success: function(data) {
-          // console.log(data);
-          $('#pax-edit-'+cart_id).html(data);
+          $('#pax-edit-' + cart_id).html(data);
         }
       });
-    });  
+    });
 
+    // EDIT PAX 
     $('.rezgo-pax-edit-btn').on('click',function(){
-      var cart_id = $(this).attr('data-cart-id'); 
+      var cart_id = $(this).attr('data-cart-id');
 
       var pax_edit_position = $('#pax-edit-scroll-' + cart_id).position();
 
@@ -416,12 +428,15 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
 
       if ('parentIFrame' in window) {
         setTimeout(function () {
-            parentIFrame.scrollTo(0, pax_edit_scroll);
-        }, 100);  
+          parentIFrame.scrollTo(0,pax_edit_scroll);
+        }, 100);
       }
     });
 
-    $('#rezgo-share-order').on('click',function(){
+    // SHARE 
+    $('#rezgo-share-order').on('click',function(e){
+      e.preventDefault();
+
       $('#rezgo-order-url').toggle('fade');
     });
   });

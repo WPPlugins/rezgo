@@ -1,12 +1,13 @@
 <?php
-  // $site = new RezgoSite();
-  // $trans_num = 0;
   if (isset($_REQUEST['trans_num'])) {
     $trans_num = $site->decode(sanitize_text_field($_REQUEST['trans_num']));
   }
 
-  // send the user home if they shouldn't be here
-  if(!$trans_num) {
+  if (isset($_REQUEST['parent_url'])) {
+    $site->base = '/' . $site->requestStr('parent_url');
+  }
+
+  if (!$trans_num) {
     $site->sendTo($site->base."/order-not-found:empty");
   }
 
@@ -15,13 +16,13 @@
 
   $order_bookings = $site->getBookings('t=order_code&q='.$trans_num);
 
-  if (!$order_bookings) { 
+  if (!$order_bookings) {
     $site->sendTo("/order-not-found:".sanitize_text_field($_REQUEST['trans_num'])); 
   }
 
   // check and see if we want to be here or on the individual item
   // if we only have 1 item and the cart is off, forward them through
-  if(!$site->getCartState() && count($order_bookings) == 1) {
+  if (!$site->getCartState() && count($order_bookings) == 1) {
     $site->sendTo($site->base.'/complete/'.$site->encode($order_bookings[0]->trans_num));
   }
 
@@ -29,13 +30,14 @@
 
   // unset promo session and cookie
   unset($_REQUEST['promo']);
+
   unset($_SESSION['rezgo_promo']);
 
   // set no value, expire an hour ago
   setcookie("rezgo_promo", " ", time() - 3600, '/', $_SERVER['SERVER_NAME']); 
 ?>
 
-  <div class="container-fluid rezgo-container">
+<div class="container-fluid rezgo-container">
   <div class="jumbotron rezgo-booking">
     <div class="row">
       <ol class="breadcrumb rezgo-breadcrumb hidden-xs">
@@ -59,14 +61,22 @@
         <span><?php echo $trans_num; ?></span>
         <span> contains </span>
         <span><?php echo count($order_bookings); ?></span>
-        <span> booking</span>
-        <span><?php echo ((count($order_bookings) != 1) ? 's' : ''); ?></span>
+        <span> booking<?php echo ((count($order_bookings) != 1) ? 's' : ''); ?></span>
       </h3>
+
+      <div class="center-block">
+        <button 
+        class="btn btn-lg rezgo-btn-print" 
+        onclick="window.open('<?php echo $site->base; ?>/complete/<?php echo $site->encode($trans_num); ?>/print', '_blank'); return false;">
+          <i class="fa fa-print fa-lg"></i>
+          <span>Print Order</span>
+        </button>
+      </div>
     </div>
 
     <?php $n = 1; ?>
 
-    <?php foreach( $order_bookings as $booking ) { ?>
+    <?php foreach ($order_bookings as $booking) { ?>
       <?php 
       $item = $site->getTours('t=uid&q='.$booking->item_id, 0); 
       $share_url = urlencode('http://'.$_SERVER['HTTP_HOST'].$site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item));
@@ -77,19 +87,20 @@
       <div class="row rezgo-form-group rezgo-confirmation">
         <div class="rezgo-booking-status col-md-4 col-sm-12">
           <?php if ($booking->status == 1 OR $booking->status == 4) { ?>
-            <p class="rezgo-status-complete"><i class="fa fa-check fa-lg"></i>&nbsp;Booking Complete</p>
+            <p class="rezgo-status-complete"><i class="fa fa-check fa-lg"></i> Booking Complete</p>
           <?php } ?>
 
           <?php if ($booking->status == 2) { ?>
-            <p class="rezgo-status-pending"><i class="fa fa-check fa-lg"></i>&nbsp;Booking Pending</p>
+            <p class="rezgo-status-pending"><i class="fa fa-check fa-lg"></i> Booking Pending</p>
           <?php } ?>
 
           <?php if ($booking->status == 3) { ?>
-            <p class="rezgo-status-cancel"><i class="fa fa-times fa-lg"></i>&nbsp;Booking Cancelled</p>
+            <p class="rezgo-status-cancel"><i class="fa fa-times fa-lg"></i> Booking Cancelled</p>
           <?php } ?>
 
           <?php if ($site->exists($booking->paypal_owed)) { ?>
             <?php $company_paypal = $site->getCompanyPaypal(); ?>
+
             <div>
               <form role="form" class="form-inline" method="post" action="<?php echo REZGO_DIR; ?>/php_paypal/process.php">  
                 <span id="paypal_owing">
@@ -131,15 +142,16 @@
               href="javascript:void(0);" 
               title="Share this on Twitter" 
               id="social_twitter" 
-              onclick="window.open('http://twitter.com/share?text=<?php echo urlencode('I found this great thing to do! "'.$item->item.'"'); ?>&url=<?php echo $share_url; ?><?php if($site->exists($site->getTwitterName())) { ?>&via=<?php echo $site->getTwitterName(); ?>'<?php } else {?>'<?php } ?>,'tweet','location=1,status=1,scrollbars=1,width=500,height=350');">
-                <i class="fa fa-twitter-square" id="social_twitter_icon">&nbsp;</i>
+              onclick="window.open('http://twitter.com/share?text=<?php echo urlencode('I found this great thing to do! "'.$item->item.'"'); ?>&url=<?php echo $share_url; ?><?php if($site->exists($site->getTwitterName())) { ?>&via=<?php echo $site->getTwitterName(); ?>'<?php } else { ?>'<?php } ?>,'tweet','location=1,status=1,scrollbars=1,width=500,height=350');">
+                <i class="fa fa-twitter-square" id="social_twitter_icon"></i>
               </a>
+
               <a 
               href="javascript:void(0);" 
               title="Share this on Facebook" 
               id="social_facebook" 
               onclick="window.open('http://www.facebook.com/sharer.php?u=<?php echo $share_url; ?>&t=<?php echo urlencode($item->item); ?>','facebook','location=1,status=1,scrollbars=1,width=600,height=400');">
-                <i class="fa fa-facebook-square" id="social_facebook_icon">&nbsp;</i>
+                <i class="fa fa-facebook-square" id="social_facebook_icon"></i>
               </a>
             </span>
           </div>
@@ -147,12 +159,12 @@
 
         <div class="clearfix"></div>
 
-        <h3><?php echo $booking->tour_name; ?>&nbsp;(<?php echo $booking->option_name; ?>)</h3>
+        <h3><?php echo $booking->tour_name; ?> (<?php echo $booking->option_name; ?>)</h3>
 
         <div class="col-md-4 col-sm-12">
           <table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
             <tr>
-              <td class="rezgo-td-label">Transaction&nbsp;#:</td>
+              <td class="rezgo-td-label">Transaction #:</td>
               <td class="rezgo-td-data"><?php echo $booking->trans_num; ?></td>
             </tr>
             <?php if ((string) $booking->date != 'open') { ?>
@@ -177,7 +189,7 @@
             <?php } ?>
             <?php if($site->exists($booking->trigger_code)) { ?>
             <tr>
-              <td class="rezgo-td-label" class="rezgo-promo-label"><span>Promotional&nbsp;Code:</span></td>
+              <td class="rezgo-td-label" class="rezgo-promo-label"><span>Promotional Code:</span></td>
               <td class="rezgo-td-data"><?php echo $booking->trigger_code; ?></td>
             </tr>
             <?php } ?>
@@ -189,12 +201,16 @@
 
           <div class="clearfix">&nbsp;</div>
 
-          <?php if($booking->status == 1 OR $booking->status == 4) { ?>
+          <?php if ($booking->status == 1 OR $booking->status == 4) { ?>
             <?php $domain = $site->getDomain(); ?>
             <a 
-            href="http://<?php echo $domain; ?>.rezgo.com/voucher/<?php echo $site->encode($booking->trans_num); ?>" 
+            href="<?php echo $site->base; ?>/tickets/<?php echo $site->encode($booking->trans_num); ?>" 
             class="btn btn-lg rezgo-btn-print-voucher btn-block" 
-            target="_blank">Print Voucher</a>
+            target="_blank">
+              <!-- <i class="fa fa-print fa-lg"></i> -->
+              <span>Print </span>
+              <span><?php echo ((string) $booking->ticket_type == 'ticket') ? 'Tickets' : 'Voucher'; ?></span>
+            </a>
           <?php } ?>
         </div>
 
@@ -207,7 +223,7 @@
               <td class="text-right"><label>Total</label></td>
             </tr>
 
-            <?php foreach( $site->getBookingPrices() as $price ): ?>          
+            <?php foreach ($site->getBookingPrices() as $price): ?>
               <tr>
                 <td class="text-right"><?php echo $price->label; ?></td>
                 <td class="text-right"><?php echo $price->number; ?></td>
@@ -215,7 +231,7 @@
                   <?php if ($site->exists($price->base)) { ?>
                     <span class="discount"><?php echo $site->formatCurrency($price->base); ?></span>
                   <?php } ?>
-                  <span>&nbsp;<?php echo $site->formatCurrency($price->price); ?></span>
+                  <span><?php echo $site->formatCurrency($price->price); ?></span>
                 </td>
                 <td class="text-right">
                   <span><?php echo $site->formatCurrency($price->total); ?></span>
@@ -228,11 +244,10 @@
               <td class="text-right"><?php echo $site->formatCurrency($booking->sub_total); ?></td>
             </tr>
 
-            <?php foreach( $site->getBookingLineItems() as $line ) { ?>
-              <?php
-                unset($label_add);
+            <?php foreach ($site->getBookingLineItems() as $line) { ?>
+              <?php unset($label_add); ?>
 
-                if ($site->exists($line->percent) || $site->exists($line->multi)) {
+              <?php if ($site->exists($line->percent) || $site->exists($line->multi)) {
                   $label_add = ' (';
                   
                   if ($site->exists($line->percent)) {
@@ -246,10 +261,9 @@
 
                     $label_add .= ' x '.$booking->pax;
                   }
-                  
-                  $label_add .= ')';  
-                }
-              ?>
+
+                  $label_add .= ')';
+                } ?>
 
               <?php if ($site->exists($line->amount)) { ?>
                 <tr>
@@ -292,7 +306,7 @@
 
               <tr>
                 <td colspan="3" class="text-right">
-                  <strong>Total&nbsp;Owing</strong>
+                  <strong>Total Owing</strong>
                 </td>
                 <td class="text-right">
                   <strong><?php echo $site->formatCurrency(((float)$booking->overall_total - (float)$booking->overall_paid)); ?></strong>
@@ -303,15 +317,13 @@
         </div>
       </div>
 
-      <?php 
-      $cart_total += ((float)$booking->overall_total); 
+      <?php $cart_total += ((float)$booking->overall_total); ?>
 
-      $cart_owing += ((float)$booking->overall_total - (float)$booking->overall_paid); 
-    
-      if ($booking->payment_method != 'None') {
+      <?php $cart_owing += ((float)$booking->overall_total - (float)$booking->overall_paid); ?>
+
+      <?php if ($booking->payment_method != 'None') {
         $final_payment_method = (string) $booking->payment_method;
-      }
-      ?>
+      } ?>
     <?php } ?>
 
     <div class="row rezgo-form-group rezgo-confirmation">
@@ -331,7 +343,7 @@
           </tr>
 
           <tr>
-            <td class="rezgo-td-label">Phone&nbsp;No.:</td>
+            <td class="rezgo-td-label">Phone No.:</td>
             <td class="rezgo-td-data"><?php echo $booking->phone_number; ?></td>
           </tr>
 
@@ -347,18 +359,18 @@
 
         <table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
           <tr>
-            <td class="rezgo-td-label">Total&nbsp;Order:</td>
+            <td class="rezgo-td-label">Total Order:</td>
             <td class="rezgo-td-data"><strong><?php echo $site->formatCurrency($cart_total); ?></strong></td>
           </tr>
 
           <tr>
-            <td class="rezgo-td-label">Total&nbsp;Owing:</td>
+            <td class="rezgo-td-label">Total Owing:</td>
             <td class="rezgo-td-data"><strong><?php echo $site->formatCurrency($cart_owing); ?></strong></td>
           </tr>
 
           <?php if ($cart_total > 0) { ?>
             <tr>
-              <td class="rezgo-td-label">Payment Made&nbsp;by:</td>
+              <td class="rezgo-td-label">Payment Made by:</td>
               <td class="rezgo-td-data"><?php echo $final_payment_method; ?></td>
             </tr>
           <?php } ?>
@@ -368,10 +380,8 @@
   </div>
 </div>
 
-<?php 
-  if ($_SESSION['REZGO_CONVERSION_ANALYTICS']) { 
-    echo $_SESSION['REZGO_CONVERSION_ANALYTICS'];
+<?php if ($_SESSION['REZGO_CONVERSION_ANALYTICS']) {
+  echo $_SESSION['REZGO_CONVERSION_ANALYTICS'];
 
-    unset($_SESSION['REZGO_CONVERSION_ANALYTICS']);
-  } 
-?>
+  unset($_SESSION['REZGO_CONVERSION_ANALYTICS']);
+} ?>

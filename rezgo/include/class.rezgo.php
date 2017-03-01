@@ -110,7 +110,7 @@
       // check the config file to make sure it's loaded
       if (!$this->config('REZGO_CID')) $this->error('REZGO_CID definition missing, check config file', 1);
     
-      // assemble XML address
+      // assemble API address
       $this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY;
       $this->advanced_xml_path = REZGO_XML.'/xml?xml='.urlencode('<request><transcode>'.REZGO_CID.'</transcode><key>'.REZGO_API_KEY.'</key>');
       
@@ -338,7 +338,33 @@
         else { echo '<textarea rows="2" cols="25">'.$message.'</textarea>'; }
       }
     }
-
+    
+    function setRequestID() {
+      $this->requestID = $_SESSION['requestID'] = $this->config('REZGO_CID').'-'.time().'-'.$this->randstring(4);
+      return $this->requestID;
+    }
+    
+    function getRequestID() {
+      return $this->requestID;
+    }
+    
+    // generate a random string
+    function randstring($len = 10) {
+      $len = $len / 2;
+      
+      $timestring = microtime();
+      $secondsSinceEpoch=(integer) substr($timestring, strrpos($timestring, " "), 100);
+      $microseconds=(double) $timestring;
+      $seed = mt_rand(0,1000000000) + 10000000 * $microseconds + $secondsSinceEpoch;
+      mt_srand($seed);
+      $randstring = "";
+      for($i=0; $i < $len; $i++) {
+        $randstring .= mt_rand(0, 9);
+        $randstring .= chr(ord('A') + mt_rand(0, 24));
+      }
+       return($randstring);
+    }
+    
     function secureURL() {
       if($this->config('REZGO_FORWARD_SECURE')) {
         // forward is set, so we want to direct them to their .rezgo.com domain  
@@ -379,11 +405,16 @@
       
       return $r;
     }
-
+    
+    // remove all attributes from a user-entered field
+    function cleanAttr($request) {
+      $r = preg_replace("/<([a-z][a-z0-9]*)[^>]*?(\/?)>/i",'<$1$2>', $request);
+      return $r;
+    }
+    
     // ------------------------------------------------------------------------------
     // read a tour item object into the cache so we can format it later
     // ------------------------------------------------------------------------------
-
     function readItem(&$obj) {
       $this->obj = $obj;
     }
@@ -449,13 +480,15 @@
     }
     
     // ------------------------------------------------------------------------------
-    // Toggles secure (https) or insecure (http) mode for XML queries. Secure mode
+    // Toggles secure (https) or insecure (http) mode for API queries. Secure mode
     // is required when making all commit or modification requests.
     // ------------------------------------------------------------------------------    
     function checkSecure() {
       if((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || $_SERVER['SERVER_PORT'] == 443) {
         return true;
-      } else { return false; }
+      } else {
+        return false; 
+      }
     }
 
     function setSecureXML($set) {
@@ -576,19 +609,19 @@
     }
 
     // ------------------------------------------------------------------------------
-    // Make an XML request to Rezgo. $i supports all arguments that the XML gateway
-    // supports for pre-generated queries, or a full query can be passed directly
+    // Make an API request to Rezgo. $i supports all arguments that the API supports
+    // for pre-generated queries, or a full query can be passed directly
     // ------------------------------------------------------------------------------
-
-    function getFile($url) {
+    function getFile($url, $post='') {
       include('fetch.rezgo.php');
       return $result;
     }
-
-    function fetchXML($i) {
+    
+    function fetchXML($i, $post='') {
+      
       $file = $this->getFile($i);
       
-      // sanity check for response, ensure the XML response is valid
+      // sanity check for response, ensure the API response is valid
       if(strpos($file, '<!0!>') !== false) {
         $this->debug('XML ERROR RETURNED: '.$file, $i);
         return false;
@@ -612,7 +645,7 @@
         }
         $this->error('FATAL ERROR WITH XML PARSER ('.$i.') '.$error_set);
         
-        // there has been a fatal error with the XML, report the error to the gateway
+        // there has been a fatal error with the API, report the error to the gateway
         $this->getFile($i.'&action=report');
         
         // send the user to the fatal error page
@@ -625,7 +658,7 @@
     }
 
     function XMLRequest($i, $arguments=null, $advanced=null) {
-      if($i == 'company') {
+      if ($i == 'company') {
         if(!$this->company_response[$this->company_index]) {  
           $arg = ($this->company_index) ? '&q='.$this->company_index : '';
           $query = $this->secure.$this->xml_path.'&i=company'.$arg;
@@ -641,7 +674,7 @@
         }
       }
       // !i=page
-      if($i == 'page') {
+      if ($i == 'page') {
         if(!$this->page_response[$arguments]) {
           $query = $this->secure.$this->xml_path.'&i=page&q='.$arguments;
           
@@ -653,7 +686,7 @@
         }      
       }
       // !i=tags
-      if($i == 'tags') {
+      if ($i == 'tags') {
         if(!$this->tags_response) {
           $query = $this->secure.$this->xml_path.'&i=tags';
         
@@ -672,7 +705,7 @@
         }
       }  
       // !i=search
-      if($i == 'search') {    
+      if ($i == 'search') {    
         if(!$this->search_response[$this->tours_index]) {
           $query = $this->secure.$this->xml_path.'&i=search&'.$this->tours_index;
           
@@ -698,7 +731,7 @@
         }
       }
       // !i=cart
-      if($i == 'cart') {    
+      if ($i == 'cart') {    
         if(!$this->cart_response) {
           
           $query = 'https://'.$this->advanced_xml_path.urlencode('<instruction>cart</instruction><cart>'.$this->getCartIDs().'</cart>'.$arguments.'</request>');
@@ -721,7 +754,7 @@
         }
       }
       // !i=search_bookings
-      if($i == 'search_bookings') {
+      if ($i == 'search_bookings') {
         if(!$this->search_bookings_response[$this->bookings_index]) {
           $query = $this->secure.$this->xml_path.'&i=search_bookings&'.$this->bookings_index;
         
@@ -743,7 +776,7 @@
         }
       }
       // !i=commit
-      if($i == 'commit') {
+      if ($i == 'commit') {
         $query = 'https://'.$this->xml_path.'&i=commit&cart='.$this->getCartIDs().'&'.$arguments;
         
         $xml = $this->fetchXML($query);
@@ -756,7 +789,7 @@
         }
       }
       // !new commit mode
-      if($i == 'commitOrder') {
+      if ($i == 'commitOrder') {
         $query = 'https://'.$this->advanced_xml_path.urlencode('<instruction>commit</instruction><cart>'.$this->getCartIDs().'</cart>'.$arguments.'</request>');
         
         $xml = $this->fetchXML($query);
@@ -769,7 +802,7 @@
         }
       }
       // !i=contact
-      if($i == 'contact') {
+      if ($i == 'contact') {
         $query = 'https://'.$this->xml_path.'&i=contact&'.$arguments;
       
         $xml = $this->fetchXML($query);
@@ -780,8 +813,20 @@
           }
         }
       }
+      // !i=tickets
+      if ($i == 'tickets') {
+        if (!$this->ticket_response[$arguments]) {
+          $query = $this->secure.$this->xml_path.'&i=tickets&q='.$arguments;
 
-      if(REZGO_TRACE_XML) {
+          $xml = $this->fetchXML($query);
+
+          if ($xml) {
+            $this->ticket_response[$arguments] = $xml;
+          }
+        }
+      }  
+
+      if (REZGO_TRACE_XML) {
         if(!$query && REZGO_INCLUDE_CACHE_XML) $query = 'called cached response';
         if($query) {
           $message = $i.' ('.$query.')';
@@ -852,6 +897,22 @@
     function getVoucherFooter() {
       $this->XMLRequest(company, 'voucher');
       return $this->company_response[0]->footer;
+    }
+
+    function getTicketHeader() {
+      $this->XMLRequest(company, 'ticket');
+      $header = $this->company_response[0]->header;
+      return $this->tag_parse($header);
+    }
+    
+    function getTicketFooter() {
+      $this->XMLRequest(company, 'ticket');
+      return $this->company_response[0]->footer;
+    }
+
+    function getTicketContent($trans_num) {
+      $this->XMLRequest(tickets, $trans_num);
+      return $this->ticket_response[$trans_num];
     }
 
     function getStyles() {
@@ -1215,7 +1276,12 @@
             if($i->date) {
               if($i->date[0]) {
                 foreach($i->date as $d) {
+                  $res[(string)$i->com][strtotime((string)$d->attributes()->value)] = new stdClass();
+                  
                   $res[(string)$i->com][strtotime((string)$d->attributes()->value)]->id = $c;
+                  
+                  $res[(string)$i->com][strtotime((string)$d->attributes()->value)]->items[$c] = new stdClass();
+                  
                   $res[(string)$i->com][strtotime((string)$d->attributes()->value)]->items[$c]->name = (string)$i->time;
                   $res[(string)$i->com][strtotime((string)$d->attributes()->value)]->items[$c]->availability = (string)$d->availability;
                   $res[(string)$i->com][strtotime((string)$d->attributes()->value)]->items[$c]->hide_availability = (string)$d->hide_availability;
@@ -1223,7 +1289,12 @@
                   $res[(string)$i->com][strtotime((string)$d->attributes()->value)]->date = strtotime((string)$d->attributes()->value);
                 }
               } else {
+                $res[(string)$i->com][strtotime((string)$i->date->attributes()->value)] = new stdClass();
+                
                 $res[(string)$i->com][strtotime((string)$i->date->attributes()->value)]->id = $c;
+                
+                $res[(string)$i->com][strtotime((string)$i->date->attributes()->value)]->items[$c] = new stdClass();
+                
                 $res[(string)$i->com][strtotime((string)$i->date->attributes()->value)]->items[$c]->name = (string)$i->time;
                 $res[(string)$i->com][strtotime((string)$i->date->attributes()->value)]->items[$c]->availability = (string)$i->date->availability;
                 $res[(string)$i->com][strtotime((string)$i->date->attributes()->value)]->items[$c]->hide_availability = (string)$i->date->hide_availability;

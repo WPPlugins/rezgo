@@ -68,7 +68,8 @@ function rezgo_create_local_variables() {
 
   foreach($local_var_arr as $el) {
     $array_name[$el] = "$site->requestStr($_POST[$el])";
-  }  
+  }
+
   return $array_name;
 }
 
@@ -139,16 +140,18 @@ function fsockPost($url,$data) {
   //Create paypal connection
   $fp=@fsockopen($ssl . $web[host],$web[port],$errnum,$errstr,30);
 
-  //Error checking
-  if (!$fp) { 
-    echo "$errnum: $errstr"; 
-  } else { //Post Data
-    fputs($fp, "POST $web[path] HTTP/1.1\r\n");
-    fputs($fp, "Host: $web[host]\r\n");
-    fputs($fp, "Content-type: application/x-www-form-urlencoded\r\n");
-    fputs($fp, "Content-length: ".strlen($postdata)."\r\n");
-    fputs($fp, "Connection: close\r\n\r\n");
-    fputs($fp, $postdata . "\r\n\r\n");
+//Error checking
+if(!$fp) { echo "$errnum: $errstr"; }
+
+//Post Data
+else {
+
+  fputs($fp, "POST $web[path] HTTP/1.1\r\n");
+  fputs($fp, "Host: $web[host]\r\n");
+  fputs($fp, "Content-type: application/x-www-form-urlencoded\r\n");
+  fputs($fp, "Content-length: ".strlen($postdata)."\r\n");
+  fputs($fp, "Connection: close\r\n\r\n");
+  fputs($fp, $postdata . "\r\n\r\n");
 
     //loop through the response from the server
     while(!feof($fp)) { $info[]=@fgets($fp, 1024); }
@@ -166,6 +169,8 @@ function fsockPost($url,$data) {
 //Display Paypal Hidden Variables
 function showVariables() {
   global $paypal;
+
+  $paypal = array_map('filter_var', $paypal);
   ?>
   <!-- PayPal Configuration -->
   <input type="hidden" name="business" value="<?php echo $paypal[business]; ?>">

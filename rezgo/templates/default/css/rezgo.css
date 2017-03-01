@@ -9,7 +9,6 @@
 @media only screen 
 and (min-device-width : 320px) 
 and (max-device-width : 480px) {
-  
   .rezgo-container {
     padding-right: 10px !important;
     padding-left: 5px !important;
@@ -160,6 +159,12 @@ and (orientation : portrait) {
     font-weight: bold;
     padding: 3px 5px;
   }
+  .rezgo-booking {
+    padding-left:30px !important;
+    padding-right:30px !important;
+    padding-bottom:10px;
+    margin:0 !important;
+  }   
   .rezgo-searchbox {
     padding: 10px;
   }
@@ -537,7 +542,8 @@ p.rezgo-list-price {
 .rezgo-searchbox h4 {
   color:#FFFFFF;
 }
-.rezgo-date-selector .rezgo-option-selector .panel-heading {
+.rezgo-date-selector .rezgo-option-selector .panel-heading, 
+.rezgo-open-selector .rezgo-option-selector .panel-heading {
   background:none;
   border:none;
   color:#6699CC;
@@ -553,6 +559,7 @@ p.rezgo-list-price {
 .rezgo-option-selector .optionavailable .panel-body {
   border-top:none;
 }
+.rezgo-open-selector a,
 .rezgo-date-selector a {
   display:block;
   text-decoration:none;
@@ -572,6 +579,7 @@ p.rezgo-list-price {
   display: inline-block;
   vertical-align: top;
   margin-left: 6px;
+  cursor: pointer;
 }
 #rezgo-social-links a .fa {
   display: block;
@@ -712,6 +720,15 @@ p.rezgo-list-price {
   height:40px;
   font-size:16px;
 }
+.rezgo-open-header {
+}
+.rezgo-open-container {
+}
+.rezgo-open-options {
+  border:8px solid #1D86C8;
+  margin-bottom:15px;
+  position:relative;
+}
 #rezgo-date-wait {
   background-color: #fff;
   border: 1px solid #666;
@@ -758,6 +775,7 @@ p.rezgo-list-price {
 .rezgo-date-selector {
   padding: 10px 8px 0;
 }
+.rezgo-open-selector p.lead,
 .rezgo-date-selector p.lead{
   font-size:16px;  
 }
@@ -775,6 +793,7 @@ p.rezgo-list-price {
   text-shadow: none;
   padding: 5px 10px;
 }
+/* for unavailable options */
 .panel-unavailable .panel-heading {
   background:#ff9900 !important;  
 }
@@ -1674,7 +1693,9 @@ td.rezgo-td-data p {
 #rezgo-review-ratings {
   margin:4px auto;
 }  
-#rezgo-review-ratings, #rezgo-review-ratings a, #rezgo-review-ratings a:visited {
+#rezgo-review-ratings, 
+#rezgo-review-ratings a, 
+#rezgo-review-ratings a:visited {
   color:#589442;
   text-decoration:none;
 }
@@ -1750,6 +1771,36 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
   margin-bottom:8px;
 }
 
-.rezgo-voucher-para label {
+.rezgo-ticket {
+  margin:10px 30px;
+}
+
+.rezgo-ticket-logo {
+  display: inline-block; 
+  width: 65px; 
+  text-indent: -9999px; 
+  margin-left: 4px; 
+  background:url(../img/rezgo-logo.svg) no-repeat; 
+  background-size: contain;
+}
+
+.rezgo-ticket h3, .rezgo-ticket h4 {
+  margin-top:5px;
+  margin-bottom:5px;
+}
+
+.rezgo-voucher-para label,
+.rezgo-ticket-para label {
   margin-bottom:0;
 }
+
+.rezgo-ticket-bottom {
+  page-break-after: always;
+}
+
+#rezgo-voucher-body label {
+  margin-right:5px;
+}
+/*
+
+*/

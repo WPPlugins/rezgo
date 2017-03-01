@@ -15,10 +15,10 @@
 <div class="container-fluid rezgo-container">
   <div class="jumbotron rezgo-booking">
     <?php if (!$site->getBookings('q='.$trans_num)) { ?>
-      <?php $site->sendTo("/booking-not-found:".sanitize_text_field($_REQUEST['trans_num'])); ?>
+      <?php $site->sendTo($site->base."/booking-not-found:".sanitize_text_field($_REQUEST['trans_num'])); ?>
     <?php } ?>
 
-    <?php foreach($site->getBookings('q='.$trans_num) as $booking) { ?>
+    <?php foreach ($site->getBookings('q='.$trans_num) as $booking) { ?>
       <?php $item = $site->getTours('t=uid&q='.$booking->item_id, 0); ?>
 
       <?php $site->readItem($booking); ?>
@@ -43,10 +43,17 @@
         <?php } ?>
       </div>
 
+      <!-- // breadcrumb-->
       <div class="row rezgo-confirmation-head">
-        <?php if ($booking->status == 1 OR $booking->status == 4) { ?>
-          <h3 class="rezgo-confirm-complete"><span>BOOKING COMPLETE</span></h3>
-          <p class="rezgo-confirm-complete"><span>Click on the button below for your printable voucher.</span></p>
+        <?php if ($booking->status == 1 || $booking->status == 4) { ?>
+          <h3 class="rezgo-confirm-complete">
+            <span>BOOKING COMPLETE</span>
+          </h3>
+
+          <p class="rezgo-confirm-complete">
+            <span>Click on the button below for your printable</span>
+            <span><?php echo ((string) $booking->ticket_type == 'ticket') ? ' ticket' : ' voucher' ?>.</span>
+          </p>
         <?php } ?>
 
         <?php if ($booking->status == 2) { ?>
@@ -69,13 +76,16 @@
         <?php } ?>
 
         <?php if ($booking->status == 3) { ?>
-          <h3 class="rezgo-confirm-cancelled"><span>This booking has been CANCELLED</span></h3>
+          <h3 class="rezgo-confirm-cancelled">
+            <span>This booking has been CANCELLED</span>
+          </h3>
         <?php } ?>
 
         <?php if ($site->exists($booking->paypal_owed)) { ?>
           <div class="row">
             <center>
               <?php $company_paypal = $site->getCompanyPaypal(); ?>
+
               <form role="form" method="post" action="<?php echo REZGO_DIR; ?>/php_paypal/process.php">
                 <input type="hidden" name="firstname" id="firstname" value="<?php echo $booking->first_name; ?>" />
                 <input type="hidden" name="lastname" id="lastname" value="<?php echo $booking->last_name; ?>" />
@@ -114,14 +124,15 @@
             <span>Print Receipt</span>
           </button>
 
-          <?php if ($booking->status == 1 OR $booking->status == 4) { ?>
-            <button 
+          <?php if ($booking->status == 1 || $booking->status == 4) { ?>
+            <a 
+            href="<?php echo $site->base; ?>/tickets/<?php echo $site->encode($booking->trans_num); ?>" 
             class="btn btn-lg rezgo-btn-print-voucher" 
-            onclick="window.open('http://<?php echo $site->getDomain();?>.rezgo.com/voucher/<?php echo $site->encode($trans_num); ?>', '_blank'); return false;">
+            target="_blank">
               <i class="fa fa-print fa-lg"></i>
-              <span>&nbsp;</span>
-              <span>Print Voucher</span>
-            </button>
+              <span>Print </span>
+              <span><?php echo ((string) $booking->ticket_type == 'ticket') ? 'Tickets' : 'Voucher'; ?></span>
+            </a>
           <?php } ?>
         </div>
       </div>
@@ -134,7 +145,7 @@
             <?php if ((string) $booking->date != 'open') { ?>
               <div class="rezgo-add-cal">
                 <div class="rezgo-add-cal-cell">
-                  <a href="https://feed.rezgo.com/b/<?php echo $booking->trans_num?>">
+                  <a href="https://feed.rezgo.com/b/<?php echo $booking->trans_num; ?>">
                     <i class="fa fa-calendar"></i>
                     <span>&nbsp;</span>
                     <span>Add to my calendar</span>
@@ -146,8 +157,8 @@
 
           <small class="rezgo-booked-on">
             <span>booked on </span>
-            <span><?php echo date((string) $company->date_format, (int) $booking->date_purchased_local); ?> </span>
-            <span>/ local time</span>
+            <span><?php echo date((string) $company->date_format, (int) $booking->date_purchased_local); ?></span>
+            <span> / local time</span>
           </small>
 
           <table class="table table-responsive table-bordered table-striped rezgo-billing-cart">
@@ -158,14 +169,14 @@
               <td class="text-right"><label>Total</label></td>
             </tr>
 
-            <?php foreach( $site->getBookingPrices() as $price ) { ?>
+            <?php foreach ($site->getBookingPrices() as $price) { ?>
               <tr>
                 <td class="text-right">
                   <?php echo $price->label; ?></td>
                 <td class="text-right">
                   <?php echo $price->number; ?></td>
                 <td class="text-right">
-                  <?php if($site->exists($price->base)) { ?>
+                  <?php if ($site->exists($price->base)) { ?>
                   <span class="discount"><?php echo $site->formatCurrency($price->base); ?></span>
                   <?php } ?>
                   &nbsp;<?php echo $site->formatCurrency($price->price); ?></td>
@@ -174,13 +185,12 @@
               </tr>
             <?php } ?>
 
-            <tr>
-              <td colspan="3" class="text-right"><strong>Sub-total</strong></td>
-              <td class="text-right">
-                <?php echo $site->formatCurrency($booking->sub_total); ?></td>
-            </tr>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Sub-total</strong></td>
+                <td class="text-right"><?php echo $site->formatCurrency($booking->sub_total); ?></td>
+              </tr>
 
-            <?php foreach( $site->getBookingLineItems() as $line ) { ?>
+            <?php foreach ($site->getBookingLineItems() as $line) { ?>
               <?php unset($label_add); ?>
 
               <?php if ($site->exists($line->percent) || $site->exists($line->multi)) {
@@ -198,10 +208,10 @@
                   $label_add .= ' x '.$booking->pax;
                 }
 
-                $label_add .= ')';  
+                $label_add .= ')';
               } ?>
 
-              <?php if( $site->exists($line->amount) ) { ?>
+              <?php if ($site->exists($line->amount)) { ?>
                 <tr>
                   <td colspan="3" class="text-right"><strong><?php echo $line->label; ?><?php echo $label_add; ?></strong></td>
                   <td class="text-right"><?php echo $site->formatCurrency($line->amount); ?></td>
@@ -228,18 +238,18 @@
             <?php if ($site->exists($booking->deposit)) { ?>
               <tr>
                 <td colspan="3" class="text-right"><strong>Deposit</strong></td>
-                <td class="text-right"><strong>
-                  <?php echo $site->formatCurrency($booking->deposit); ?>
-                  </strong></td>
+                <td class="text-right">
+                  <strong><?php echo $site->formatCurrency($booking->deposit); ?></strong>
+                </td>
               </tr>
             <?php } ?>
 
-            <?php if($site->exists($booking->overall_paid)) { ?>
+            <?php if ($site->exists($booking->overall_paid)) { ?>
               <tr>
                 <td colspan="3" class="text-right"><strong>Total Paid</strong></td>
-                <td class="text-right"><strong>
-                  <?php echo $site->formatCurrency($booking->overall_paid); ?>
-                  </strong></td>
+                <td class="text-right">
+                  <strong><?php echo $site->formatCurrency($booking->overall_paid); ?></strong>
+                </td>
               </tr>
 
               <tr>
@@ -265,7 +275,7 @@
                 <td class="rezgo-td-data">
                   <span><?php echo date((string) $company->date_format, (int) $booking->date); ?></span>
                   <?php if ($booking->time != '') { ?>
-                    <span> at <?php echo $booking->time?></span>
+                    <span> at <?php echo $booking->time; ?></span>
                   <?php } ?>
                 </td>
               </tr>
@@ -292,17 +302,17 @@
             <tr id="rezgo-receipt-location">
               <td class="rezgo-td-label">Location:</td>
               <td class="rezgo-td-data">
-              <?php
-              if ($item->location_name != '') {
-                echo $item->location_name . ', ' . $item->location_address;
-              } else {
-                unset($loc);
-                if ($site->exists($item->city)) $loc[] = $item->city;
-                if ($site->exists($item->state)) $loc[] = $item->state;
-                if ($site->exists($item->country)) $loc[] = $site->countryName($item->country);
-                if ($loc) echo implode(', ', $loc);
-              }
-              ?>
+                <?php
+                if ($item->location_name != '') {
+                  echo $item->location_name . ', ' . $item->location_address;
+                } else {
+                  unset($loc);
+                  if ($site->exists($item->city)) $loc[] = $item->city;
+                  if ($site->exists($item->state)) $loc[] = $item->state;
+                  if ($site->exists($item->country)) $loc[] = $site->countryName($item->country);
+                  if ($loc) echo implode(', ', $loc);
+                }
+                ?>
               </td>
             </tr>
 
@@ -435,7 +445,7 @@
             <tr id="rezgo-receipt-address">
               <td class="rezgo-td-label">Address</td>
               <td class="rezgo-td-data">
-                <?php echo $booking->address_1; ?><?php if($site->exists($booking->address_2)) { ?>, <?php echo $booking->address_2; ?><?php } ?><?php if($site->exists($booking->city)) { ?>, <?php echo $booking->city; ?><?php } ?><?php if($site->exists($booking->stateprov)) { ?>, <?php echo $booking->stateprov; ?><?php } ?><?php if($site->exists($booking->postal_code)) { ?>, <?php echo $booking->postal_code; ?><?php } ?>, <?php echo $site->countryName($booking->country); ?>
+                <?php echo $booking->address_1; ?><?php if ($site->exists($booking->address_2)) { ?>, <?php echo $booking->address_2; ?><?php } ?><?php if ($site->exists($booking->city)) { ?>, <?php echo $booking->city; ?><?php } ?><?php if ($site->exists($booking->stateprov)) { ?>, <?php echo $booking->stateprov; ?><?php } ?><?php if ($site->exists($booking->postal_code)) { ?>, <?php echo $booking->postal_code; ?><?php } ?>, <?php echo $site->countryName($booking->country); ?>
               </td>
             </tr>
 
@@ -480,8 +490,8 @@
             </tr>
 
             <?php if ($site->exists($booking->trigger_code)) { ?>
-              <tr>
-                <td class="rezgo-td-label">Promotional Code</td>
+              <tr id="rezgo-receipt-trigger">
+                <td class="rezgo-td-label rezgo-promo-label">Promotional Code</td>
                 <td class="rezgo-td-data"><?php echo $booking->trigger_code; ?></td>
               </tr>
             <?php } ?>
@@ -499,8 +509,7 @@
                     $form->answer = 'no'; 
                   }
                 } ?>
-
-                <tr>
+              <tr class="rezgo-receipt-primary-forms">
                   <td class="rezgo-td-label"><?php echo $form->question; ?></td>
                   <td class="rezgo-td-data"><?php echo $form->answer; ?>&nbsp;</td>
                 </tr>
@@ -540,7 +549,7 @@
                     }
                   } ?>
 
-                  <tr>
+                  <tr class="rezgo-receipt-guest-forms">
                     <td class="rezgo-td-label"><?php echo $form->question; ?></td>
                     <td class="rezgo-td-data"><?php echo $form->answer; ?>&nbsp;</td>
                   </tr>
@@ -555,32 +564,32 @@
 
           <p>
             <?php if ($site->exists($booking->rezgo_gateway)) { ?>
-              Canceling a booking with Rezgo can result in cancellation fees being
-              applied by Rezgo, as outlined below. Additional fees may be levied by
-              the individual supplier/operator (see your Rezgo Voucher for specific
-              details). When canceling any booking you will be notified via email,
-              facsimile or telephone of the total cancellation fees.<br />
+              Canceling a booking with Rezgo can result in cancellation fees being applied by Rezgo, as outlined below. Additional fees may be levied by the individual supplier/operator (see your Rezgo <?php echo ((string) $booking->ticket_type == 'ticket') ? 'Ticket' : 'Voucher' ?> for specific details). When canceling any booking you will be notified via email, facsimile or telephone of the total cancellation fees.
               <br />
-              1. Event, Attraction, Theater, Show or Coupon Ticket<br />
-              These are non-refundable in all circumstances.<br />
               <br />
-              2. Gift Certificate<br />
-              These are non-refundable in all circumstances.<br />
+              1. Event, Attraction, Theater, Show or Coupon Ticket
               <br />
-              3. Tour or Package Commencing During a Special Event Period<br />
-              These are non-refundable in all circumstances. This includes,
-              but is not limited to, Trade Fairs, Public or National Holidays,
-              School Holidays, New Year's, Thanksgiving, Christmas, Easter, Ramadan.<br />
+              These are non-refundable in all circumstances.
               <br />
-              4. Other Tour Products & Services<br />
-              If you cancel at least 7 calendar days in advance of the
-              scheduled departure or commencement time, there is no cancellation
-              fee.<br />
-              If you cancel between 3 and 6 calendar days in advance of the
-              scheduled departure or commencement time, you will be charged a 50%
-              cancellation fee.<br />
-              If you cancel within 2 calendar days of the scheduled departure
-              or commencement time, you will be charged a 100% cancellation fee. <br />
+              <br />
+              2. Gift Certificate
+              <br />
+              These are non-refundable in all circumstances.
+              <br />
+              <br />
+              3. Tour or Package Commencing During a Special Event Period
+              <br />
+              These are non-refundable in all circumstances. This includes, but is not limited to, Trade Fairs, Public or National Holidays, School Holidays, New Year's, Thanksgiving, Christmas, Easter, Ramadan.
+              <br />
+              <br />
+              4. Other Tour Products & Services
+              <br />
+              If you cancel at least 7 calendar days in advance of the scheduled departure or commencement time, there is no cancellation fee.
+              <br />
+              If you cancel between 3 and 6 calendar days in advance of the scheduled departure or commencement time, you will be charged a 50% cancellation fee.
+              <br />
+              If you cancel within 2 calendar days of the scheduled departure or commencement time, you will be charged a 100% cancellation fee.
+              <br />
               <br />
             <?php } else { ?>
               <?php if ($site->exists($item->details->cancellation)) { ?>
@@ -638,22 +647,24 @@
             </p>
           <?php } ?>
 
-          <h3 id="rezgo-receipt-head-provided-by"><span>Service Provided by</span></h3>
+          <h3 id="rezgo-receipt-head-provided-by">
+            <span>Service Provided by</span>
+          </h3>
 
           <address>
             <?php $company = $site->getCompanyDetails($booking->cid); ?>
             <strong><?php echo $company->company_name; ?></strong><br />
-            <?php echo $company->address_1; ?><?php if($site->exists($company->address_2)) { ?>, <?php echo $company->address_2; ?><?php } ?>
+            <?php echo $company->address_1; ?><?php if ($site->exists($company->address_2)) { ?>, <?php echo $company->address_2; ?><?php } ?>
             <br />
             <?php echo $company->city; ?>,
-            <?php if($site->exists($company->state_prov)) { ?>
+            <?php if ($site->exists($company->state_prov)) { ?>
               <?php echo $company->state_prov; ?>, 
             <?php } ?>
             <?php echo $site->countryName($company->country); ?><br />
             <?php echo $company->postal_code; ?><br />
             <?php echo $company->phone; ?><br />
             <?php echo $company->email; ?>
-            <?php if($site->exists($company->tax_id)) { ?><br />Tax ID: <?php echo $company->tax_id; ?><?php } ?>
+            <?php if ($site->exists($company->tax_id)) { ?><br />Tax ID: <?php echo $company->tax_id; ?><?php } ?>
           </address>
         </div>
       </div>
@@ -663,29 +674,6 @@
 
 <?php if ($_SESSION['REZGO_CONVERSION_ANALYTICS']) { ?>
   <?php echo $_SESSION['REZGO_CONVERSION_ANALYTICS']; ?>
-
-  <!-- HitsLink.com tracking script --> 
-  <script type="text/javascript" id="wa_u" defer></script> 
-
-  <script type="text/javascript" async>//<![CDATA[
-    var wa_pageName=location.pathname;    // customize the page name here;
-    wa_account="C6CFCDCACDCFC7CBCDCB"; wa_location=93;
-    wa_MultivariateKey = '';    //  Set this variable to perform multivariate testing
-    ec_Orders_orderID='<?php echo $trans_num; ?>';      //  Enter the Orders unique ID
-    ec_Orders_orderAmt='<?php echo $booking->overall_total; ?>';  //  Enter the amount of the Orders
-    var wa_c=new RegExp('__wa_v=([^;]+)').exec(document.cookie),wa_tz=new Date(),
-    wa_rf=document.referrer,wa_sr=location.search,wa_hp='http'+(location.protocol=='https:'?'s':'');
-    if(top!==self){wa_rf=top.document.referrer;wa_sr=top.location.search}
-    if(wa_c!=null){wa_c=wa_c[1]}else{wa_c=wa_tz.getTime();
-    document.cookie='__wa_v='+wa_c+';path=/;expires=1/1/'+(wa_tz.getUTCFullYear()+2);}wa_img=new Image();
-    wa_img.src=wa_hp+'://counter.hitslink.com/statistics.asp?v=1&s=93&eacct='+wa_account+'&an='+
-    escape(navigator.appName)+'&sr='+escape(wa_sr)+'&rf='+escape(wa_rf)+'&mvk='+escape(wa_MultivariateKey)+
-    '&sl='+escape(navigator.systemLanguage)+'&l='+escape(navigator.language)+
-    '&pf='+escape(navigator.platform)+'&pg='+escape(wa_pageName)+'&cd='+screen.colorDepth+'&rs='+escape(screen.width+
-    ' x '+screen.height)+'&je='+navigator.javaEnabled()+'&c='+wa_c+'&tks='+wa_tz.getTime()
-    +'&ec_type=111133&ec_uniqueId='+ec_Orders_orderID+'&ec_orderAmount='+ec_Orders_orderAmt
-    ;document.getElementById('wa_u').src=wa_hp+'://counter.hitslink.com/track.js';//]]>
-  </script>
 
   <?php unset($_SESSION['REZGO_CONVERSION_ANALYTICS']); ?>
 <?php } ?>

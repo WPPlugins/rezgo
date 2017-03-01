@@ -1,11 +1,12 @@
 <?php
-/*
-    ---------------------------------------------------------------------------
-        Basic configuration options
-    ---------------------------------------------------------------------------
+
+/* 
+  ---------------------------------------------------------------------------
+  Basic configuration options 
+  ---------------------------------------------------------------------------
 */
 
-// Your company ID and your API KEY for the Rezgo API, they can both be found
+// Your company ID and your API KEY for the Rezgo API, they can both be found 
 // on the main settings page on the Rezgo back-end.
 define("REZGO_CID", get_option('rezgo_cid'));
 define("REZGO_API_KEY", get_option('rezgo_api_key'));
@@ -33,10 +34,12 @@ define("REZGO_FATAL_ERROR_PAGE", 0);
 // The number of results per search page, this is used exclusively by the templates
 define("REZGO_RESULTS_PER_PAGE", get_option('rezgo_result_num'));
 
-/*
-    ---------------------------------------------------------------------------
-        Advanced configuration options
-    ---------------------------------------------------------------------------
+
+
+/* 
+  ---------------------------------------------------------------------------
+  Advanced configuration options 
+  ---------------------------------------------------------------------------
 */
 
 // detect a mobile browser
@@ -48,7 +51,6 @@ if (preg_match('/android.+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|
 
 // shopping cart lifespan
 define("REZGO_CART_TTL", 86400);
-
 define("REZGO_TEMPLATE", get_option('rezgo_template'));
 
 // For sites that want all site pages to be secure
@@ -73,11 +75,10 @@ define("REZGO_XML", 'xml.rezgo.com');
 define("REZGO_XML_VERSION", "current");
 
 /*
-    ---------------------------------------------------------------------------
-        Error and debug handling
-    ---------------------------------------------------------------------------
+  ---------------------------------------------------------------------------
+  Error and debug handling 
+  ---------------------------------------------------------------------------
 */
-
 // Send errors to firebug via console (get firebug: http://getfirebug.com/)
 define("REZGO_FIREBUG_ERRORS", 0);
 
@@ -87,14 +88,14 @@ define("REZGO_DISPLAY_ERRORS", 0);
 // Stop the page loading if an error occurs
 define("REZGO_DIE_ON_ERROR", 0);
 
-// Output all XML transactions. THIS MUST BE SET TO 1 TO USE THE SETTINGS BELOW
+// Output all XML transactions. THIS MUST BE SET TO 0 TO USE THE SETTINGS BELOW
 define("REZGO_TRACE_XML", 0);
 
 // Include calls to the XML Cache (repeat queries) in the XML output
 define("REZGO_INCLUDE_CACHE_XML", 0);
 
 // Send the XML requests to Firebug, to avoid disrupting the page design
-define("REZGO_FIREBUG_XML", 0);
+define("REZGO_FIREBUG_XML", 1);
 
 // Switch the commit XML debug for one more suited for AJAX
 define("REZGO_SWITCH_COMMIT", 0);

@@ -1,12 +1,12 @@
 <div class="container-fluid rezgo-container">
   <div class="row">
-    <?php if($site->getPageContent('intro')) { ?>
+    <?php if ($site->getPageContent('intro')) { ?>
       <div class="rezgo-intro col-xs-12">
-          <?php echo $site->getPageContent('intro'); ?>
+        <?php echo $site->getPageContent('intro'); ?>
       </div>
     <?php } ?>
 
-    <?php if($site->getCartState()) { ?>
+    <?php if ($site->getCartState()) { ?>
       <?php echo $site->getTemplate('topbar_order'); ?>
     <?php } ?>
 
@@ -25,7 +25,9 @@
       </button>
     </div>
 
-    <div class="col-xs-12" id="rezgo-list-content-bottom">&nbsp;</div>
+    <div class="col-xs-12" id="rezgo-list-content-bottom">
+      <span>&nbsp;</span>
+    </div>
   </div>
 </div>
 
@@ -38,13 +40,32 @@
   var search_for = '<?php echo $site->requestStr('search_for'); ?>';
   var cid = '<?php echo $site->requestNum('cid'); ?>';
 
-  jQuery(document).ready(function($) {
+  jQuery(document).ready(function($){
     var $content = $('#rezgo-list-content');
+
     var $footer = $('#rezgo-list-content-footer');
 
-    if (typeof(ajaxnonce) !== 'undefined') {
-      console.log(ajaxnonce)
-    }
+    $.fn.imagesLoaded = function() {
+      // get all the images (excluding those with no src attribute)
+      var $imgs = this.find('img[src!=""]');
+      // if there's no images, just return an already resolved promise
+      if (!$imgs.length) {return $.Deferred().resolve().promise();}
+
+      // for each image, add a deferred object to the array which resolves when the image is loaded (or if loading fails)
+      var dfds = [];  
+      $imgs.each(function(){
+        var dfd = $.Deferred();
+        dfds.push(dfd);
+        var img = new Image();
+        img.onload = function(){dfd.resolve();}
+        img.onerror = function(){dfd.resolve();}
+        img.src = this.src;
+      });
+
+      // return a master promise object which will resolve when all the deferred objects have resolved
+      // IE - when all the images are loaded
+      return $.when.apply($,dfds);
+    };
 
     function getRezgoFeed() {
       $.ajax({
@@ -65,25 +86,26 @@
         context: document.body,
         success: function(data) {
           $footer.html('');
-        
+
           var split = data.split('|||');
-        
+
           $content.append(split[0]);
-        
+
           $('#rezgo-ajax-container-' + start).fadeIn('slow', function() {
             if (split[1] == 1) {
               $('#rezgo-list-content-more').show();
-              start++;	
+              start++;  
               window.console.log('page ' + start);
             }
           });
-    
+
           if ('parentIFrame' in window) {
-            setTimeout(function(){ // fix FireFox timing issue
+            setTimeout(function(){
               parentIFrame.size();
-            },0);								
+            }, 0);
+
             window.console.log('parentIFrame.size()');
-          }	
+          }
         }
       });
     }
@@ -92,8 +114,8 @@
 
     getRezgoFeed();
 
-    $(document).on('click','#rezgo-more-button',function() {
-      var page_num = $(this).attr('data-rezgo-page');
+    $('#rezgo-more-button').click(function() {
+      var page_num = $(this).attr('data-rezgo-page'); 
 
       $footer.html('<div class="rezgo-wait-div"></div>');
 

@@ -127,7 +127,7 @@ function rezgo_plugin_scripts_and_styles(){
     'page_book'
   );
 
-  if (in_array($_REQUEST['mode'],$arr) || (isset($_REQUEST['method']) && $_REQUEST['method'] == 'booking_payment')) {
+  if (in_array($_REQUEST['mode'], $arr) || (isset($_REQUEST['method']) && $_REQUEST['method'] == 'booking_payment')) {
     wp_enqueue_script( 'js-form', $jsJqueryForm);
     wp_enqueue_script( 'js-validate', $jsJqueryValidate);
     wp_enqueue_script( 'js-selectbox', $jsJquerySelect);
@@ -138,7 +138,7 @@ function rezgo_plugin_scripts_and_styles(){
     wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo);
     wp_enqueue_script( 'js-calendar', $jsCalendar);
   }
-  
+
   if ($_REQUEST['mode'] == 'booking_voucher') {
     wp_enqueue_script( 'js-barcode', $jsBarcode);
   }
@@ -152,7 +152,8 @@ function rezgo_plugin_scripts_and_styles(){
     'page_details',
     'page_contact',
     'booking_complete',
-    'booking_complete_print'
+    'booking_complete_print',
+    'booking_order_print'
   );
 
   if (in_array($_REQUEST['mode'],$arr)) {
@@ -177,12 +178,12 @@ function rezgo_plugin_settings(){
   }
 
   $rezgoPluginUpdated = false;
-    
+
   if (isset($_POST['rezgo_update'])) {
     rezgo_plugin_settings_update();
     $rezgoPluginUpdated = true;
   }
-    
+
   $rezgoCID = get_option('rezgo_cid');
   $rezgoApiKey = get_option('rezgo_api_key');
   $companyName = '';

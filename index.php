@@ -7,7 +7,7 @@
   $site = new RezgoSite();
 
   if (isset($_REQUEST['parent_url'])) {
-      $site->base = DIRECTORY_SEPARATOR . $site->requestStr('parent_url');
+      $site->base = '/' . $site->requestStr('parent_url');
   }
 
   if ($_REQUEST['search'] == 'restore' && $_COOKIE['rezgo_search']) {
@@ -15,7 +15,9 @@
   }
 
   // some code to handle the pagination
-  if (!$_REQUEST['pg']) $_REQUEST['pg'] = 1;
+  if (!$_REQUEST['pg']) {
+    $_REQUEST['pg'] = 1;
+  }
 
   $start = (intval($_REQUEST['pg']) - 1) * REZGO_RESULTS_PER_PAGE;
 
