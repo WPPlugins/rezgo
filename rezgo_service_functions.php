@@ -2,18 +2,18 @@
 function rezgo_include_file($filePath = '', $additionalVars = array())
 {
   extract($additionalVars);
-  include_once(dirname(__FILE__) . '/' . $filePath);
-}
+  include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . $filePath);
+	}
 
 function rezgo_include_settings_file($filePath = '')
 {
-  include_once(dirname(__FILE__) . '/settings/' . $filePath);
+  include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . 'settings' .DIRECTORY_SEPARATOR . $filePath);
 }
 
 function rezgo_render_settings_view($viewFile = '', $vars)
 {
   extract($vars);
-  include_once(dirname(__FILE__) . '/settings/views/' . $viewFile);
+  include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . 'settings/views' .DIRECTORY_SEPARATOR . $viewFile);
 }
 
 function rezgo_embed_settings_image($imageName)
