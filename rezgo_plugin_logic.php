@@ -141,5 +141,4 @@ function rezgo_no_theme($template) {
     return $template;
   }
 }
-
 ?>

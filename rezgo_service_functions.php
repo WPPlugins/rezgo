@@ -1,44 +1,43 @@
 <?php
-
 function rezgo_include_file($filePath = '', $additionalVars = array())
 {
-    extract($additionalVars);
-    include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . $filePath);
+  extract($additionalVars);
+  include_once(dirname(__FILE__) . '/' . $filePath);
 }
 
 function rezgo_include_settings_file($filePath = '')
 {
-    include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . 'settings' .DIRECTORY_SEPARATOR . $filePath);
+  include_once(dirname(__FILE__) . '/settings/' . $filePath);
 }
 
 function rezgo_render_settings_view($viewFile = '', $vars)
 {
-    extract($vars);
-    include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . 'settings/views' .DIRECTORY_SEPARATOR . $viewFile);
+  extract($vars);
+  include_once(dirname(__FILE__) . '/settings/views/' . $viewFile);
 }
 
 function rezgo_embed_settings_image($imageName)
 {
-    return plugins_url('/settings/images/'. $imageName, __FILE__);
+  return plugins_url('/settings/images/' . $imageName, __FILE__);
 }
 
 function rezgo_curl_get_page($url)
 {
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
-    curl_setopt($ch, CURLOPT_FRESH_CONNECT, TRUE);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-    curl_setopt($ch, CURLOPT_TIMEOUT,30);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+  $ch = curl_init();
+  curl_setopt($ch, CURLOPT_URL, $url);
+  curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
+  curl_setopt($ch, CURLOPT_FRESH_CONNECT, TRUE);
+  curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
+  curl_setopt($ch, CURLOPT_TIMEOUT,30);
+  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
 
-    $file = curl_exec($ch);
-    
-    curl_close($ch);
+  $file = curl_exec($ch);
 
-    $result = simplexml_load_string(utf8_encode($file));
+  curl_close($ch);
 
-    return $result;
+  $result = simplexml_load_string(utf8_encode($file));
+
+  return $result;
 }
 

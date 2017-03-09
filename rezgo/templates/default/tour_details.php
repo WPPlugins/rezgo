@@ -138,15 +138,9 @@
 
     // set defaults for start of availability
 
-    // $start_day = date('j', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
-    $start_day = new DateTime($now);
-    $start_day->modify('+'.$item_cutoff.' days '.$company->time_format.' hours');
-    $start_day = $start_day->format('j'); 
-    
-    // $open_cal_day = date('Y-m-d', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
-    $open_cal_day = new DateTime($now);
-    $open_cal_day->modify('+'.$item_cutoff.' days '.$company->time_format.' hours');
-    $open_cal_day = $open_cal_day->format('y-m-d');
+    $start_day = date('j', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
+
+    $open_cal_day = date('Y-m-d', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
 
     // get the available dates
     $site->getCalendar($item->uid, sanitize_text_field($_REQUEST['date'])); 
@@ -299,12 +293,7 @@
             </div>
 
             <div class="rezgo-open-container">
-              <?php 
-              // $open_date = date('Y-m-d', strtotime('+1 day'));
-              $open_date = new DateTime($now);
-              $open_date->modify('+1 day');
-              $open_date = $open_date->format('y-m-d');
-              ?>
+              <?php $open_date = date('Y-m-d', strtotime('+1 day')); ?>
 
               <div class="rezgo-open-options" id="rezgo-open-option-<?php echo $opt; ?>" style="display:none;">
                 <div class="rezgo-open-selector" id="rezgo-open-date-<?php echo $opt; ?>"></div>

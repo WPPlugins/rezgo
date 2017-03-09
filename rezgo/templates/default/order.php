@@ -49,13 +49,7 @@ $date_types = array('always', 'range', 'week', 'days', 'single');
                 <span class="lead"><?php echo date((string) $company->date_format, (string) $item->booking_date); ?></span>
               </label>
             <?php else: ?>
-              <?php 
-              // $data_book_date = date('Y-m-d', strtotime('+1 day'));
-              $now = date("Y-m-d h:i:s", current_time('timestamp')); 
-              $data_book_date = new DateTime($now);
-              $data_book_date->modify('+1 day');
-              $data_book_date = $open_date->format('y-m-d');
-              ?>
+              <?php $data_book_date = date('Y-m-d', strtotime('+1 day')); ?>
 
               <label>Open Availability</label>
             <?php endif; ?>
