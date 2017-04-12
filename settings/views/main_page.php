@@ -140,16 +140,14 @@
     jQuery(document).ready(function($){
       var tpl_text = {
         'default': 'This is the default Rezgo template.',
-        'no-conflict': 'Default with jQuery in <em>noConflict</em> mode.',
         'custom': 'This is a custom template.'
       };
 
-      <?php if (get_option('rezgo_template') == 'default' || get_option('rezgo_template') == 'no-conflict') { ?>
-        $('#template_description').html(tpl_text['<?php echo get_option('rezgo_template') ?>']);
+      <?php if (get_option('rezgo_template') == 'default') { ?>
+        $('#template_description').html(tpl_text['default']);
       <?php } else { ?>
         $('#template_description').html(tpl_text['custom']);
-
-        $('#tpl_custom').html(ucwords('<?php echo get_option('rezgo_template') ?>'));
+        $('#tpl_custom').html('<?php echo get_option('rezgo_template') ?>');
       <?php } ?>
 
       $('#template_select').change(function() {
@@ -159,12 +157,9 @@
           case 'default':
             $('#template_description').html(tpl_text['default']);
             break;
-          case 'no-conflict':
-            $('#template_description').html(tpl_text['no-conflict']);
-            break;
           default:
             $('#template_description').html(tpl_text['custom']);
-            $('#tpl_custom').html(ucwords(tpl));
+            $('#tpl_custom').html(tpl);
             break;
         }
       });
