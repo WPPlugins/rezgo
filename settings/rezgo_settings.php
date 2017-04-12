@@ -1,13 +1,4 @@
 <?php
-add_action('admin_init', 'rezgo_register_settings');
-add_action('admin_menu', 'rezgo_plugin_menu');
-add_filter('query_vars', 'rezgo_query_vars');
-add_action('parse_request', 'rezgo_parse_request');
-add_action('wp_ajax_nopriv_rezgo', 'rezgo_ajax');
-add_action('wp_ajax_rezgo', 'rezgo_ajax');
-add_action('wp_enqueue_scripts', 'rezgo_plugin_scripts_and_styles');
-add_filter('plugin_action_links_rezgo/rezgo.php', 'rezgo_plugin_settings_link');
-
 function rezgo_register_settings(){
   register_setting('rezgo_options', 'rezgo_cid');
   register_setting('rezgo_options', 'rezgo_api_key');
@@ -33,13 +24,11 @@ function rezgo_register_settings(){
     update_option('rezgo_version', REZGO_PLUGIN_VERSION);
   }
 }
-
 function rezgo_plugin_menu(){
   $icon = rezgo_embed_settings_image('icon.png');
   $menu_page = add_menu_page('Rezgo Settings', 'Rezgo', 'manage_options', 'rezgo-settings', 'rezgo_plugin_settings', $icon);
   add_action('admin_print_styles-' . $menu_page, 'rezgo_plugin_admin_styles');
 }
-
 function rezgo_ajax(){
   global $site;
 
@@ -65,13 +54,11 @@ function rezgo_ajax(){
 
   die();
 }
-
 function rezgo_query_vars($query_vars){
   $query_vars[] = 'rezgo';
 
   return $query_vars;
 }
-
 function rezgo_parse_request($items){
   if (array_key_exists('rezgo', $items->query_vars)) {
     rezgo_plugin_scripts_and_styles();
@@ -81,7 +68,6 @@ function rezgo_parse_request($items){
     die();
   }
 }
-
 function rezgo_plugin_scripts_and_styles(){
   global $wp_styles;
 
@@ -160,18 +146,15 @@ function rezgo_plugin_scripts_and_styles(){
     wp_enqueue_script( "js-map-api", $jsMapAPI);
   }
 }
-
 function rezgo_plugin_admin_styles(){
   wp_enqueue_style('rezgo_settings_css');
   wp_enqueue_script('rezgo_settings_js');
 }
-
 function rezgo_plugin_settings_link($links){
   $settings_link = '<a href="admin.php?page=rezgo-settings">Settings</a>';
   array_unshift($links, $settings_link);
   return $links;
 }
-
 function rezgo_plugin_settings(){
   if (!current_user_can('manage_options')) {
     wp_die(__('You do not have sufficient permissions to access this page.'));
@@ -212,7 +195,6 @@ function rezgo_plugin_settings(){
       )
   );
 }
-
 function rezgo_plugin_settings_update(){
   if (isset($_POST['rezgo_secure_url'])) {
     $_POST['rezgo_secure_url'] = str_replace("http://", "", $_POST['rezgo_secure_url']);
@@ -247,4 +229,12 @@ function rezgo_plugin_settings_update(){
 
   return true;
 }
-?>
+
+add_action('admin_init', 'rezgo_register_settings');
+add_action('admin_menu', 'rezgo_plugin_menu');
+add_filter('query_vars', 'rezgo_query_vars');
+add_action('parse_request', 'rezgo_parse_request');
+add_action('wp_ajax_nopriv_rezgo', 'rezgo_ajax');
+add_action('wp_ajax_rezgo', 'rezgo_ajax');
+add_action('wp_enqueue_scripts', 'rezgo_plugin_scripts_and_styles');
+add_filter('plugin_action_links_rezgo/rezgo.php', 'rezgo_plugin_settings_link');

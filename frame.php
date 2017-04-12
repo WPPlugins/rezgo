@@ -75,8 +75,6 @@
   }
 ?>
 
-<?php echo $site->getTemplate('header'); ?>
-
 <script type="text/javascript">
   // for iFrameResize native version
   // MDN PolyFil for IE8 
@@ -135,8 +133,6 @@
   });
 </script>
 
-<?php echo $site->getTemplate('footer'); ?>
-
 <script type="text/javascript" src="https://d31qbv1cthcecs.cloudfront.net/atrk.js"></script>
 
 <script type="text/javascript">
@@ -145,10 +141,5 @@
 </script>
 
 <noscript>
-  <img 
-  src="https://d5nxst8fruw4z.cloudfront.net/atrk.gif?account=51dve1aoim00G5" 
-  style="display:none" 
-  height="1" 
-  width="1" 
-  alt="" />
+  <img src="https://d5nxst8fruw4z.cloudfront.net/atrk.gif?account=51dve1aoim00G5" style="display:none" height="1" width="1" alt="" />
 </noscript>

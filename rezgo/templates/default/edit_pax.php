@@ -98,22 +98,10 @@
   </script>
 
   <?php if ($option[0]->date->availability != 0): ?>
-    <form 
-    class="rezgo-order-form clearfix" 
-    name="rezgo-edit-pax-<?php echo $order_id; ?>" 
-    id="rezgo-edit-pax-<?php echo $order_id; ?>" 
-    action="<?php echo $site->base; ?>/order">
-      <input 
-      type="hidden" 
-      name="edit[<?php echo $order_id; ?>][uid]" 
-      value="<?php echo $option[0]->uid; ?>" 
-      />
+    <form class="rezgo-order-form clearfix" name="rezgo-edit-pax-<?php echo $order_id; ?>" id="rezgo-edit-pax-<?php echo $order_id; ?>" action="<?php echo $site->base; ?>/order">
+      <input type="hidden" name="edit[<?php echo $order_id; ?>][uid]" value="<?php echo $option[0]->uid; ?>" />
 
-      <input 
-      type="hidden" 
-      name="edit[<?php echo $order_id; ?>][date]" 
-      value="<?php echo $data['date']; ?>" 
-      />
+      <input type="hidden" name="edit[<?php echo $order_id; ?>][date]" value="<?php echo $data['date']; ?>" />
 
       <?php if (!$site->getCartState()) { ?>
         <input 
@@ -124,19 +112,11 @@
       <?php } ?>
 
       <?php if ($_COOKIE['rezgo_promo']) { ?>
-        <input 
-        type="hidden" 
-        name="promo" 
-        value="<?php echo $_COOKIE['rezgo_promo']; ?>"
-        />
+        <input type="hidden" name="promo" value="<?php echo $_COOKIE['rezgo_promo']; ?>" />
       <?php } ?>
 
       <?php if ($_COOKIE['rezgo_refid_val']) { ?>
-        <input 
-        type="hidden" 
-        name="refid" 
-        value="<?php echo $_COOKIE['rezgo_refid_val']; ?>"
-        />
+        <input type="hidden" name="refid" value="<?php echo $_COOKIE['rezgo_refid_val']; ?>" />
       <?php } ?>
 
       <?php $prices = $site->getTourPrices($option[0]);  ?>
@@ -198,10 +178,7 @@
       required_num_<?php echo $order_id; ?> = <?php echo $total_required; ?>;
       </script>
 
-      <div 
-      class="text-danger rezgo-option-error" 
-      id="error_text_<?php echo $order_id; ?>" 
-      style="display:none;"></div>
+      <div class="text-danger rezgo-option-error" id="error_text_<?php echo $order_id; ?>" style="display:none;"></div>
 
       <div class="form-group pull-right cta">
         <a 

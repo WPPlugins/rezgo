@@ -18,7 +18,7 @@ if ($_POST['rezgoAction'] == 'contact') {
       $captcha_error = 'There was an error with your captcha text, please try again.';
     } else {
       $result = $site->sendContact();
-    }	
+    }
   }
 }
 ?>
@@ -34,7 +34,7 @@ if ($_POST['rezgoAction'] == 'contact') {
       setTimeout(function () {
         parentIFrame.scrollTo(0,captcha_scroll);
       }, 100);
-    }			
+    }
   });
   </script>
 <?php } ?>
@@ -48,7 +48,10 @@ if ($_POST['rezgoAction'] == 'contact') {
         jQuery(document).ready(function($){
           if ('parentIFrame' in window) {
             parentIFrame.size();
-            setTimeout( 'parentIFrame.scrollTo(0,0)', 100 );
+
+            setTimeout(function () {
+                parentIFrame.scrollTo(0,0);
+            }, 100);
           }
         });
       </script>
@@ -68,9 +71,8 @@ if ($_POST['rezgoAction'] == 'contact') {
           <input type="hidden" name="rezgoAction" value="contact" />
 
           <div class="form-group">
-            <label 
-            for="contact_fullname" 
-            class="col-sm-2 control-label">Name</label>
+            <label for="contact_fullname" class="col-sm-2 control-label">Name</label>
+
             <div class="col-sm-10">
               <input 
               type="text" 
@@ -83,10 +85,9 @@ if ($_POST['rezgoAction'] == 'contact') {
           </div>
 
           <div class="form-group">
-            <span class="required-group">
-              <label 
-              for="contact_email" 
-              class="col-sm-2 control-label">Email</label>
+            <div class="required-group">
+              <label for="contact_email" class="col-sm-2 control-label">Email</label>
+
               <div class="col-sm-4">
                 <input 
                 type="email" 
@@ -97,11 +98,9 @@ if ($_POST['rezgoAction'] == 'contact') {
                 name="email" 
                 value="<?php echo sanitize_text_field($_REQUEST['email']); ?>" />
               </div>
-            </span>
+            </div>
 
-            <label 
-            for="contact_phone" 
-            class="col-sm-2 control-label">Phone</label>
+            <label for="contact_phone" class="col-sm-2 control-label">Phone</label>
 
             <div class="col-sm-4">
               <input 
@@ -113,11 +112,10 @@ if ($_POST['rezgoAction'] == 'contact') {
               value="<?php echo sanitize_text_field($_REQUEST['phone']); ?>" />
             </div>
           </div>
-          
+
           <div class="form-group">
-            <label 
-            for="contact_address" 
-            class="col-sm-2 control-label">Address</label>
+            <label for="contact_address" class="col-sm-2 control-label">Address</label>
+
             <div class="col-sm-10">
               <input 
               type="text" 
@@ -130,9 +128,8 @@ if ($_POST['rezgoAction'] == 'contact') {
           </div>
 
           <div class="form-group">
-            <label 
-            for="contact_city" 
-            class="col-sm-2 control-label">City</label>
+            <label for="contact_city" class="col-sm-2 control-label">City</label>
+
             <div class="col-sm-10">
               <input 
               type="text" 
@@ -145,9 +142,8 @@ if ($_POST['rezgoAction'] == 'contact') {
           </div>
 
           <div class="form-group">
-            <label 
-            for="contact_state" 
-            class="col-sm-2 control-label">State</label>
+            <label for="contact_state" class="col-sm-2 control-label">State</label>
+
             <div class="col-sm-4">
               <input 
               type="text" 
@@ -157,25 +153,22 @@ if ($_POST['rezgoAction'] == 'contact') {
               name="state_prov" 
               value="<?php echo sanitize_text_field($_REQUEST['state_prov']); ?>" />
             </div>
-            <label 
-            for="" 
-            class="col-sm-2 control-label">Country</label>
+
+            <label for="" class="col-sm-2 control-label">Country</label>
+
             <div class="col-sm-4">
-              <select 
-              class="form-control" 
-              id="contact_country" 
-              name="country">
-                <?php 
-                foreach( $site->getRegionList() as $iso => $country_name ) { 
+              <select class="form-control" id="contact_country" name="country">
+                <?php foreach ($site->getRegionList() as $iso => $country_name) {
                   echo '<option value="'.$iso.'"';
+
                   if ($iso == $_REQUEST['country']) {
                     echo ' selected';
                   } elseif ($iso == $site->getCompanyCountry() && !$_REQUEST['country']) {
                     echo ' selected';
                   }
+
                   echo '>'.ucwords($country_name).'</option>';
-                }
-                ?>
+                } ?>
               </select>
             </div>
           </div>
@@ -183,44 +176,33 @@ if ($_POST['rezgoAction'] == 'contact') {
           <span id="rezgo-scrollto-captcha"></span>
 
           <div class="form-group">
-            <label 
-            for="contact_comment" 
-            class="col-sm-2 control-label">Comment</label>
+            <label for="contact_comment" class="col-sm-2 control-label">Comment</label>
+
             <div class="col-sm-10">
-              <textarea 
-              class="form-control" 
-              name="body" 
-              id="contact_comment" 
-              rows="8" 
-              wrap="on" 
-              required><?php echo sanitize_text_field($_REQUEST['body']); ?></textarea>
-              <input 
-              type="text" 
-              name="hp_rezgo" 
-              class="hp_rez" 
-              value="" />
+              <textarea class="form-control" name="body" id="contact_comment" rows="8" wrap="on" required><?php echo sanitize_text_field($_REQUEST['body']);?></textarea>
+
+              <input type="text" name="hp_rezgo" class="hp_rez" value="" />
             </div>
           </div>
 
           <?php if ($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
             <div class="form-group">
-              <label 
-              for="" 
-              class="col-sm-2 control-label">Verification</label>
+              <label for="" class="col-sm-2 control-label">Verification</label>
+
               <div class="col-sm-10">
                 <div id="captcha">
                   <?php echo recaptcha_get_html(REZGO_CAPTCHA_PUB_KEY, null, 1); ?>
+
                   <br />
-                  <div 
-                  id="rezgo-captcha-error-container" 
-                  class="rezgo-captcha-error"
-                  <?php echo (isset($captcha_error) ? '' : ' style="display:none"' ); ?>
-                  ><?php echo $captcha_error; ?></div>
+
+                  <div id="rezgo-captcha-error-container" class="rezgo-captcha-error"<?php echo (isset($captcha_error) ? '' : ' style="display:none"' ); ?>>
+                    <?php echo $captcha_error; ?>
+                  </div>
                 </div>
               </div>
-            </div>          
+            </div>
           <?php } ?>
-          
+
           <?php wp_nonce_field('rezgo-nonce'); ?>
 
           <div class="col-sm-3 col-sm-offset-9 col-xs-12">
@@ -266,7 +248,7 @@ if ($_POST['rezgoAction'] == 'contact') {
         </address>
       </div>
     </div>
-  </div><!-- end .rezgo-content-row -->
+  </div>
 </div>
 
 <script>
@@ -295,7 +277,7 @@ jQuery(document).ready(function($) {
         error.insertAfter(element);
       }
     }
-  });	
+  });  
 
   $('#review_form').validate({
     rules: {
@@ -321,7 +303,6 @@ jQuery(document).ready(function($) {
         required: "Please enter a comment"
       }
     }
-
   });
 });
 </script>

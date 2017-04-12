@@ -106,27 +106,27 @@
 
     function __construct($secure=null) {
       if (!$this->config('REZGO_SKIP_BUFFER')) ob_start();
-    
+
       // check the config file to make sure it's loaded
       if (!$this->config('REZGO_CID')) $this->error('REZGO_CID definition missing, check config file', 1);
-    
+
       // assemble API address
       $this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY;
       $this->advanced_xml_path = REZGO_XML.'/xml?xml='.urlencode('<request><transcode>'.REZGO_CID.'</transcode><key>'.REZGO_API_KEY.'</key>');
-      
+
       // assemble template and url path
       $this->path = REZGO_DIR.'/templates/'.REZGO_TEMPLATE;
       $this->ajax_url = REZGO_URL_BASE;
       $this->base = REZGO_URL_BASE;
-      
+
       if (!defined(REZGO_PATH)) define("REZGO_PATH", $this->path);
-      
+
       // it's possible to define the document root manually if there is an issue with the _SERVER variable
       if (!defined(REZGO_DOCUMENT_ROOT)) define("REZGO_DOCUMENT_ROOT", $_SERVER["DOCUMENT_ROOT"]);
-      
+
       // set the secure mode for this particular page
       $this->setSecure($secure);
-      
+
       // perform some variable filtering
       if ($_REQUEST['start_date']) {
         if (strtotime($_REQUEST['start_date']) == 0) unset($_REQUEST['start_date']);
@@ -135,60 +135,65 @@
       if ($_REQUEST['end_date']) {
         if (strtotime($_REQUEST['end_date']) == 0) unset($_REQUEST['end_date']);
       }
-      
+
       // handle the refID if one is set
       if ($_REQUEST['refid'] || $_REQUEST['ttl'] || $_COOKIE['rezgo_refid_val'] || $_SESSION['rezgo_refid_val']) {
         if ($_REQUEST['refid'] || $_REQUEST['ttl']) {
-          $new_header = $_SERVER['REQUEST_URI'];
           
+          $new_header = $_SERVER['REQUEST_URI'];
+
           // remove the refid information wherever it is
           $new_header = preg_replace("/&?refid=[^&\/]*/", "", $new_header);
           $new_header = str_replace("?&", "?", $new_header);
           $new_header = preg_replace("/&?ttl=[^&\/]*/", "", $new_header);
           $new_header = str_replace("?&", "?", $new_header);
-          
+
           if (substr($new_header, -1) == '?') { 
             $new_header = substr($new_header, 0, -1); 
           }
-          
+
           $refid = $this->requestStr('refid');
 
           $ttl = ($this->requestStr('ttl')) ? $this->requestStr('ttl') : 7200;
-        } 
+        }
 
         elseif ($_SESSION['rezgo_refid_val']) { 
-          $refid = $_SESSION['rezgo_refid_val']; $ttl = $_SESSION['rezgo_refid_ttl']; 
+          $refid = $_SESSION['rezgo_refid_val']; 
+          $ttl = $_SESSION['rezgo_refid_ttl']; 
         }
 
         elseif ($_COOKIE['rezgo_refid_val']) { 
-          $refid = $_COOKIE['rezgo_refid_val']; $ttl = $_COOKIE['rezgo_refid_ttl']; 
+          $refid = $_COOKIE['rezgo_refid_val']; 
+          $ttl = $_COOKIE['rezgo_refid_ttl']; 
         }
-        
-        setcookie("rezgo_refid_val", $refid, time() + $ttl, '/', $_SERVER['SERVER_NAME']);
-        setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, '/', $_SERVER['SERVER_NAME']);
-          
+
+        setcookie("rezgo_refid_val", $refid, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+        setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+
         // we need to set the session here before we header the user off or the old session will override the new refid each time
-        if($ttl > 0) {
+        if ($ttl > 0) {
           $_SESSION['rezgo_refid_val'] = $refid;
           $_SESSION['rezgo_refid_ttl'] = $ttl;
         } else {
           unset($_SESSION['rezgo_refid_val']);
           unset($_SESSION['rezgo_refid_ttl']);
         }
-        
-        if (isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
-      }  
-      
+
+        if (isset($new_header)) {
+          $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
+        }
+      }
+
       // handle the promo code if one is set
       if(isset($_REQUEST['promo']) || $_COOKIE['rezgo_promo'] || $_SESSION['rezgo_promo']) {
-        
+				
         $ttl = 1209600; // two weeks is the default time-to-live for the promo cookie
-        
+
         if(isset($_REQUEST['promo']) && !$_REQUEST['promo']) {
           $_REQUEST['promo'] = ' '; // force a request below
           $ttl = -1; // set the ttl to -1, removing the promo code
         }
-        
+
         if($_REQUEST['promo']) {
           if($_REQUEST['promo'] == ' ') unset($_REQUEST['promo']);
         
@@ -208,19 +213,19 @@
         } 
         elseif($_SESSION['rezgo_promo']) { $promo = $_SESSION['rezgo_promo']; }
         elseif($_COOKIE['rezgo_promo']) { $promo = $_COOKIE['rezgo_promo']; }
-        
-        setcookie("rezgo_promo", $promo, time() + $ttl, '/', $_SERVER['SERVER_NAME']);
-        
+
+        setcookie("rezgo_promo", $promo, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+
         // we need to set the session here before we header the user off or the old session will override the new promo code each time
         if($ttl > 0) {
           $_SESSION['rezgo_promo'] = $promo;
         } else {
           unset($_SESSION['rezgo_promo']);
         }
-        
-        if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);        
+				
+        if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
       }
-      
+
       // handle the add to cart request if one is set
       if(is_array($_REQUEST['add']) || $_COOKIE['rezgo_cart_'.REZGO_CID] || $_SESSION['rezgo_cart_'.REZGO_CID] || $_REQUEST[order] == 'clear') {
         
@@ -257,14 +262,14 @@
         elseif($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
         elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
         
-        setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['SERVER_NAME']);
+        setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
           
         // we need to set the session here before we header the user off or the old session will override the new cart each time
         $_SESSION['rezgo_cart_'.REZGO_CID] = $cart;
         
         if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
       }
-      
+
       // handle the edit cart request if one is set
       if(is_array($_REQUEST['edit']) || $_COOKIE['rezgo_cart_'.REZGO_CID] || $_SESSION['rezgo_cart_'.REZGO_CID]) {
         
@@ -286,14 +291,14 @@
         elseif($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
         elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
         
-        setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['SERVER_NAME']);
+        setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
           
         // we need to set the session here before we header the user off or the old session will override the new cart each time
         $_SESSION['rezgo_cart_'.REZGO_CID] = $cart;
         
         if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
       }
-      
+
       // registering global events, these can be manually changed later with the same methods
       $this->setRefId($_COOKIE['rezgo_refid_val']);
       $this->setPromoCode($_COOKIE['rezgo_promo']);
@@ -449,9 +454,7 @@
 
     function sendTo($path) {
       $this->debug('PAGE FORWARDING ('.$path.')');
-      echo '<script>
-        '.REZGO_FRAME_TARGET.'.location.href = "'.$path.'";
-      </script>';
+      echo '<script>'.REZGO_FRAME_TARGET.'.location.href = "'.$path.'";</script>';
       exit;
     }
 
@@ -476,7 +479,7 @@
       foreach($search_array as $v) { if($_REQUEST[$v]) $search[] = $v.'='.rawurlencode($this->requestStr($v)); }
       
       if($search) $search = '?'.implode("&", $search);
-      setcookie("rezgo_search", $search, strtotime('now +1 week'), '/', $_SERVER['SERVER_NAME']);
+      setcookie("rezgo_search", $search, strtotime('now +1 week'), '/', $_SERVER['HTTP_HOST']);
     }
     
     // ------------------------------------------------------------------------------
@@ -532,7 +535,7 @@
           global $$key;
         } 
       }
-      
+
       // wordpress document root includes the install path so we change the path for wordpress installs      
       $path = ($this->config('REZGO_USE_ABSOLUTE_PATH')) ? REZGO_DOCUMENT_ROOT : REZGO_DOCUMENT_ROOT.REZGO_DIR;
       $path .= '/templates/'.REZGO_TEMPLATE.'/';
@@ -541,7 +544,7 @@
       $ext = (!$ext[1]) ? '.php' : '';
       
       $filename = ($fullpath) ? $req : $path.$req.$ext;
-      
+
       if (is_file($filename)) {
         ob_start();
         include $filename;
@@ -550,6 +553,7 @@
       } else {
         $this->error('"'.$req.'" file not found'.(($fullpath) ? '' : ' in "'.$path.'"'));
       }
+
       return $contents;
     }
 
@@ -2072,7 +2076,7 @@
     function clearCart() {
       unset($_SESSION['rezgo_cart_'.REZGO_CID]);
       unset($_COOKIE['rezgo_cart_'.REZGO_CID]);
-      setcookie("rezgo_cart_".REZGO_CID, '', time() + $ttl, '/', $_SERVER['SERVER_NAME']);
+      setcookie("rezgo_cart_".REZGO_CID, '', time() + $ttl, '/', $_SERVER['HTTP_HOST']);
     }
 
     // get a list of all the item IDs that are currently in the cart (used for search queries)
