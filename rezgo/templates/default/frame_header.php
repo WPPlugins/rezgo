@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
   <meta name="format-detection" content="telephone=no" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link rel="canonical" href="<?=$_SERVER['HTTP_REFERER'];?>" />
   <title><?php echo sanitize_text_field($_REQUEST['page_title']); ?></title>
   <style>body { overflow:hidden; }</style>
 

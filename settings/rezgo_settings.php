@@ -76,22 +76,22 @@ function rezgo_plugin_scripts_and_styles(){
   // JS FILES 
   $jsIframeresizer = $path.'js/iframeResizer.min.js';
   $jsIframeresizerContentWindow = $path.'js/iframeResizer.contentWindow.min.js';
-  $jsBootstrap = $path.'rezgo/templates/default/js/bootstrap.min.js';
-  $jsJqueryForm = $path.'rezgo/templates/default/js/jquery.form.js';
-  $jsJqueryValidate = $path.'rezgo/templates/default/js/jquery.validate.min.js';
-  $jsJquerySelect = $path.'rezgo/templates/default/js/jquery.selectboxes.js';
-  $jsCalendar = $path.'rezgo/templates/default/js/responsive-calendar.min.js';
+  $jsBootstrap = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/bootstrap.min.js';
+  $jsJqueryForm = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/jquery.form.js';
+  $jsJqueryValidate = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/jquery.validate.min.js';
+  $jsJquerySelect = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/jquery.selectboxes.js';
+  $jsCalendar = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/responsive-calendar.min.js';
   $jsMapAPI = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyDkCWu6MoROFlsRGoqFj-AXPEApsVjyTiA&sensor=false&libraries=places';
-  $jsBarcode = $path.'rezgo/templates/default/js/JsBarcode.all.min.js';
-  $jsIntlTelInput = $path.'rezgo/templates/default/js/intlTelInput/intlTelInput.min.js';
+  $jsBarcode = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/JsBarcode.all.min.js';
+  $jsIntlTelInput = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/js/intlTelInput/intlTelInput.min.js';
 
   // CSS FILES
-  $cssBootstrap = $path.'rezgo/templates/default/css/bootstrap.min.css';
-  $cssFontAwesome = $path.'rezgo/templates/default/css/font-awesome.min.css';
-  $cssRezgo = $path.'rezgo/templates/default/css/rezgo.css';
-  $cssCalendar = $path.'rezgo/templates/default/css/responsive-calendar.css';
-  $cssCalendarRezgo = $path.'rezgo/templates/default/css/responsive-calendar.rezgo.css';
-  $cssIntlTelInput = $path.'rezgo/templates/default/css/intlTelInput.css';
+  $cssBootstrap = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/css/bootstrap.min.css';
+  $cssFontAwesome = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/css/font-awesome.min.css';
+  $cssRezgo = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/css/rezgo.css';
+  $cssCalendar = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/css/responsive-calendar.css';
+  $cssCalendarRezgo = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/css/responsive-calendar.rezgo.css';
+  $cssIntlTelInput = $path.'rezgo/templates/'.REZGO_TEMPLATE.'/css/intlTelInput.css';
 
   // ENQUEUES
   wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
