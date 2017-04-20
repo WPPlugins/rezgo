@@ -70,7 +70,7 @@ define("REZGO_SECURE_URL", get_option('rezgo_secure_url'));
 define("REZGO_HIDE_HEADERS", 1);
 
 // The address of the Rezgo XML, can use xml.rezgo.com or xml.beta.rezgo.com
-define("REZGO_XML", 'xml.rezgo.com');
+define("REZGO_XML", 'api.rezgo.com');
 
 // The Rezgo XML version you want to use, this setting should not be changed
 define("REZGO_XML_VERSION", "current");
@@ -89,7 +89,7 @@ define("REZGO_DISPLAY_ERRORS", 0);
 // Stop the page loading if an error occurs
 define("REZGO_DIE_ON_ERROR", 0);
 
-// Output all XML transactions. THIS MUST BE SET TO 0 TO USE THE SETTINGS BELOW
+// Output all XML transactions. THIS MUST BE SET TO 1 TO USE THE SETTINGS BELOW
 define("REZGO_TRACE_XML", 0);
 
 // Include calls to the XML Cache (repeat queries) in the XML output

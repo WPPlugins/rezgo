@@ -135,19 +135,22 @@
         </dl>
       </fieldset>
     </div>
+		<?php $template_url = REZGO_DIR.'/templates/'; ?>
 
     <script type="text/javascript">
     jQuery(document).ready(function($){
       var tpl_text = {
         'default': 'This is the default Rezgo template.',
-        'custom': 'This is a custom template.'
+        'custom': 'This is a custom template.',
+        'error': 'Warning, your custom directory does not exist.'
       };
 
       <?php if (get_option('rezgo_template') == 'default') { ?>
         $('#template_description').html(tpl_text['default']);
+      <?php } else if (!is_dir($_SERVER['DOCUMENT_ROOT'].$template_url.get_option('rezgo_template').'/')) { ?>
+        $('#template_description').html(tpl_text['error']).addClass('template_error');
       <?php } else { ?>
         $('#template_description').html(tpl_text['custom']);
-        $('#tpl_custom').html('<?php echo get_option('rezgo_template') ?>');
       <?php } ?>
 
       $('#template_select').change(function() {
@@ -155,11 +158,10 @@
 
         switch (tpl) {
           case 'default':
-            $('#template_description').html(tpl_text['default']);
+            $('#template_description').html(tpl_text['default']).removeClass('template_error');
             break;
           default:
-            $('#template_description').html(tpl_text['custom']);
-            $('#tpl_custom').html(tpl);
+            $('#template_description').html(tpl_text['custom']).removeClass('template_error');
             break;
         }
       });
@@ -197,9 +199,6 @@
             value="<?php echo $results_num ?>" 
             />
           </dd>
-          <?php
-          $template_url = REZGO_DIR.'/templates/';
-          ?>
           <dt class=note>
             The Rezgo template you want to use. Add new templates to <?php echo $template_url; ?>
           </dt>

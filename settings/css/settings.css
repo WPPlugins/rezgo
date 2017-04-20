@@ -145,6 +145,13 @@
 	margin-bottom: 2px;
 	margin-top: 0;
 } 	
+.template_error {
+	font-weight:bold;
+	border:1px solid #990000 !important;
+	background-color:#F2DEDE !important;
+	width:290px !important;
+	color:#990000;
+}
 
 #toplevel_page_rezgo-settings .wp-menu-image img {
 	opacity: 1;
