@@ -162,7 +162,7 @@ function rezgo_page_title( $title, $sep = '-' ) {
 	} elseif ($_REQUEST['mode'] == 'page_book') { 
 		$title = get_the_title() . ' ' . $sep . ' Book';
 	} else {
-		$title = get_the_title();
+		// $title = get_the_title(); // don't override default
 	}
 	
 	return $title;

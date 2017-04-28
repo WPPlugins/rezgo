@@ -25,7 +25,10 @@ define("REZGO_URL_BASE", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_U
 
 define('REZGO_WP_DIR', preg_replace('/(https?\:\/\/)/', '', get_bloginfo('url')));
 
-define("REZGO_DOCUMENT_ROOT", ABSPATH);
+// account for subdirectory installs
+if (REZGO_WP_DIR == $_SERVER['HTTP_HOST']) {
+	define("REZGO_DOCUMENT_ROOT", ABSPATH);
+}
 
 // The top level frame you want to use as a destination for your links
 // works with top, blank, self, parent
