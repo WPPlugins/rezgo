@@ -1,9 +1,9 @@
 <?php
-  if (!defined('ABSPATH')) {
-    exit;
-  }
+	if (!defined('ABSPATH')) {
+		exit;
+	}
 
-  require_once('config.rezgo.php');
+	require_once('config.rezgo.php');
 
-  require_once('class.rezgo.php');
+	require_once('class.rezgo.php');
 ?>

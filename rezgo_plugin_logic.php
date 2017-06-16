@@ -1,154 +1,175 @@
 <?php
 function rezgo_iframe($args) {
-  global $wp;
+	session_start();
+	global $wp;
 
-  // the pagename can hide under a couple different names
-  if (isset($wp->query_vars['name']) && !empty($wp->query_vars['name'])) {
-    $wp_current_page = $wp->query_vars['name'];
-  } else {
-    $wp_current_page = $wp->query_vars['pagename'];
-  }
+	// the pagename can hide under a couple different names
+	if (isset($wp->query_vars['name']) && !empty($wp->query_vars['name'])) {
+		$wp_current_page = $wp->query_vars['name'];
+	} else {
+		$wp_current_page = $wp->query_vars['pagename'];
+	}
 
-  // account for subdirectory installs
-  if (REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
-    $wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
-  }
+	// account for subdirectory installs
+	if (REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
+		$wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
+	}
 
-  parse_str($wp->matched_query, $matched_query);
+	parse_str($wp->matched_query, $matched_query);
 
-  foreach($matched_query as $k => $v) {
-    $_REQUEST[$k] = urldecode($v);
-  }
+	foreach($matched_query as $k => $v) {
+		$_REQUEST[$k] = urldecode($v);
+	}
 
-  if (empty($_REQUEST['mode'])){
-    $_REQUEST['mode'] = 'index';
-  }
+	if (empty($_REQUEST['mode'])){
+		$_REQUEST['mode'] = 'index';
+	}
 
-  if ($args) {
-    foreach($args as $k => $v) {
-      if (!$_REQUEST[$k]) {
-        $_REQUEST[$k] = $v;
-      }
-    }
-  }
-	
+	if ($args) {
+		foreach($args as $k => $v) {
+			if (!$_REQUEST[$k]) {
+				$_REQUEST[$k] = $v;
+			}
+		}
+	}
+
 	// unset request refID if already stored in session
-	if ($_REQUEST['refid'] === $_SESSION['rezgo_refid_val']){
+	if ($_REQUEST['refid'] === $_SESSION['rezgo_refid_val']) {
 		unset($_REQUEST['refid']);
 	}
-	
-  // page slug override
-  if (isset($_REQUEST['slug']) && !empty($_REQUEST['slug'])) {
-    $wp_current_page = $_REQUEST['slug'];
-  }
 
-  // after parsing shortcode vars, catch rezgo_page and set mode if true
-  // only override to details if mode is currently index
-  if (isset($_REQUEST['rezgo_page']) && $_REQUEST['rezgo_page'] == 'tour_details' && $_REQUEST['mode'] == 'index') {
-    $_REQUEST['mode'] = 'page_details';
-  }
+	// page slug override
+	if (isset($_REQUEST['slug']) && !empty($_REQUEST['slug'])) {
+		$wp_current_page = $_REQUEST['slug'];
+	}
 
-  if ($_REQUEST['rezgo_page'] != 'booking_complete_print') {
-    $rezgo_content = rezgo_return_file('frame.php', array(
-      'wp_current_page' => $wp_current_page
-    ));
-  }
+	// after parsing shortcode vars, catch rezgo_page and set mode if true
+	// only override to details if mode is currently index
+	if (isset($_REQUEST['rezgo_page']) && $_REQUEST['rezgo_page'] == 'tour_details' && $_REQUEST['mode'] == 'index') {
+		$_REQUEST['mode'] = 'page_details';
+	}
 
-  return $rezgo_content;
+	if ($_REQUEST['rezgo_page'] != 'booking_complete_print') {
+		$rezgo_content = rezgo_return_file('frame.php', array(
+			'wp_current_page' => $wp_current_page
+		));
+	}
+
+	return $rezgo_content;
 }
 function rezgo_add_rewrite_rules($wp_rewrite) {
-  $new_rules = array (
-    // tour details page (general)
-    '(.+?)/details/([0-9]+)/([^\/]+)/?$'
-    => 'index.php?pagename=$matches[1]&com=$matches[2]&mode=page_details',
+	$new_rules = array (
+		// tour details page (general)
+		'(.+?)/details/([0-9]+)/([^\/]+)/?$'
+		=> 'index.php?pagename=$matches[1]&com=$matches[2]&mode=page_details',
 
-    // tour details page (date and option selected)
-    '(.+?)/details/([0-9]+)/([^\/]+)/([0-9]+)/([^\/]+)/?$'
-    => 'index.php?pagename=$matches[1]&com=$matches[2]&option=$matches[4]&date=$matches[5]&mode=page_details',
+		// tour details page (date and option selected)
+		'(.+?)/details/([0-9]+)/([^\/]+)/([0-9]+)/([^\/]+)/?$'
+		=> 'index.php?pagename=$matches[1]&com=$matches[2]&option=$matches[4]&date=$matches[5]&mode=page_details',
 
-    '(.+?)/tag/([^\/]*)/?$'
-    => 'index.php?pagename=$matches[1]&mode=index&tags=$matches[2]',
+		'(.+?)/tag/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=index&tags=$matches[2]',
 
-    '(.+?)/keyword/([^\/]*)/?$'
-    => 'index.php?pagename=$matches[1]&mode=index&search_in=smart&search_for=$matches[2]',
+		'(.+?)/keyword/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=index&search_in=smart&search_for=$matches[2]',
 
-    '(.+?)/supplier/([^\/]*)/?$'
-    => 'index.php?pagename=$matches[1]&mode=index&cid=$matches[2]',
+		'(.+?)/supplier/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=index&cid=$matches[2]',
 
-    '(.+?)/order/?$'
-    => 'index.php?pagename=$matches[1]&mode=page_order',
+		'(.+?)/order/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_order',
 
-    '(.+?)/book/?$'
-    => 'index.php?pagename=$matches[1]&mode=page_book&sec=1',
+		'(.+?)/book/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_book&sec=1',
 
-    '(.+?)/complete/([^\/]*)/print/?$'
-    => 'index.php?pagename=$matches[1]&mode=booking_complete_print&trans_num=$matches[2]',
+		'(.+?)/complete/([^\/]*)/print/?$'
+		=> 'index.php?pagename=$matches[1]&mode=booking_complete_print&trans_num=$matches[2]',
 
-    '(.+?)/complete/([^\/]*)/pdf/?$'
-    => 'index.php?pagename=$matches[1]&mode=booking_complete_pdf&trans_num=$matches[2]',
+		'(.+?)/complete/([^\/]*)/pdf/?$'
+		=> 'index.php?pagename=$matches[1]&mode=booking_complete_pdf&trans_num=$matches[2]',
 
-    '(.+?)/complete/([^\/]*)/?$'
-    => 'index.php?pagename=$matches[1]&mode=booking_complete&trans_num=$matches[2]',
+		'(.+?)/complete/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=booking_complete&trans_num=$matches[2]',
 
-    '(.+?)/voucher/([^\/]*)/?$'
-    => 'index.php?pagename=$matches[1]&mode=booking_voucher&trans_num=$matches[2]',
+		'(.+?)/voucher/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=booking_voucher&trans_num=$matches[2]',
 
-    '(.+?)/tickets/([^\/]*)/?$'
-    => 'index.php?pagename=$matches[1]&mode=booking_tickets&trans_num=$matches[2]',
+		'(.+?)/tickets/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=booking_tickets&trans_num=$matches[2]',
 
-    '(.+?)/terms/?$'
-    => 'index.php?pagename=$matches[1]&mode=page_terms',
+		'(.+?)/terms/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_terms',
 
-    '(.+?)/contact/?$'
-    => 'index.php?pagename=$matches[1]&mode=page_contact',
+		'(.+?)/contact/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_contact',
 
-    '(.+?)/about/?$'
-    => 'index.php?pagename=$matches[1]&mode=page_about',
+		'(.+?)/about/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_about',
 
-    '(.+?)/waiver/?$'
-    => 'index.php?pagename=$matches[1]&mode=page_waiver'
-  );
+		'(.+?)/waiver/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_waiver',
 
-  $wp_rewrite->rules = $new_rules + $wp_rewrite->rules;
+		'(.+?)/gift-card/?$'
+		=> 'index.php?pagename=$matches[1]&mode=gift_card&sec=1',
+
+		'(.+?)/gift-card/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=gift_card_details&card=$matches[2]',
+
+		'(.+?)/gift-receipt/?$'
+		=> 'index.php?pagename=$matches[1]&mode=gift_card_receipt',
+
+		'(.+?)/gift-print/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=gift_card_print&card=$matches[2]',
+
+		'(.+?)/gift-not-found/?$'
+		=> 'index.php?pagename=$matches[1]&mode=gift_card_not_found'
+	);
+
+	$wp_rewrite->rules = $new_rules + $wp_rewrite->rules;
 }
 function rezgo_no_theme($template) {
-  global $wp;
+	global $wp;
 
-  parse_str($wp->matched_query, $matched_query);
+	parse_str($wp->matched_query, $matched_query);
 
-  // no header and footer for printable receipt and terms popup
-  if ($matched_query['mode'] == 'page_terms') {
-    return dirname( __FILE__ ) . '/rezgo_blank_template.php'; 
-  } else if ($matched_query['mode'] == 'booking_complete_print') {
-    $_REQUEST['rezgo'] = 1;
-    $_REQUEST['trans_num'] = $matched_query['trans_num'];
-    return dirname( __FILE__ ) . '/booking_complete_print.php';
-  } else if ($matched_query['mode'] == 'booking_voucher') {
-    $_REQUEST['rezgo'] = 1;
-    $_REQUEST['mode'] = 'booking_voucher';
-    $_REQUEST['trans_num'] = $matched_query['trans_num'];
-    return dirname( __FILE__ ) . '/booking_voucher.php';
-  } else if ($matched_query['mode'] == 'booking_tickets') {
-    $_REQUEST['rezgo'] = 1;
-    $_REQUEST['mode'] = 'booking_tickets';
-    $_REQUEST['trans_num'] = $matched_query['trans_num'];
-    return dirname( __FILE__ ) . '/booking_tickets.php';
-  } else {
-    return $template;
-  }
+	// no header and footer for printable receipt and terms popup
+	if ($matched_query['mode'] == 'page_terms') {
+		return dirname( __FILE__ ) . '/rezgo_blank_template.php'; 
+	} else if ($matched_query['mode'] == 'booking_complete_print') {
+		$_REQUEST['rezgo'] = 1;
+		$_REQUEST['trans_num'] = $matched_query['trans_num'];
+		return dirname( __FILE__ ) . '/booking_complete_print.php';
+	} else if ($matched_query['mode'] == 'booking_voucher') {
+		$_REQUEST['rezgo'] = 1;
+		$_REQUEST['mode'] = 'booking_voucher';
+		$_REQUEST['trans_num'] = $matched_query['trans_num'];
+		return dirname( __FILE__ ) . '/booking_voucher.php';
+	} else if ($matched_query['mode'] == 'booking_tickets') {
+		$_REQUEST['rezgo'] = 1;
+		$_REQUEST['mode'] = 'booking_tickets';
+		$_REQUEST['trans_num'] = $matched_query['trans_num'];
+		return dirname( __FILE__ ) . '/booking_tickets.php';
+	} else if ($matched_query['mode'] == 'gift_card_print') {
+		$_REQUEST['rezgo'] = 1;
+		$_REQUEST['mode'] = 'gift_card_print';
+		$_REQUEST['card'] = $matched_query['card'];
+		return dirname( __FILE__ ) . '/gift_card_print.php';
+	} else {
+		return $template;
+	}
 }
 function rezgo_page_title( $title, $sep = '-' ) {
 	global $site, $wp;
-	
+
 	parse_str($wp->matched_query, $matched_query);
-	
+
 	foreach($matched_query as $k => $v) {
 		$_REQUEST[$k] = urldecode($v);
-	}	
-	
+	}
+
 	$site = new RezgoSite($_REQUEST['sec']);
 	$item = $site->getTours('t=com&q='.$_REQUEST['com'].'&f[uid]='.$_REQUEST['option'].'&d='.$_REQUEST['date'].'&limit=1', 0);
-	
+
 	if ($_REQUEST['tags']) {
 		$title = 'Tours tagged with &quot;'.$_REQUEST['tags'].'&quot;';
 	} elseif ($_REQUEST['mode'] == 'page_details' && $item->item) { 
@@ -157,14 +178,22 @@ function rezgo_page_title( $title, $sep = '-' ) {
 		} else {
 			$title = $item->item;
 		}
-	} elseif ($_REQUEST['mode'] == 'page_order') { 
+	} elseif ($_REQUEST['mode'] == 'page_order') {
 		$title = get_the_title() . ' ' . $sep . ' Order';
-	} elseif ($_REQUEST['mode'] == 'page_book') { 
+	} elseif ($_REQUEST['mode'] == 'page_book') {
 		$title = get_the_title() . ' ' . $sep . ' Book';
-	} else {
-		// $title = get_the_title(); // don't override default
+	} elseif ($_REQUEST['mode'] == 'gift_card') {
+		$title = get_the_title() . ' ' . $sep . ' Gift Card';
+	} elseif ($_REQUEST['mode'] == 'gift_card_details') {
+		$title = get_the_title() . ' ' . $sep . ' Gift Card Details';
+	} elseif ($_REQUEST['mode'] == 'gift_card_receipt') {
+		$title = get_the_title() . ' ' . $sep . ' Gift Card Receipt';
+	} elseif ($_REQUEST['mode'] == 'gift_card_print') {
+		$title = get_the_title() . ' ' . $sep . ' Gift Card Print';
+	} elseif ($_REQUEST['mode'] == 'gift_card_print') {
+		$title = get_the_title() . ' ' . $sep . ' Gift Card Print';
 	}
-	
+
 	return $title;
 }
 

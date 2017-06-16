@@ -27,16 +27,16 @@ showVariables();
 ?> 
 <br><br><br>
 <center>
-  <font face="Verdana, Arial, Helvetica, sans-serif" size="2" color="333333">
-    Processing Transaction...<br>
-    <br>
-    If you are not forwarded to PayPal in 5 seconds, please <span style="cursor:pointer; color:#2666A8;" onclick="document.paypal_form.submit();">click here</span> to continue.
-  </font>
+	<font face="Verdana, Arial, Helvetica, sans-serif" size="2" color="333333">
+		Processing Transaction...<br>
+		<br>
+		If you are not forwarded to PayPal in 5 seconds, please <span style="cursor:pointer; color:#2666A8;" onclick="document.paypal_form.submit();">click here</span> to continue.
+	</font>
 </center>
 
 </form>
 
 <script>document.paypal_form.submit();</script>
 
-</body>   
+</body>	 
 </html>

@@ -1,9 +1,9 @@
 <?php 
-  // This is the about us page
-  require('rezgo/include/page_header.php');
+	// This is the about us page
+	require('rezgo/include/page_header.php');
 
-  // start a new instance of RezgoSite
-  $site = new RezgoSite();
+	// start a new instance of RezgoSite
+	$site = new RezgoSite();
 ?>
 
 <?php echo $site->getTemplate('frame_header'); ?>

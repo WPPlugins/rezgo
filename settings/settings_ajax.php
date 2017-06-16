@@ -9,12 +9,12 @@
 		return $result;
 	}
 	
-  $p  = 'http://xml.rezgo.com/xml?transcode=';
-  $p .= sanitize_text_field($_REQUEST['cid']);
-  $p .= '&key=';
-  $p .= sanitize_text_field($_REQUEST['key']);
-  $p .= '&i=company';
-  
+	$p	= 'http://xml.rezgo.com/xml?transcode=';
+	$p .= sanitize_text_field($_REQUEST['cid']);
+	$p .= '&key=';
+	$p .= sanitize_text_field($_REQUEST['key']);
+	$p .= '&i=company';
+	
 	$file = getPage($p);
 	
 	$result = simplexml_load_string(utf8_encode($file));

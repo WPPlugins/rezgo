@@ -4,7 +4,7 @@
     Plugin Name: Rezgo Online Booking
     Plugin URI: https://wordpress.org/plugins/rezgo/
     Description: Connect WordPress to your Rezgo account and accept online bookings directly on your website.
-    Version: 3.0.7
+    Version: 3.0.8
     Author: Rezgo
     Author URI: http://www.rezgo.com
     License: Modified BSD
@@ -20,7 +20,7 @@
     AUTHOR:
             Kevin Campbell, John McDonald, Charles Olivier
 
-    Copyright (c) 2011-2016, Rezgo (A Division of Sentias Software Corp.)
+    Copyright (c) 2011-2017, Rezgo (A Division of Sentias Software Corp.)
     All rights reserved.
 
     Redistribution and use in source form, with or without modification,
@@ -32,7 +32,7 @@
     its contributors may be used to endorse or promote products derived
     from this software without specific prior written permission.
     * Source code is provided for the exclusive use of Rezgo members who
-    wish to connect to their Rezgo XMP API.  Modifications to source code
+    wish to connect to their Rezgo XMP API. Modifications to source code
     may not be used to connect to competing software without specific
     prior written permission.
 
@@ -55,16 +55,22 @@ ob_start();
 
 define('REZGO_PLUGIN_NAME', 'rezgo');
 define('REZGO_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('REZGO_PLUGIN_VERSION', '3.0.7');
+define('REZGO_PLUGIN_VERSION', '3.0.8');
+
+require_once('rezgo/include/page_header.php');
 
 require_once('rezgo_service_functions.php');
-require_once('rezgo_plugin_logic.php');
-require_once('rezgo/include/page_header.php');
 
 rezgo_include_file('/settings/rezgo_settings.php');
 
-register_activation_hook(__FILE__, 'flush_rewrite_rules');
-add_action('generate_rewrite_rules', 'rezgo_add_rewrite_rules');
-
-add_shortcode('rezgo_shortcode', 'rezgo_iframe');
-add_action('rezgo_tpl_display', 'rezgo_iframe');
+if ( REZGO_CID && REZGO_API_KEY ) {
+	
+	require_once('rezgo_plugin_logic.php');
+	
+	register_activation_hook(__FILE__, 'flush_rewrite_rules');
+	add_action('generate_rewrite_rules', 'rezgo_add_rewrite_rules');
+	
+	add_shortcode('rezgo_shortcode', 'rezgo_iframe');
+	add_action('rezgo_tpl_display', 'rezgo_iframe');
+	
+}
