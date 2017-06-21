@@ -500,7 +500,11 @@
 				if(!$this->checkSecure()) {
 					if($this->config('REZGO_FORWARD_SECURE')) {
 						// since we are directing to a white label address, clean the request up
-						$request = '/book?'.$_SERVER['QUERY_STRING'];
+						if ($_REQUEST['mode'] == 'page_book') {
+							$request = '/book?'.$_SERVER['QUERY_STRING'];
+						} elseif ($_REQUEST['mode'] == 'gift_card') {
+							$request = '/gift-card?'.$_SERVER['QUERY_STRING'];
+						}
 					} else {
 						$request = $_SERVER['REQUEST_URI'];
 					}

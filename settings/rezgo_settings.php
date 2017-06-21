@@ -14,7 +14,7 @@ function rezgo_register_settings(){
 	register_setting('rezgo_options', 'rezgo_secure_url');
 	register_setting('rezgo_options', 'rezgo_all_secure');
 
-	wp_register_style('rezgo_settings_css', plugins_url('/css/settings.css', __FILE__));
+	wp_register_style('rezgo_settings_css', plugins_url('/css/settings.css', __FILE__), array(), REZGO_PLUGIN_VERSION );
 
 	if (!get_option('rezgo_version')) {
 		add_option('rezgo_version', REZGO_PLUGIN_VERSION);
@@ -97,9 +97,9 @@ function rezgo_plugin_scripts_and_styles(){
 	wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
 
 	if (isset($_REQUEST['rezgo'])) {
-		wp_enqueue_style( 'css-bootstrap', $cssBootstrap );
-		wp_enqueue_style( 'css-font-awesome', $cssFontAwesome);
-		wp_enqueue_style( 'css-rezgo', $cssRezgo);
+		wp_enqueue_style( 'css-bootstrap', $cssBootstrap, array(), '3.1.1' );
+		wp_enqueue_style( 'css-font-awesome', $cssFontAwesome, array(), '4.6.3' );
+		wp_enqueue_style( 'css-rezgo', $cssRezgo, array(), REZGO_PLUGIN_VERSION );
 		wp_enqueue_script( 'js-bootstrap', $jsBootstrap, array('jquery') );
 	}
 
@@ -178,7 +178,7 @@ function rezgo_plugin_settings(){
 	$companyName = '';
 	$companyDomain = '';
 
-	if (!empty($rezgoCID) && !empty($rezgoApiKey) && !ini_get('safe_mode') && !ini_get('open_basedir')) {
+	if (!empty($rezgoCID) && !empty($rezgoApiKey)) {
 		$xmlCheckOutput = rezgo_curl_get_page('http://xml.rezgo.com/xml?transcode=' . $rezgoCID . '&key=' . $rezgoApiKey . '&i=company');
 		/**
 		* @TODO change check of output result

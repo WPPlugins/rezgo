@@ -7,11 +7,17 @@
 		</div>
 	<?php } ?>
 
-	<?php if ($safe_mode_on || $open_basedir): ?>
-		<div class="notice notice-error">
-			<p>safe_mode is enabled or an open_basedir is set on your server. Rezgo plugin requires safe_mode and open_basedir to be disabled.</p>
+	<?php if ($safe_mode_on) { ?>
+		<div class="notice notice-error">	
+			<p>It appears that <em>safe_mode</em> is enabled in your server's PHP settings. The Rezgo plugin requires safe_mode to be off for proper functioning.</p>
 		</div>
-	<?php endif; ?>
+	<?php } ?>
+
+	<?php if ($open_basedir) { ?>
+		<div class="notice notice-error">
+			<p>A <em>open_basedir</em> restriction is in effect on your server. The Rezgo plugin requires there to be no open_basedir restriction for full functionality.</p>
+		</div>
+	<?php } ?>
 
 		<p>
 			Rezgo makes it easy for you to accept bookings on your tour or activity business WordPress site. To manage your Rezgo account, <a href="http://login.rezgo.com" target="_blank">login here</a>.
@@ -207,16 +213,25 @@
 					<dd>
 						<select name="rezgo_template" id="template_select">
 							<?php
-							$handle = opendir($_SERVER['DOCUMENT_ROOT'].$template_url);
-
-							while (false !== ($file = readdir($handle))) {
-								if (strpos($file, '.') === FALSE) {
-									$select = ($file == get_option('rezgo_template')) ? 'selected' : '';
-									echo '<option value="'.$file.'" '.$select.'>'.$file.'</option>';
+							
+							if (!ini_get('safe_mode') && !ini_get('open_basedir')) {
+								
+								$handle = opendir($_SERVER['DOCUMENT_ROOT'].$template_url);
+	
+								while (false !== ($file = readdir($handle))) {
+									if (strpos($file, '.') === FALSE) {
+										$select = ($file == get_option('rezgo_template')) ? 'selected' : '';
+										echo '<option value="'.$file.'" '.$select.'>'.$file.'</option>';
+									}
 								}
+	
+								closedir($handle);
+								
+							} else {
+								
+								echo '<option value="default">default</option>';
+								
 							}
-
-							closedir($handle);
 							?>
 						</select>
 
@@ -239,7 +254,7 @@
 						/>
 					</dd>
 					<dt class="note">
-						If you do not have your own security certificate, you can forward users to the Rezgo white-label for booking (we recommend this).
+						If you do not have your own security certificate (SSL), you can forward users to the Rezgo white-label for bookings or gift card purchases.
 					</dt>
 					<br><br>
 					<?php
