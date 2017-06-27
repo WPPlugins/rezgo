@@ -823,8 +823,7 @@
 			}
 			// !i=search gift card
 			if($i == 'searchGiftCard') {
-				$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&i=cards&q='.$arguments;
-				$query = 'https://'.$this->xml_path;
+				$query = $this->secure.$this->xml_path.'&i=cards&q='.$arguments;
 				$res = $this->fetchXML($query);
 				$this->gift_card = $res;
 			}

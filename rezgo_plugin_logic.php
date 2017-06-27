@@ -1,6 +1,5 @@
 <?php
 function rezgo_iframe($args) {
-	session_start();
 	global $wp;
 
 	// the pagename can hide under a couple different names
@@ -34,8 +33,11 @@ function rezgo_iframe($args) {
 	}
 
 	// unset request refID if already stored in session
-	if ($_REQUEST['refid'] === $_SESSION['rezgo_refid_val']) {
-		unset($_REQUEST['refid']);
+	if ($_REQUEST['refid']) {
+		session_start();
+		if ($_REQUEST['refid'] === $_SESSION['rezgo_refid_val']) {
+			unset($_REQUEST['refid']);
+		}
 	}
 
 	// page slug override
