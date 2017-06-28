@@ -106,6 +106,7 @@
 	$src .= '&mode='.sanitize_text_field($_REQUEST['mode']);
 	$src .= '&com='.sanitize_text_field($_REQUEST['com']);
 	$src .= '&parent_url='.$wp_current_page;
+	$src .= '&wp_slug='.$wp_slug;
 	$src .= '&tags='.sanitize_text_field($_REQUEST['tags']);
 	$src .= '&search_for='.sanitize_text_field($_REQUEST['search_for']);
 	$src .= '&start_date='.sanitize_text_field($_REQUEST['start_date']);
@@ -117,6 +118,7 @@
 	$src .= '&trans_num='.sanitize_text_field($_REQUEST['trans_num']);
 	$src .= '&card='.sanitize_text_field($_REQUEST['card']);
 	$src .= '&page_title='.sanitize_text_field($site->pageTitle);
+	$src .= '&seo_name='.$site->seoEncode($item->item);
 	?>
 
 	<iframe id="rezgo_content_frame" src="<?php echo $src; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>

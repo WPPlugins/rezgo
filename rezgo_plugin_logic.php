@@ -39,6 +39,9 @@ function rezgo_iframe($args) {
 			unset($_REQUEST['refid']);
 		}
 	}
+	
+	// save unaltered page slug
+	$wp_slug = $wp_current_page;
 
 	// page slug override
 	if (isset($_REQUEST['slug']) && !empty($_REQUEST['slug'])) {
@@ -53,7 +56,8 @@ function rezgo_iframe($args) {
 
 	if ($_REQUEST['rezgo_page'] != 'booking_complete_print') {
 		$rezgo_content = rezgo_return_file('frame.php', array(
-			'wp_current_page' => $wp_current_page
+			'wp_current_page' => $wp_current_page,
+			'wp_slug' => $wp_slug
 		));
 	}
 
