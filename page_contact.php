@@ -10,9 +10,6 @@
 			$site->base = '/' . $site->requestStr('parent_url');
 	}
 
-	if (!function_exists('_recaptcha_qsencode')) {
-		require('recaptchalib.php');
-	}
 ?>
 
 <?php echo $site->getTemplate('frame_header'); ?>

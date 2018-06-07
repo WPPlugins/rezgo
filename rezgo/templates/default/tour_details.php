@@ -1,6 +1,13 @@
 <?php 
-	$map_key = 'AIzaSyCqFNdI5b319sgzE3WH3Bw97fBl4kRVzWw'; 
 	$ta_key = '2E2B919141464E31B384DE1026A2DE7B';
+	
+	if ($_SESSION['rezgo_promo']) {
+		$rezgo_promo = $_SESSION['rezgo_promo'];
+	} elseif ($_COOKIE['rezgo_promo']) {
+		$rezgo_promo = $_COOKIE['rezgo_promo'];
+	} else {
+		$rezgo_promo = '';
+	}	
 ?>
 
 <div class="container-fluid rezgo-container">
@@ -53,7 +60,6 @@
 			return false;
 		}
 
-		$now = date("Y-m-d h:i:s", current_time('timestamp'));
 		$day_options = array();
 		$single_dates = 0;
 		$calendar_dates = 0;
@@ -409,7 +415,7 @@
 
 					<div id="rezgo-details-promo">
 						<div class="rezgo-form-group-short">
-							<?php if (!$_SESSION['rezgo_promo']) { ?>
+							<?php if ($rezgo_promo == '') { ?>
 								<form class="form-inline" id="rezgo-promo-form" role="form">
 									<label for="rezgo-promo-code">
 										<i class="fa fa-tags"></i>
@@ -419,7 +425,7 @@
 									</label>
 
 									<div class="input-group">
-										<input type="text" class="form-control" id="rezgo-promo-code" name="promo" placeholder="Enter Promo Code" value="<?php if ($_SESSION['rezgo_promo']) { echo $_SESSION['rezgo_promo']; } ?>" />
+										<input type="text" class="form-control" id="rezgo-promo-code" name="promo" placeholder="Enter Promo Code" value="<?php echo $rezgo_promo; ?>" />
 
 										<span class="input-group-btn">
 											<button class="btn rezgo-btn-default" type="submit">Apply</button>
@@ -434,7 +440,7 @@
 									</span>
 								</label>
 
-								<span id="rezgo-promo-value"><?php echo $_SESSION['rezgo_promo']; ?></span>
+								<span id="rezgo-promo-value"><?php echo $rezgo_promo; ?></span>
 
 								<a id="rezgo-promo-clear" class="btn rezgo-btn-default btn-sm" href="<?php echo $_SERVER['HTTP_REFERER']; ?>/?promo=" target="_top">clear</a>
 							<?php } ?>
@@ -495,12 +501,12 @@
 				</div>
 
 				<?php if (!$site->config('REZGO_MOBILE_XML')) {
-						// add 'in' class to expand collapsible for non-mobile devices
-						$mclass = 'in';
+					// add 'in' class to expand collapsible for non-mobile devices
+					$mclass = 'in';
 				} ?>
 
 				<div class="panel-group rezgo-desc-panel" id="rezgo-tour-panels">
-					<?php if ($site->exists($item->details->itinerary)) { ?>
+					<?php if($site->exists($item->details->itinerary)) { ?>
 						<div class="panel panel-default rezgo-panel" id="rezgo-panel-itinerary">
 							<div class="panel-heading rezgo-section">
 								<h4 class="panel-title">
@@ -511,8 +517,7 @@
 									</a>
 								</h4>
 							</div>
-
-							<div id="itinerary" class="panel-collapse collapse <?php echo $mclass; ?>">
+							<div id="itinerary" class="panel-collapse collapse<?php echo $mclass; ?>">
 								<div class="panel-body rezgo-panel-body"><?php echo $item->details->itinerary; ?></div>
 							</div>
 						</div>
@@ -728,102 +733,58 @@
 			</div>
 
 			<div class="col-md-4 col-sm-5 col-xs-12 rezgo-right-wrp pull-right">
-				<?php if ($site->exists($item->lat)) { ?>
-					<?php if (!$site->exists($item->zoom)) { $map_zoom = 8; } else { $map_zoom = $item->zoom; } ?>
+				<?php if (GOOGLE_API_KEY != '' && $site->exists($item->lat)) { ?>
 
-					<script>
-						var tour_markers = [];
-						var tour_map;
-						var tour_map_lat = <?php echo $item->lat; ?>;
-						var tour_map_lon = <?php echo $item->lon; ?>;
-						var tour_map_zoom = <?php echo $map_zoom; ?>;
-						var tour_map_center = new google.maps.LatLng(tour_map_lat, tour_map_lon);
-
-						function tour_map_init() {
-							var tour_map_styles =[{
-								featureType: "poi",
-								elementType: "labels",
-								stylers: [{ 
-									visibility: "off" 
-								}]
-							}];
-
-							var tour_map_prop = {
-								center: tour_map_center,
-								zoom: tour_map_zoom,
-								scrollwheel: false,
-								<?php if ($site->config('REZGO_MOBILE_XML')) { ?>
-									draggable: false,
-									disableDoubleClickZoom: true,
-									zoomControl: false,
-								<?php } else { ?>
-									zoomControl: true,
-								<?php } ?>
-								mapTypeControl: false,
-								streetViewControl: false,
-								zoomControlOptions: {
-									position: google.maps.ControlPosition.LEFT_BOTTOM
-								},
-								sensor: false,
-								styles: tour_map_styles, 
-								mapTypeId: google.maps.MapTypeId.<?php echo $item->map_type; ?>
-							};
-
-							tour_map = new google.maps.Map(document.getElementById("rezgo-tour-map"), tour_map_prop);
-
-							google.maps.event.addListener(tour_map, 'zoom_changed', function() {
-								document.getElementById("zoom").value = tour_map.getZoom();
-							});
-
-							var tour_map_marker = new google.maps.Marker({
-								position: new google.maps.LatLng(<?php echo $item->lat; ?>, <?php echo $item->lon; ?>),
-								map: tour_map
-							});
-
-							tour_markers.push(tour_map_marker);
-						}
-
-						google.maps.event.addDomListener(window, 'load', tour_map_init);	 
-					</script>
-
-					<div style="position:relative;">
-						<div class="rezgo-map" id="rezgo-tour-map"><!-- tour map here --></div>
-
-						<div class="rezgo-map-labels">
-							<?php if ($item->location_name != '') { ?>
-								<div class="rezgo-map-marker pull-left">
-									<i class="fa fa-map-marker"></i>
-								</div> 
-
-								<?php echo $item->location_name; ?>
-
-								<div class="rezgo-map-hr"></div>
-							<?php } ?>
-
-							<?php if ($item->location_address != '') { ?>
-								<div class="rezgo-map-marker pull-left">
-									<i class="fa fa-location-arrow"></i>
-								</div> 
-
-								<span><?php echo $item->location_address; ?></span>
-
-								<div class="rezgo-map-hr"></div>
-							<?php } else { ?>
-								<div class="rezgo-map-marker pull-left">
-									<i class="fa fa-location-arrow"></i>
-								</div> 
-
-								<?php echo '
-									'.($item->city != '' ? $item->city.', ' : '').'
-									'.($item->state != '' ? $item->state.', ' : '').'
-									'.($item->country != '' ? ucwords($site->countryName(strtolower($item->country))) : '');
-								?>
-
-								<div class="rezgo-map-hr"></div>
-							<?php } ?>
-						</div>
-					</div>
-				<?php } ?>
+					<?php 
+          
+          if (!$site->exists($item->zoom)) { 
+            $map_zoom = 8; 
+          } else { 
+            $map_zoom = $item->zoom; 
+          }
+          
+          if ($item->map_type == 'ROADMAP') {
+            $embed_type = 'roadmap';
+          } else {
+            $embed_type = 'satellite';
+          } 
+          
+          ?>
+  
+          <div style="position:relative;">
+            <div class="rezgo-map" id="rezgo-tour-map">
+              <iframe width="100%" height="500" frameborder="0" style="border:0;margin-bottom:0;margin-top:-105px;" src="https://www.google.com/maps/embed/v1/place?key=<?php echo GOOGLE_API_KEY?>&maptype=<?php echo $embed_type?>&q=<?php echo $item->lat?>,<?php echo $item->lon?>&center=<?php echo $item->lat?>,<?php echo $item->lon?>&zoom=<?php echo $map_zoom?>"></iframe>
+            </div>
+            <div class="rezgo-map-labels">
+              <?php if($item->location_name != '') { ?>
+                <div class="rezgo-map-marker pull-left">
+                  <i class="fa fa-map-marker"></i>
+                </div>
+                <span> <?php echo $item->location_name?></span>
+                <div class="rezgo-map-hr"></div>
+              <?php } ?>
+              
+              <?php if($item->location_address != '') { ?>
+                <div class="rezgo-map-marker pull-left">
+                  <i class="fa fa-location-arrow"></i>
+                </div>
+                <span> <?php echo $item->location_address?></span>
+                <div class="rezgo-map-hr"></div>
+              <?php } else { ?>
+                <div class="rezgo-map-marker pull-left">
+                  <i class="fa fa-location-arrow"></i>
+                </div>
+                <?php
+                  echo '
+                  '.($item->city != '' ? $item->city.', ' : '').'
+                  '.($item->state != '' ? $item->state.', ' : '').'
+                  '.($item->country != '' ? ucwords($site->countryName(strtolower($item->country))) : '');
+                ?>
+                <div class="rezgo-map-hr"></div>
+              <?php } ?>
+            </div>
+          </div>
+        <?php } ?>
 
 				<?php if (count($site->getTourTags()) > 0) { ?>
 					<div id="rezgo-tour-tags">

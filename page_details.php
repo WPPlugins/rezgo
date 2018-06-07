@@ -12,7 +12,11 @@
 
 	echo $site->getTemplate('frame_header');
 
-	echo $site->getTemplate('tour_details');
+	if (isset($_REQUEST['view']) && $_REQUEST['view']==='calendar') {
+		echo $site->getTemplate('tour_calendar');
+	} else {
+		echo $site->getTemplate('tour_details');
+	}
 
 	echo $site->getTemplate('frame_footer');
 ?>

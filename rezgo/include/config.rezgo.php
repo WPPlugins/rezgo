@@ -15,9 +15,20 @@ define("REZGO_API_KEY", get_option('rezgo_api_key'));
 define("REZGO_CAPTCHA_PUB_KEY", get_option('rezgo_captcha_pub_key'));
 define("REZGO_CAPTCHA_PRIV_KEY", get_option('rezgo_captcha_priv_key'));
 
+// Google Maps API key
+define("GOOGLE_API_KEY", get_option('rezgo_google_key'));
+
+// Templates
+define("REZGO_TEMPLATE", get_option('rezgo_template'));
+define("REZGO_CUSTOM_TEMPLATE_USE", get_option('rezgo_custom_template_use'));
+
+define("REZGO_DEFAULT_TEMPLATES", REZGO_PLUGIN_DIR.'rezgo/templates');
+define("REZGO_CUSTOM_TEMPLATES", WP_CONTENT_DIR.'/rezgo/templates');
+
 // Path to the rezgo install on your server, the default is /rezgo in the root.
 // this is used by the template includes as well as fetching files in the templates
-define("REZGO_DIR", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo/rezgo");
+// define("REZGO_DIR", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo/rezgo");
+define("REZGO_DIR", str_replace($_SERVER['DOCUMENT_ROOT'], '', WP_PLUGIN_DIR) . "/rezgo/rezgo");
 
 // The web root you want to precede links, the default is "" (empty) for root
 // to change to your own custom directory, add it like /my_directory or /my/directory
@@ -55,10 +66,9 @@ if (preg_match('/android.+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|
 
 // shopping cart lifespan
 define("REZGO_CART_TTL", 86400);
-define("REZGO_TEMPLATE", get_option('rezgo_template'));
 
 // For sites that want all site pages to be secure
-define("REZGO_ALL_SECURE", get_option('rezgo_all_secure'));
+define("REZGO_ALL_SECURE", 1);
 
 // Forward secure booking pages to the rezgo white-label, set to 0 if you want to
 // use your own domain for the secure pages

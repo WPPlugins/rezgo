@@ -118,7 +118,12 @@
 			$this->advanced_xml_path = REZGO_XML.'/xml?xml='.urlencode('<request><transcode>'.REZGO_CID.'</transcode><key>'.REZGO_API_KEY.'</key>');
 
 			// assemble template and url path
-			$this->path = REZGO_DIR.'/templates/'.REZGO_TEMPLATE;
+			if (REZGO_CUSTOM_TEMPLATE_USE) {
+				$this->path = str_replace($_SERVER['DOCUMENT_ROOT'], '', WP_CONTENT_DIR) .'/rezgo/templates/'.REZGO_TEMPLATE.'/';
+			} else {
+				$this->path = REZGO_DIR.'/templates/'.REZGO_TEMPLATE;
+			}
+
 			$this->ajax_url = REZGO_URL_BASE;
 			$this->base = REZGO_URL_BASE;
 
@@ -167,11 +172,16 @@
 					$ttl = $_COOKIE['rezgo_refid_ttl']; 
 				}
 
-				setcookie("rezgo_refid_val", $refid, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
-				setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+					setcookie("rezgo_refid_val", $refid, time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
+					setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
+				} else {
+					setcookie("rezgo_refid_val", $refid, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+					setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				}
 
 				// we need to set the session here before we header the user off or the old session will override the new refid each time
-				if ($ttl > 0) {
+				if ($ttl > 0 && !is_multisite()) {
 					$_SESSION['rezgo_refid_val'] = $refid;
 					$_SESSION['rezgo_refid_ttl'] = $ttl;
 				} else {
@@ -212,10 +222,14 @@
 				elseif($_SESSION['rezgo_promo']) { $promo = $_SESSION['rezgo_promo']; }
 				elseif($_COOKIE['rezgo_promo']) { $promo = $_COOKIE['rezgo_promo']; }
 
-				setcookie("rezgo_promo", $promo, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+					setcookie("rezgo_promo", $promo, time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
+				} else {
+					setcookie("rezgo_promo", $promo, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				}
 
 				// we need to set the session here before we header the user off or the old session will override the new promo code each time
-				if($ttl > 0) {
+				if($ttl > 0 && !is_multisite()) {
 					$_SESSION['rezgo_promo'] = $promo;
 				} else {
 					unset($_SESSION['rezgo_promo']);
@@ -260,10 +274,16 @@
 				elseif($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
 				elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
 				
-				setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
+				} else {
+					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				}
 					
 				// we need to set the session here before we header the user off or the old session will override the new cart each time
-				$_SESSION['rezgo_cart_'.REZGO_CID] = $cart;
+				if (!is_multisite()) {
+					$_SESSION['rezgo_cart_'.REZGO_CID] = $cart;
+				}
 				
 				if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
 			}
@@ -289,10 +309,16 @@
 				elseif($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
 				elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
 				
-				setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
+				} else {
+					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+				}
 					
 				// we need to set the session here before we header the user off or the old session will override the new cart each time
-				$_SESSION['rezgo_cart_'.REZGO_CID] = $cart;
+				if (!is_multisite()) {
+					$_SESSION['rezgo_cart_'.REZGO_CID] = $cart;
+				}
 				
 				if(isset($new_header)) $this->sendTo((($this->checkSecure()) ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$new_header);
 			}
@@ -473,7 +499,13 @@
 			foreach($search_array as $v) { if($_REQUEST[$v]) $search[] = $v.'='.rawurlencode($this->requestStr($v)); }
 			
 			if($search) $search = '?'.implode("&", $search);
-			setcookie("rezgo_search", $search, strtotime('now +1 week'), '/', $_SERVER['HTTP_HOST']);
+			
+			if (is_multisite() && !SUBDOMAIN_INSTALL) {
+				setcookie("rezgo_search", $search, strtotime('now +1 week'), str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
+			} else {
+				setcookie("rezgo_search", $search, strtotime('now +1 week'), '/', $_SERVER['HTTP_HOST']);
+			}
+			
 		}
 		
 		// ------------------------------------------------------------------------------
@@ -513,7 +545,7 @@
 				} 
 			} else { 
 				// switch to non-https on the current domain
-				if($this->checkSecure() && REZGO_ALL_SECURE !== '1') {
+				if($this->checkSecure() && REZGO_ALL_SECURE !== 1) {
 					if (strpos( $_SERVER['REQUEST_URI'], 'admin-ajax.php')===false) {
 						$this->sendTo($this->secure.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI']);
 					}
@@ -534,9 +566,13 @@
 				} 
 			}
 
-			// wordpress document root includes the install path so we change the path for wordpress installs			
-			$path = ($this->config('REZGO_USE_ABSOLUTE_PATH')) ? REZGO_DOCUMENT_ROOT : REZGO_DOCUMENT_ROOT.REZGO_DIR;
-			$path .= '/templates/'.REZGO_TEMPLATE.'/';
+			// wordpress document root includes the install path so we change the path for wordpress installs
+			if (REZGO_CUSTOM_TEMPLATE_USE) {
+				$path = WP_CONTENT_DIR.'/rezgo/templates/'.REZGO_TEMPLATE.'/';
+			} else {
+				$path = ($this->config('REZGO_USE_ABSOLUTE_PATH')) ? REZGO_DOCUMENT_ROOT : REZGO_DOCUMENT_ROOT.REZGO_DIR;
+				$path .= '/templates/'.REZGO_TEMPLATE.'/';				
+			}
 			
 			$ext = explode(".", $req);
 			$ext = (!$ext[1]) ? '.php' : '';
@@ -632,7 +668,7 @@
 			// attempt to filter out any junk data
 			$file = strstr($file, '<response');
 			
-			$this->get = utf8_encode($file);
+			$this->get = $file;
 			
 			if($this->config('REZGO_DISPLAY_RESPONSES')) {
 				echo '<textarea>'.$this->get.'</textarea>';
@@ -1478,13 +1514,16 @@
 		}
 
 		function getTourRelated(&$obj=null) {
-			if(!$obj) $obj = $this->getItem();			
+			if(!$obj) $obj = $this->getItem();
 			$c = 0;
 			if($obj->related->item) {
 				foreach($obj->related->item as $v) {
 					$ret[$c] = new stdClass();
-					
+
 					$ret[$c]->com = $v->com;
+					$ret[$c]->image = $v->image;
+					$ret[$c]->starting = $v->starting;
+					$ret[$c]->overview = $v->overview;
 					$ret[$c++]->name = $v->name;
 				}
 				return (array) $ret;
@@ -2297,7 +2336,13 @@
 		function resetPromoCode() {
 			unset($_REQUEST['promo']);
 			unset($_SESSION['rezgo_promo']);
-			setcookie('rezgo_promo', '', time() - 3600, '/', $_SERVER['SERVER_NAME']);
+			
+			if (is_multisite() && !SUBDOMAIN_INSTALL) {
+				setcookie('rezgo_promo', '', time() - 3600, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['SERVER_NAME']);
+			} else {
+				setcookie('rezgo_promo', '', time() - 3600, '/', $_SERVER['SERVER_NAME']);
+			}
+			
 		}
 	}
 

@@ -5,6 +5,10 @@
 	margin: 20px 0;
 }
 
+#rezgo_settings #rezgo-logo {
+	max-width: 250px;
+}
+
 #rezgo_settings ol {
 	padding-left:15px;
 }
@@ -15,7 +19,6 @@
 }
 
 #rezgo_settings form {
-	/*width:600px;*/
 }
 
 #rezgo_settings form dt {
@@ -25,11 +28,10 @@
 }
 
 #rezgo_settings form dl {
-   padding:5px;
-   margin-left:10px;
+   padding: 5px 15px;
 }
 
-#rezgo_settings form dt.note,
+#rezgo_settings form dt.note,	
 #rezgo_settings form div.note {
 	width:auto;
 	color:#21759B;
@@ -38,7 +40,6 @@
 
 #rezgo_settings form dd {
    float:left;
-   /*width:240px;*/
    margin:0 0 8px 4px;
 }
 
@@ -50,10 +51,10 @@
 }
 
 #rezgo_settings .field_frame {
-	background-color: #FFF;
-	border: 1px solid #DDD;
+	background-color: #F8F8F8;
+	/*border: 1px solid #D5D5D5;*/
 	border-radius: 4px;
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 	margin:20px 10px;
 	width:900px;
 	padding-bottom:20px;
@@ -86,8 +87,6 @@
 }
 
 #rezgo_settings .button-primary {
-	/*-moz-border-radius: 4px 4px 4px 4px;
-	padding:5px 15px;*/
 	font-size:14px !important;
 }
 
@@ -128,6 +127,7 @@
 #template_select option {
 	padding-right:6px;
 }
+
 #template_description {
 	border:1px solid #4093B7;
 	background-color:#EEE;
@@ -139,12 +139,14 @@
 	-webkit-border-radius:4px;
 	-khtml-border-radius:4px;
 }  
+
 #template_description h3 {
 	color:#21759B;
 	font-size:14px;
 	margin-bottom: 2px;
 	margin-top: 0;
 } 	
+
 .template_error {
 	font-weight:bold;
 	border:1px solid #990000 !important;
@@ -155,4 +157,52 @@
 
 #toplevel_page_rezgo-settings .wp-menu-image img {
 	opacity: 1;
+}
+
+.rezgo-general-settings-wrp {
+	display: block;
+	padding: 0 15px;
+	margin-top: 15px;
+	border-top: 1px solid #ddd;
+}
+
+.rezgo-general-settings-wrp:first-child {
+	border: 0;
+	padding-top: 0;
+	margin-top: 0;
+}
+
+#rzg-use-tmp-msg .notice:last-child,
+#rzg-cus-tmp-msg .notice:last-child {
+	margin: 10px 0;
+}
+
+#rezgo_settings form dl.dl_general_settings {
+	padding: 5px 0;
+	margin-bottom: 0;
+}
+
+#rzg-msg-wrp {
+	display: block;
+	padding: 0 15px;
+}
+#rzg-tmp-error, #rzg-tmp-success {
+	height: 30px;
+	position: relative;
+}
+#rzg-tmp-error ul, 
+#rzg-tmp-error button,
+#rzg-tmp-success ul, 
+#rzg-tmp-success button {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);	
+	margin-top: 2px;
+}
+#rzg-perm-error {
+	width: 65%;
+	padding: 5px;	
+}
+#rezgo_notices .notice {
+	width:90%;
 }

@@ -345,94 +345,51 @@
 				</div>
 			</div>
 
-			<?php if ($item->lat != '' && $item->lon != '') { ?>
-				<script>
-					var markersArray = [];
-					var map;
-					var lat = <?php echo $item->lat; ?>;
-					var lon = <?php echo $item->lon; ?>;
-					var zoom = <?php echo (($item->zoom != '' && $item->zoom > 0) ? $item->zoom : 6); ?>;
-					var myCenter = new google.maps.LatLng(lat, lon);
-
-					function initialize() {
-						var mapProp = {
-							center: myCenter,
-							zoom: zoom,
-							scrollwheel: false,
-							<?php if ($site->config('REZGO_MOBILE_XML')) { ?>
-								draggable: false,
-							<?php } ?>
-							mapTypeControl: false,
-							sensor: true,
-							mapTypeId:google.maps.MapTypeId.<?php echo $item->map_type; ?>
-						};
-
-						map = new google.maps.Map(document.getElementById("rezgo-receipt-map"), mapProp);
-
-						google.maps.event.addListener(map, 'zoom_changed', function() {
-							document.getElementById("zoom").value = map.getZoom();
-						});
-
-						var marker = new google.maps.Marker({
-							position: new google.maps.LatLng(<?php echo $item->lat; ?>, <?php echo $item->lon; ?>),
-							map: map
-						});
-
-						markersArray.push(marker);
+			<?php if (GOOGLE_API_KEY != '' && $item->lat != '' && $item->lon != '') { ?>
+        
+				<?php 
+					
+					if (!$site->exists($item->zoom)) { 
+						$map_zoom = 6; 
+					} else { 
+						$map_zoom = $item->zoom; 
 					}
-
-					function clearOverlays() {
-						for (var i = 0; i < markersArray.length; i++ ) {
-							markersArray[i].setMap(null);
-						}
-					}
-
-					google.maps.event.addDomListener(window, 'load', initialize);
-				</script>	
-
+					
+					if ($item->map_type == 'ROADMAP') {
+						$embed_type = 'roadmap';
+					} else {
+						$embed_type = 'satellite';
+					} 
+					
+				?>
+					
 				<div class="row" id="rezgo-receipt-map-container">
 					<div class="col-xs-12">
 						<h3 id="rezgo-receipt-head-map"><span>Map</span></h3>
 
-						<div id="rezgo-receipt-map"></div>
+						<div class="rezgo-map" id="rezgo-receipt-map">
+              <iframe width="100%" height="500" frameborder="0" style="border:0;margin-bottom:0;margin-top:-105px;" src="https://www.google.com/maps/embed/v1/place?key=<?php echo GOOGLE_API_KEY?>&maptype=<?php echo $embed_type?>&q=<?php echo $item->lat?>,<?php echo $item->lon?>&center=<?php echo $item->lat?>,<?php echo $item->lon?>&zoom=<?php echo $map_zoom?>"></iframe>
+            </div>
 
 						<div class="rezgo-map-location rezgo-map-shadow">
-							<?php if ($item->location_name) { ?>
-								<div class="rezgo-map-icon pull-left">
-									<i class="fa fa-comment"></i>
-								</div> 
-
-								<span> <?php echo $item->location_name; ?></span>
-
+							<?php if($item->location_name != '') { ?>
+								<div class="rezgo-map-icon pull-left"><i class="fa fa-comment"></i></div> <?php echo $item->location_name?>
 								<div class="rezgo-map-hr"></div>
 							<?php } ?>
 
-							<?php if ($item->location_address) { ?>
-								<div class="rezgo-map-icon pull-left">
-									<i class="fa fa-location-arrow"></i>
-								</div> 
-
-								<span> <?php echo $item->location_address; ?></span>
-
+							<?php if($item->location_address != '') { ?>
+								<div class="rezgo-map-icon pull-left"><i class="fa fa-location-arrow"></i></div> <?php echo $item->location_address?>
 								<div class="rezgo-map-hr"></div>
 							<?php } else { ?>
-								<div class="rezgo-map-icon pull-left">
-									<i class="fa fa-location-arrow"></i>
-								</div>
-
-								<span> <?php echo $item->city.' '.$item->state.' '.$a->countryFormat($item->country); ?></span>
-
+								<div class="rezgo-map-icon pull-left"><i class="fa fa-location-arrow"></i></div> <?php echo $item->city.' '.$item->state.' '.$site->countryName($item->country)?>
 								<div class="rezgo-map-hr"></div>
 							<?php } ?>
 
-							<div class="rezgo-map-icon pull-left">
-								<i class="fa fa-globe"></i>
-							</div>
-
-							<span> <?php echo round((float) $item->lat, 3); ?>, <?php echo round((float) $item->lon, 3); ?></span>
+							<div class="rezgo-map-icon pull-left"><i class="fa fa-globe"></i></div> <?php echo round((float) $item->lat, 3)?>, <?php echo round((float) $item->lon, 3)?>
 						</div>
 					</div>
 				</div>
+				<!-- end receipt map -->
 			<?php } ?>
 
 			<div class="row rezgo-form-group rezgo-confirmation-additional-info">

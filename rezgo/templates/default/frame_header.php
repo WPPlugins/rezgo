@@ -1,7 +1,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-	<meta http-equiv="Cache-control" content="no-cache" />
+  <meta http-equiv="Cache-control" content="no-cache" />
 	<meta http-equiv="Pragma" content="no-cache" />
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<meta name="format-detection" content="telephone=no" />
@@ -10,13 +10,14 @@
 		$http = ($_SERVER['HTTPS'] == 'on') ? 'https://' : 'http://';
 		$host = $_SERVER['HTTP_HOST'];
 		$path = ($_REQUEST['mode'] != 'index') ? str_replace('page_', '', $_REQUEST['mode']).'/' : '';
+		$tags = ($_REQUEST['tags']) ? $_REQUEST['tags'].'/' : '';
 		
 		// build canonical url
 		$canonical = $http.$host.'/'.$_REQUEST['wp_slug'].'/';
 		if ($path == 'details/') {
-			$canonical .= $path.$_REQUEST['com'].'/'.$_REQUEST['seo_name'].'/';
+			$canonical .= $path.$_REQUEST['com'].'/'.$_REQUEST['seo_name'].'/'.$tags;
 		} else {
-			$canonical .= $path;
+			$canonical .= $path.$tags;
 		}
   ?>
 	<link rel="canonical" href="<?php echo $canonical; ?>" />

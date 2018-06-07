@@ -32,9 +32,9 @@
 		*/
 
 		$trs	= 't=com';
-		$trs .= '&q='			.sanitize_text_field($_REQUEST['com']);
+		$trs .= '&q=' .sanitize_text_field($_REQUEST['com']);
 		$trs .= '&f[uid]=' .sanitize_text_field($_REQUEST['option']);
-		$trs .= '&d='			.sanitize_text_field($_REQUEST['date']);
+		$trs .= '&d=' .sanitize_text_field($_REQUEST['date']);
 		$trs .= '&limit=1';
 
 		$item = $site->getTours($trs, 0);
@@ -119,6 +119,7 @@
 	$src .= '&card='.sanitize_text_field($_REQUEST['card']);
 	$src .= '&page_title='.sanitize_text_field($site->pageTitle);
 	$src .= '&seo_name='.$site->seoEncode($item->item);
+	$src .= '&view='.sanitize_text_field($_REQUEST['view']);
 	?>
 
 	<iframe id="rezgo_content_frame" src="<?php echo $src; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>

@@ -130,51 +130,34 @@
 							<td class="rezgo-td-data"><?php echo $item->details->itinerary; ?></td>
 						</tr>
 					</table>
-				</div>
-
-				<?php if ($item->lat != '' && $item->lon != '') { ?>
-					<?php if ($item->map_type == 'ROADMAP') {
-						$embed_type = 'roadmap'; 
-					} else {
-						$embed_type = 'satellite';
-					} ?>
-
-					<div style="page-break-after:always;"></div>
-
-					<div class="row" id="rezgo-receipt-map-container">
-						<div class="col-xs-12">
-							<h3 id="rezgo-receipt-head-map"><span>Map</span></h3>
-
-							<?php if ($item->location_name) { ?>
-								<div id="rezgo-receipt-map-location">
-									<strong><?php echo $item->location_name; ?></strong>
-
-									<br />
-
-									<span><?php echo $item->location_address; ?></span>
-								</div>
-							<?php } ?>
-
-							<div id="rezgo-receipt-map">
-								<?php 
-								$mapSrc	= 'https://www.google.com/maps/embed/v1/view?';
-								$mapSrc .= 'key=AIzaSyCqFNdI5b319sgzE3WH3Bw97fBl4kRVzWw';
-								$mapSrc .= '&maptype=' . $embed_type;
-								$mapSrc .= '&center=' . $item->lat.','.$item->lon;
-								$mapSrc .= '&zoom=' . (($item->zoom != '' && $item->zoom > 0) ? $item->zoom : '6');
-								?>
-
-								<iframe 
-								width="100%" 
-								height="390" 
-								frameborder="0" 
-								style="border:0;margin-bottom:0;pointer-events:none;" 
-								src="<?php echo $mapSrc; ?>"
-								></iframe>
-							</div>
-						</div>
-					</div>	
-				<?php } ?>
+				</div>        
+          
+        <? if (GOOGLE_API_KEY != '' && $item->lat != '' && $item->lon != '') { ?>
+          <? if ($item->map_type == 'ROADMAP') {
+          $embed_type = 'roadmap';
+          } else {
+          $embed_type = 'satellite';
+          } ?>
+  
+          <!-- start receipt map -->	
+          <div style="page-break-after:always;"></div>
+  
+          <div class="row" id="rezgo-receipt-map-container">
+            <div class="col-xs-12">
+              <h3 id="rezgo-receipt-head-map"><span>Map</span></h3>
+              <? if ($item->location_name) { ?>
+                <div id="rezgo-receipt-map-location">
+                  <strong><?php echo $item->location_name?></strong><br />
+                  <?php echo $item->location_address?>
+                </div>
+              <? } ?>
+              <div id="rezgo-receipt-map">
+                <iframe width="100%" height="390" frameborder="0" style="border:0;margin-bottom:0;pointer-events:none;" src="https://www.google.com/maps/embed/v1/view?key=<?php echo GOOGLE_API_KEY?>&maptype=<?php echo $embed_type?>&center=<?php echo $item->lat?>,<?php echo $item->lon?>&zoom=<?php echo (($item->zoom != '' && $item->zoom > 0) ? $item->zoom : 6)?>"></iframe>
+              </div>
+            </div>
+          </div>	
+          <!-- end receipt map -->
+        <? } ?>
 
 				<div style="page-break-after:always;"></div>
 

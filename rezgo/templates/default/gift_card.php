@@ -10,7 +10,7 @@ $card_fa_logos = array(
 );
 ?>
 
-<script>var debug = <?=DEBUG?>;</script>
+<script>var debug = <?php echo DEBUG?>;</script>
 
 <div class="container-fluid rezgo-container">
 	<div class="row">
@@ -638,7 +638,7 @@ jQuery(document).ready(function($){
 	var $searchForm = $('#search');
 	var $searchText = $('#search-card-number');
 	var gcCur = "<?php echo $company->currency_symbol; ?>";
-	var today = parseInt('<?=strtotime("today");?>');
+	var today = parseInt('<?php echo strtotime("today");?>');
 
 	$searchForm.submit(function(e){
 		e.preventDefault();

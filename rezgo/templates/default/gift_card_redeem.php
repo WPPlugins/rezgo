@@ -1,5 +1,6 @@
 <div id="rezgo-gift-card-redeem" class="clearfix">
 	<h3><span class="text-info">Use Gift Card</span></h3>
+  <span id="rezgo-gift-card-memo"></span>
 
 	<?php if (DEBUG) { ?>
 		<pre class="copy">JJ5-5555-5555</pre>
@@ -15,7 +16,7 @@
 		 />
 
 		 <span class="input-group-btn">
-				<button id="gift-card-btn" class="btn btn-primary" type="button">Go!</button>
+				<button id="gift-card-btn" class="btn btn-primary" type="button">Apply</button>
 		 </span>
 	</div>
 

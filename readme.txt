@@ -3,35 +3,23 @@ Contributors: rezgo
 Donate link: http://www.rezgo.com/
 Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
 Requires at least: 3.0.0
-Tested up to: 4.8
-Stable tag: 3.1.1
+Tested up to: 4.9.6
+Requires PHP: 5.2
+Stable tag: 3.2.0
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
 == Description ==
 
-> This plugin is completely free to use, but it requires a Rezgo account. <a href="http://www.rezgo.com">Try Rezgo today</a> and experience the world's best hosted tour and activity booking platform.
+This plugin is completely free to use, but it requires a Rezgo account. [Try Rezgo today](https://www.rezgo.com "Try Rezgo") and experience the world's best hosted tour and activity booking platform.
 
-**Rezgo** is a cloud based software as a service booking system that
-gives tours, activities, events, and attraction businesses the ability to manage their 
-inventory, manage reservations, and process credit card payments. This
-plugin is a full featured front-end booking engine that connects your
-WordPress site to your Rezgo account.
+**Rezgo** is a cloud based software as a service booking system that gives tours, activities, events, and attraction businesses the ability to manage their inventory, manage reservations, and process credit card payments. This plugin is a full featured front-end booking engine that connects your WordPress site to your Rezgo account.
 
 = A fully integrated booking experience =
 
-The Rezgo WordPress Booking Plugin is a completely integrated booking
-engine that takes advantage of all the content management
-capabilities of WordPress.  Tag, search, tour list, and tour detail
-pages are all fully integrated with the WordPress site structure
-giving you the ability to link directly to product pages, specific
-dates, or apply promotional codes or referral ids.  Every Rezgo
-WordPress page is search optimized and index ready, which means your
-site gets all the benefit of your Rezgo content.
+The Rezgo WordPress Booking Plugin is a completely integrated booking engine that takes advantage of all the content management capabilities of WordPress. Tag, search, tour list, and tour detail pages are all fully integrated with the WordPress site structure giving you the ability to link directly to product pages, specific dates, or apply promotional codes or referral ids.  Every Rezgo WordPress page is search optimized and index ready, which means your site gets all the benefit of your Rezgo content.
 
-You get all the features of the regular Rezgo hosted booking engine
-plus the flexibility to completely control the look and feel of your
-customer booking experience.
+You get all the features of the regular Rezgo hosted booking engine plus the flexibility to completely control the look and feel of your customer booking experience.
 
 = Plugin features include =
 
@@ -43,7 +31,7 @@ customer booking experience.
 * Integrated media gallery for photos and videos
 * Complete transaction processing on your own site (with secure certificate)
 * Full integration with 35+ payment systems including Authorize.net, Beanstream, Stripe, and many more.
-* Plus all the other [features of Rezgo] (http://www.rezgo.com/features)
+* Plus all the other [features of Rezgo](http://www.rezgo.com/features)
 
 = Support for your Rezgo Account =
 
@@ -74,11 +62,12 @@ In order to use the Rezgo plugin, your Rezgo account must be activated.  This me
 
 1. Make sure the Rezgo booking plugin is activated in WordPress.
 2. Copy your Company Code and XML API KEY from your Rezgo Settings.
-3. If you would like to use the included Rezgo Contact Form, you may
-want to get a ReCaptcha API Key.
-4. Create a Page and embed the Rezgo booking engine by using the
+3. To display maps on tour pages, you will now need to get your own [Google maps API Key](https://developers.google.com/maps/documentation/javascript/get-api-key).
+4. If you would like to use the included Rezgo Contact Form, you may
+want to [get a reCAPTCHA API Key](http://www.google.com/recaptcha).
+5. Create a Page and embed the Rezgo booking engine by using the
 shortcode: [rezgo_shortcode]
-5. Advanced shortcode commands are available here at http://rezgo.me/wordpress
+6. Advanced shortcode commands are [available here](http://rezgo.me/wordpress)
 
 = Important Notes =
 
@@ -105,7 +94,6 @@ The most common reason is a problem connecting to your Rezgo API. Try removing a
 
 There are certain server requirements for the plugin to operate correctly. In particular, the following PHP directives need to be set accordingly.  Your hosting provider can help you properly configure these directives.
 
-* PHP's [short_open_tag](http://www.php.net/manual/en/ini.core.php#ini.short-open-tag) syntax must be ON
 * The PHP [Client URL Library](http://www.php.net/manual/en/book.curl.php) must be installed
 * PHP's [safe_mode](http://www.php.net/manual/en/features.safe-mode.php) needs to be OFF
 * PHP's [open_basedir](http://www.php.net/manual/en/ini.core.php#ini.open-basedir) must be ON
@@ -118,15 +106,11 @@ This could be because you are using the default link structure in WordPress. The
 
 This could be because you do not have a secure certificate installed correctly on your site.  If this is the case, or if you are just not sure, we recommend you choose the "Forward secure page to Rezgo" option.
 
-= Why are the tabs, calendar or image gallery not working? =
-
-This could be due to a conflict between the JavaScript that the Rezgo plugin uses and that of your theme or another plugin. You can often resolve this by going to the Rezgo plugin settings and changing the template to "no-conflict".
-
 = Can I use the Rezgo WordPress Plugin without connecting to Rezgo? =
 
 No, the Rezgo WordPress Plugin needs to pull tour and activity data so it needs to connect to your account via the Rezgo XML API. Your Rezgo credentials (specifically your Company Code (CID) and API Key) are used by the Rezgo WordPress Plugin to display your tour and activities on your WordPress site.
 
-= Can I manage credit card payments on my WordPress site? =
+= Can I take credit card payments on my WordPress site? =
 
 Yes, the Rezgo WordPress plugin has the ability to handle credit card
 payments.  Make sure to configure your Rezgo account to connect to
@@ -167,6 +151,15 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 3.2.0 =
+* Added better support for custom templates
+* Fixed issue with multisite subdirectory method
+* Improved multisite session / cookie handling
+* Updated reCAPTCHA to version 2
+* Changed Google map instances to embed instead of JS API
+* Users must now enter their own Google maps API key
+* Added 'calendar only' support to shortcode
 
 = 3.1.1 =
 * Changed method of getting Canonical link for iframe 

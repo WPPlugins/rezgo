@@ -34,18 +34,37 @@ function rezgo_iframe($args) {
 
 	// unset request refID if already stored in session
 	if ($_REQUEST['refid']) {
-		session_start();
-		if ($_REQUEST['refid'] === $_SESSION['rezgo_refid_val']) {
+		$sid = session_id();
+		if(empty($sid)) session_start();
+		if (($_REQUEST['refid'] === $_SESSION['rezgo_refid_val']) || ($_REQUEST['refid'] === $_COOKIE['rezgo_refid_val'])) {
 			unset($_REQUEST['refid']);
 		}
 	}
 	
+	// unset requested promo code if already stored in session
+	if ($_REQUEST['promo']) {
+		$sid = session_id();
+		if(empty($sid)) session_start();
+		if (($_REQUEST['promo'] === $_SESSION['rezgo_promo']) || ($_REQUEST['promo'] === $_COOKIE['rezgo_promo'])) {
+			unset($_REQUEST['promo']);
+		}
+	}
+
 	// save unaltered page slug
 	$wp_slug = $wp_current_page;
 
 	// page slug override
 	if (isset($_REQUEST['slug']) && !empty($_REQUEST['slug'])) {
-		$wp_current_page = $_REQUEST['slug'];
+		// special handling for multisite subdir & slug override
+		if (is_multisite() && !SUBDOMAIN_INSTALL) {
+			if ( is_front_page() ) {
+				$wp_current_page = $wp_slug.$_REQUEST['slug'];
+			} else {
+				$wp_current_page = str_replace( DOMAIN_CURRENT_SITE.'/', '', REZGO_WP_DIR ) .'/'. $_REQUEST['slug'];
+			}
+		} else {
+			$wp_current_page = $_REQUEST['slug'];
+		}
 	}
 
 	// after parsing shortcode vars, catch rezgo_page and set mode if true

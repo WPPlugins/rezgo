@@ -830,15 +830,15 @@
 										</div>
 									</div>
 
-									<div class="form-group">
+									<div class="form-group rezgo-sms">
 										<div class="rezgo-form-row">
-											<div class="col-sm-12 rezgo-sms">
+											<div class="col-sm-12">
 												<span>Would you like to receive SMS messages regarding your booking? If so, please enter your mobile number in the space provided. Please note that your provider may charge additional fees.</span> 
 											</div>
 										</div>
 									</div>
 
-									<div class="form-group">
+									<div class="form-group rezgo-sms">
 										<div class="rezgo-form-row">
 											<label for="tour_sms" class="control-label col-sm-12 rezgo-form-label">SMS</label>
 										</div>
@@ -1518,7 +1518,7 @@
 
 		function add_element(id, name, price, order_num) {
 			// GIFT CARD RESET
-			gcReset();
+			if (typeof gcReset === 'function') { gcReset(); }
 
 			// ensure our array has an array for the actual elements
 			if (!elements[order_num]) elements[order_num] = new Array();
@@ -1583,7 +1583,7 @@
 
 		function sub_element(id, price, order_num) {
 			// gift card reset
-			gcReset();
+			if (typeof gcReset === 'function') { gcReset(); }
 
 			// ensure our array has an array for the actual elements
 			if(!elements[order_num]) elements[order_num] = new Array();

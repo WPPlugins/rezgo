@@ -58,7 +58,7 @@ function rezgo_curl_get_page($url)
 
 	curl_close($ch);
 
-	$result = simplexml_load_string(utf8_encode($file));
+	$result = simplexml_load_string($file);
 
 	return $result;
 }

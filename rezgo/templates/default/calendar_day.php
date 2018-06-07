@@ -4,8 +4,7 @@
 
 	if ($_REQUEST['option_num']) {
 		$option_num = sanitize_text_field($_REQUEST['option_num']);
-	} 
-	else {
+	} else {
 		$option_num = 1;
 
 		if ($_REQUEST['type'] != 'open') {
@@ -20,8 +19,7 @@
 
 	if ($_REQUEST['date'] != 'open') {
 		$date_request = '&d='.sanitize_text_field($_REQUEST['date']);
-	} 
-	else {
+	} else {
 		$date_request = '';
 	}
 
@@ -49,29 +47,24 @@
 		<?php 
 			if ($_REQUEST['type'] == 'open') {
 				$sub_option = 'o1';
-			} 
-			else {
+			} else {
 				$sub_option = 'a';
 			}
 		?>
 
-		<?php foreach ($options as $option): ?>
+		<?php foreach ($options as $option) { ?>
 			<?php $site->readItem($option); ?>
 
-			<?php 
-				if ($option->date->availability == 0) {
+			<?php if ($option->date->availability == 0) {
 					$panel_unclass = ' panel-unavailable';
-				} 
-
-				else {
+					} else {
 					$panel_unclass = '';
-				}
-			?>
+			} ?>
 
 			<?php if (
 				(($_REQUEST['type'] == 'calendar' || $_REQUEST['type'] == 'single') && (string) $option->date['value'] != 'open') || 
 				($_REQUEST['type'] == 'open' && (string) $option->date['value'] == 'open' )
-			): ?>
+			) { ?>
 				<div class="panel panel-default<?php echo $panel_unclass; ?>">
 					<script>
 						var fields_<?php echo $option_num.'_'.$sub_option; ?> = new Array();
@@ -113,13 +106,6 @@
 									err = 'You can not book more than 150 spaces in a single booking.';
 								}
 
-								/*
-									NUM minimum required to book
-									There is not enough availability to book NUM.
-									You cannot book more than 150 in a single booking.
-									At least NUM are required.
-								*/
-
 								if (err) {
 									e.preventDefault();
 									<?php if (!$site->config('REZGO_MOBILE_XML')) { ?>
@@ -140,60 +126,30 @@
 						});
 					</script>
 
-					<a 
-					data-toggle="collapse" 
-					data-parent="#rezgo-select-option-<?php echo $option_num.'_'.$sub_option; ?>" 
-					data-target="#option_<?php echo $option_num.'_'.$sub_option; ?>" 
-					class="panel-heading panel-title rezgo-panel-option-link">
+					<a data-toggle="collapse" data-parent="#rezgo-select-option-<?php echo $option_num.'_'.$sub_option; ?>" data-target="#option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-heading panel-title rezgo-panel-option-link">
 						<span class="rezgo-panel-option"><?php echo $option->option; ?></span>
 					</a>
 
-					<div 
-					id="option_<?php echo $option_num.'_'.$sub_option; ?>" 
-					class="panel-collapse collapse<?php echo (((count($options) == 1 && $option_num == 1) || $_REQUEST['id'] == (int) $option->uid) ? ' in' : ''); ?>">
+					<div id="option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-collapse collapse<?php echo (((count($options) == 1 && $option_num == 1) || $_REQUEST['id'] == (int) $option->uid) ? ' in' : ''); ?>">
 						<div class="panel-body">
 							<?php if ($option->date->availability != 0) { ?>
 								<span class="rezgo-option-memo rezgo-option-date-<?php echo $_REQUEST['date']; ?>"></span>
 
-								<form 
-								class="rezgo-order-form" 
-								name="checkout_<?php echo $option_num.'_'.$sub_option; ?>" 
-								id="checkout_<?php echo $option_num.'_'.$sub_option; ?>" 
-								action="<?php echo $site->base; ?>/order">
-									<input 
-									type="hidden" 
-									name="add[0][uid]" 
-									value="<?php echo $option->uid; ?>" 
-									/>
+								<form class="rezgo-order-form" name="checkout_<?php echo $option_num.'_'.$sub_option; ?>" id="checkout_<?php echo $option_num.'_'.$sub_option; ?>" action="<?php echo $site->base; ?>/order">
+									<input type="hidden" name="add[0][uid]" value="<?php echo $option->uid; ?>" />
 
-									<input 
-									type="hidden" 
-									name="add[0][date]" 
-									value="<?php echo $_REQUEST['date']; ?>" 
-									/>
+									<input type="hidden" name="add[0][date]" value="<?php echo $_REQUEST['date']; ?>" />
 
 									<?php if (!$site->getCartState()) { ?>
-										<input 
-										type="hidden" 
-										name="order" 
-										value="clear" 
-										/>
+										<input type="hidden" name="order" value="clear" />
 									<?php } ?>
 
 									<?php if ($_COOKIE['rezgo_promo']) { ?>
-										<input 
-										type="hidden" 
-										name="promo" 
-										value="<?php echo $_COOKIE['rezgo_promo']; ?>"
-										/>
+										<input type="hidden" name="promo" value="<?php echo $_COOKIE['rezgo_promo']; ?>" />
 									<?php } ?>
 
 									<?php if ($_COOKIE['rezgo_refid_val']) { ?>
-										<input 
-										type="hidden" 
-										name="refid" 
-										value="<?php echo $_COOKIE['rezgo_refid_val']; ?>"
-										/>
+										<input type="hidden" name="refid" value="<?php echo $_COOKIE['rezgo_refid_val']; ?>" />
 									<?php } ?>
 
 									<div class="row">
@@ -236,15 +192,9 @@
 												<span class="rezgo-memo">At least <?php echo $option->per; ?> are required to book.</span>
 											<?php } ?>
 
-											<div class="clearfix">
-												&nbsp;
-											</div>
+											<div class="clearfix">&nbsp;</div>
 
-											<div 
-											class="text-danger rezgo-option-error" 
-											id="error_text_<?php echo $option_num.'_'.$sub_option; ?>" 
-											style="display:none;">
-											</div>
+											<div class="text-danger rezgo-option-error" id="error_text_<?php echo $option_num.'_'.$sub_option; ?>" style="display:none;"></div>
 
 											<?php $total_required = 0; ?>
 
@@ -253,19 +203,10 @@
 
 												<div class="form-group row">
 													<div class="col-md-3 col-xs-4 max-80">
-														<input 
-														type="number" 
-														name="add[0][<?php echo $price->name; ?>_num]" 
-														value="<?php echo $_REQUEST[$price->name.'_num']; ?>" 
-														id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" 
-														class="form-control input-sm" 
-														placeholder=""
-														/>
+														<input type="number" name="add[0][<?php echo $price->name; ?>_num]" value="<?php echo $_REQUEST[$price->name.'_num']; ?>" id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="form-control input-sm" placeholder="" />
 													</div>
 
-													<label 
-													for="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" 
-													class="col-xs-8 control-label rezgo-label-margin rezgo-label-padding-left">
+													<label for="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="col-xs-8 control-label rezgo-label-margin rezgo-label-padding-left">
 														<span>x&nbsp;</span>
 
 														<span><?php echo $price->label; ?> </span>
@@ -290,20 +231,15 @@
 
 											<script>required_num_<?php echo $option_num.'_'.$sub_option; ?> = <?php echo $total_required; ?>;</script>
 
-											<div 
-											class="text-danger rezgo-option-error" 
-											id="error_mobile_text_<?php echo $option_num.'_'.$sub_option; ?>" 
-											style="display:none;"></div>
+											<div class="text-danger rezgo-option-error" id="error_mobile_text_<?php echo $option_num.'_'.$sub_option; ?>" style="display:none;"></div>
 										</div>
 
 										<div class="col-lg-8 col-md-9 col-xs-12 pull-right">
 											<?php $cart = $site->getCartState(); ?>
 
-											<button 
-											id="book_btn_<?php echo $option_num.'_'.$sub_option; ?>"
-											type="submit" 
-											class="btn btn-block rezgo-btn-book btn-lg"
-											><?php echo (($cart) ? 'Add to Order' : 'Book Now'); ?></button>
+											<button id="book_btn_<?php echo $option_num.'_'.$sub_option; ?>" type="submit" class="btn btn-block rezgo-btn-book btn-lg">
+												<span><?php echo (($cart) ? 'Add to Order' : 'Book Now'); ?></span>
+											</button>
 										</div>
 									</div>
 								</form>
@@ -317,8 +253,8 @@
 				</div>
 
 				<?php $sub_option++; ?>
-			<?php endif; ?>
-		<?php endforeach; ?>
+			<?php } ?>
+		<?php } ?>
 	</div>
 <?php } else { ?>
 	<?php echo 'rezgo-option-hide'; ?>
