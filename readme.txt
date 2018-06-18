@@ -5,7 +5,7 @@ Tags:  tour operator software, tour booking system, activity booking software, t
 Requires at least: 3.0.0
 Tested up to: 4.9.6
 Requires PHP: 5.2
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
@@ -151,6 +151,9 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 3.2.1 =
+* Bug fix - getting template directory locations
 
 = 3.2.0 =
 * Added better support for custom templates

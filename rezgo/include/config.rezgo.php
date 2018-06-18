@@ -25,11 +25,6 @@ define("REZGO_CUSTOM_TEMPLATE_USE", get_option('rezgo_custom_template_use'));
 define("REZGO_DEFAULT_TEMPLATES", REZGO_PLUGIN_DIR.'rezgo/templates');
 define("REZGO_CUSTOM_TEMPLATES", WP_CONTENT_DIR.'/rezgo/templates');
 
-// Path to the rezgo install on your server, the default is /rezgo in the root.
-// this is used by the template includes as well as fetching files in the templates
-// define("REZGO_DIR", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo/rezgo");
-define("REZGO_DIR", str_replace($_SERVER['DOCUMENT_ROOT'], '', WP_PLUGIN_DIR) . "/rezgo/rezgo");
-
 // The web root you want to precede links, the default is "" (empty) for root
 // to change to your own custom directory, add it like /my_directory or /my/directory
 define("REZGO_URL_BASE", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo");
@@ -39,7 +34,14 @@ define('REZGO_WP_DIR', preg_replace('/(https?\:\/\/)/', '', get_bloginfo('url'))
 // account for subdirectory installs
 if (REZGO_WP_DIR == $_SERVER['HTTP_HOST']) {
 	define("REZGO_DOCUMENT_ROOT", ABSPATH);
+} else {
+	define("REZGO_DOCUMENT_ROOT", $_SERVER['DOCUMENT_ROOT']);
 }
+
+// Path to the rezgo install on your server, the default is /rezgo in the root.
+// this is used by the template includes as well as fetching files in the templates
+// define("REZGO_DIR", strstr(preg_replace('/(https?\:\/\/)/', '', WP_PLUGIN_URL), '/') . "/rezgo/rezgo");
+define("REZGO_DIR", str_replace(REZGO_DOCUMENT_ROOT, '', WP_PLUGIN_DIR) . "/rezgo/rezgo");
 
 // The top level frame you want to use as a destination for your links
 // works with top, blank, self, parent

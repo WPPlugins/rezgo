@@ -117,20 +117,20 @@
 			$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY;
 			$this->advanced_xml_path = REZGO_XML.'/xml?xml='.urlencode('<request><transcode>'.REZGO_CID.'</transcode><key>'.REZGO_API_KEY.'</key>');
 
+			if (!defined(REZGO_PATH)) define("REZGO_PATH", $this->path);
+
+			// it's possible to define the document root manually if there is an issue with the _SERVER variable
+			if (!defined(REZGO_DOCUMENT_ROOT)) define("REZGO_DOCUMENT_ROOT", $_SERVER["DOCUMENT_ROOT"]);
+
 			// assemble template and url path
 			if (REZGO_CUSTOM_TEMPLATE_USE) {
-				$this->path = str_replace($_SERVER['DOCUMENT_ROOT'], '', WP_CONTENT_DIR) .'/rezgo/templates/'.REZGO_TEMPLATE.'/';
+				$this->path = str_replace(REZGO_DOCUMENT_ROOT, '', WP_CONTENT_DIR) .'/rezgo/templates/'.REZGO_TEMPLATE.'/';
 			} else {
 				$this->path = REZGO_DIR.'/templates/'.REZGO_TEMPLATE;
 			}
 
 			$this->ajax_url = REZGO_URL_BASE;
 			$this->base = REZGO_URL_BASE;
-
-			if (!defined(REZGO_PATH)) define("REZGO_PATH", $this->path);
-
-			// it's possible to define the document root manually if there is an issue with the _SERVER variable
-			if (!defined(REZGO_DOCUMENT_ROOT)) define("REZGO_DOCUMENT_ROOT", $_SERVER["DOCUMENT_ROOT"]);
 
 			// set the secure mode for this particular page
 			$this->setSecure($secure);
