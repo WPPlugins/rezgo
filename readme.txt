@@ -3,9 +3,9 @@ Contributors: rezgo
 Donate link: http://www.rezgo.com/
 Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
 Requires at least: 3.0.0
-Tested up to: 4.9.6
+Tested up to: 4.9.8
 Requires PHP: 5.2
-Stable tag: 3.2.1
+Stable tag: 3.2.2
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
@@ -96,7 +96,7 @@ There are certain server requirements for the plugin to operate correctly. In pa
 
 * The PHP [Client URL Library](http://www.php.net/manual/en/book.curl.php) must be installed
 * PHP's [safe_mode](http://www.php.net/manual/en/features.safe-mode.php) needs to be OFF
-* PHP's [open_basedir](http://www.php.net/manual/en/ini.core.php#ini.open-basedir) must be ON
+* PHP's [open_basedir](http://www.php.net/manual/en/ini.core.php#ini.open-basedir) must NOT be set
 
 = When I click on the details link I get a page not found error or nothing happens =
 
@@ -151,6 +151,10 @@ certificate, the transaction will complete on your Rezgo hosted
 booking engine.
 
 == Changelog ==
+
+= 3.2.2 =
+* Adding support for waiver signing on booking checkout 
+* Fixed ArgumentCountError in template function
 
 = 3.2.1 =
 * Bug fix - getting template directory locations

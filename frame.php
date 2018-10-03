@@ -9,20 +9,9 @@
 	$_SERVER['QUERY_STRING'] = preg_replace("/([&|?])?mode=([a-zA-Z_]+)/", "", $_SERVER['QUERY_STRING']);
 
 	if ($_REQUEST['title']) {
-		$site->setPageTitle(
-			sanitize_text_field($_REQUEST['title'])
-		);
-	}
-	else {
-		$site->setPageTitle(
-			ucwords(
-				str_replace(
-					"page_", 
-					"", 
-					sanitize_text_field($_REQUEST['mode'])
-				)
-			)
-		);
+		$site->setPageTitle( sanitize_text_field($_REQUEST['title']) );
+	} else {
+		$site->setPageTitle( ucwords ( str_replace ( "page_", "", sanitize_text_field($_REQUEST['mode']) ) ) );
 	}
 
 	if ($_REQUEST['mode'] == 'page_details') {
@@ -120,9 +109,11 @@
 	$src .= '&page_title='.sanitize_text_field($site->pageTitle);
 	$src .= '&seo_name='.$site->seoEncode($item->item);
 	$src .= '&view='.sanitize_text_field($_REQUEST['view']);
+	$src .= '&type='.sanitize_text_field($_REQUEST['type']);
+	$src .= '&ids='.sanitize_text_field($_REQUEST['ids']);
 	?>
 
-	<iframe id="rezgo_content_frame" src="<?php echo $src; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>
+	<iframe id="rezgo_content_frame" name="rezgo_content_frame" src="<?php echo $src; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>
 </div>
 
 <script type="text/javascript">
@@ -131,6 +122,37 @@
 		scrolling: false
 	});
 </script>
+
+<? if($_REQUEST['mode'] == 'page_book') { ?>
+
+  <!-- waiver modal -->
+  <div id="rezgo-modal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+  
+          <h4 id="rezgo-modal-title" class="modal-title"></h4>
+        </div>
+  
+        <iframe id="rezgo-modal-iframe" frameborder="0" scrolling="no" style="width:100%; padding:0px; margin:0px;"></iframe>
+  
+        <div id="rezgo-modal-loader" style="display:none">
+          <div class="modal-loader"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- should be included by enqueue already? -->
+  <!--
+  <link href="<?php echo $site->path?>/css/bootstrap-modal.css" rel="stylesheet" />
+  <link href="<?php echo $site->path?>/css/rezgo-modal.css" rel="stylesheet" />
+  -->
+  <script src="//code.jquery.com/jquery-1.11.3.min.js"></script>
+  <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+
+<? } ?>
 
 <script type="text/javascript" src="https://d31qbv1cthcecs.cloudfront.net/atrk.js"></script>
 

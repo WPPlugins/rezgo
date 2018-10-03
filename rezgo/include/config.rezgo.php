@@ -90,6 +90,9 @@ define("REZGO_XML", 'api.rezgo.com');
 // The Rezgo XML version you want to use, this setting should not be changed
 define("REZGO_XML_VERSION", "current");
 
+// The source of this API request, can take WL (white label) WP (wordpress) API or a custom string
+define(	"REZGO_ORIGIN", "WP");
+
 /*
 	---------------------------------------------------------------------------
 	Error and debug handling 

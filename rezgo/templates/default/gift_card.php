@@ -10,8 +10,6 @@ $card_fa_logos = array(
 );
 ?>
 
-<script>var debug = <?php echo DEBUG?>;</script>
-
 <div class="container-fluid rezgo-container">
 	<div class="row">
 		<div class="col-xs-12">
@@ -315,7 +313,6 @@ $card_fa_logos = array(
 
 <script>
 jQuery(document).ready(function($){
-	var debug = <?php echo DEBUG; ?>;
 
 	<?php if (!$site->isVendor() && $site->getGateway()) { ?>
 		/* FORM (#purchase) */
@@ -665,8 +662,6 @@ jQuery(document).ready(function($){
 					json = json.slice(-1)[0];
 					gcData = JSON.parse(json);
 					s = parseFloat(gcData.status);
-
-					if (debug) console.log(gcData);
 
 					if (s) {
 					amt = parseFloat(gcData.amount);

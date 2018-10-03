@@ -72,6 +72,7 @@
 					action: 'rezgo',
 					method: 'index_ajax',
 					parent_url: '<?php echo $site->base; ?>',
+					wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>',
 					pg: start,
 					start_date: search_start_date,
 					end_date: search_end_date,

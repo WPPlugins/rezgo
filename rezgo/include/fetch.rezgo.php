@@ -9,6 +9,9 @@
 	curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
 	curl_setopt($ch, CURLOPT_TIMEOUT,30);
+	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+
+	if($post) curl_setopt($ch,CURLOPT_POSTFIELDS, $post);
 
 	$result = curl_exec($ch);
 
@@ -17,4 +20,5 @@
 	}
 
 	curl_close($ch);
+	
 ?>

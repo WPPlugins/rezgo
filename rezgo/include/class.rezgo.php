@@ -17,7 +17,7 @@
 				John McDonald
 				Charles Olivier
 		
-		Copyright (c) 2012-2017, Rezgo (A Division of Sentias Software Corp.)
+		Copyright (c) 2012-2018, Rezgo (A Division of Sentias Software Corp.)
 		All rights reserved.
 		
 		Redistribution and use in source form, with or without modification,
@@ -47,13 +47,19 @@
 	*/
 
 	class RezgoSite {
+		
 		var $version = '3.0.0';
+		
+		var $requestID;
+		var $instanceID;
+		
 		var $xml_path;
 		var $contents;
 		var $get;
 		var $xml;
 		var $secure = 'http://';
 		var $obj;
+		
 		var $country_list;
 
 		// indexes are used to split up response caches by different criteria
@@ -79,7 +85,6 @@
 		
 		// api result caches improve performance by not hitting the gateway multiple times
 		// searches that have differing args sort them into arrays with the index variables above
-
 		var $company_response;
 		var $page_response = array();
 		var $tags_response;		
@@ -91,6 +96,8 @@
 		var $commit_response;
 		var $contact_response;
 		var $ticket_response;
+		var $waiver_response;
+		var $signing_response;
 		
 		var $tour_forms;
 		var $all_required;
@@ -107,15 +114,24 @@
 		// this allows us to load the object globalls for included templates.
 		// ------------------------------------------------------------------------------
 
-		function __construct($secure=null) {
+		function __construct($secure=null, $newID=null) {
 			if (!$this->config('REZGO_SKIP_BUFFER')) ob_start();
 
 			// check the config file to make sure it's loaded
 			if (!$this->config('REZGO_CID')) $this->error('REZGO_CID definition missing, check config file', 1);
+			
+			if($newID) { $this->requestID = $this->setRequestID(); }
+			else { $this->requestID = ($_SESSION['requestID']) ? $_SESSION['requestID'] : $this->setRequestID(); }
+			
+			// get request ID if it exists, otherwise generate a fresh one
+			$this->requestID = ($_SESSION['requestID']) ? $_SESSION['requestID'] : $this->setRequestID();
+			
+			$this->origin = $this->config('REZGO_ORIGIN');
 
 			// assemble API address
-			$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY;
-			$this->advanced_xml_path = REZGO_XML.'/xml?xml='.urlencode('<request><transcode>'.REZGO_CID.'</transcode><key>'.REZGO_API_KEY.'</key>');
+			$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY.'&req='.$this->requestID.'&g='.$this->origin;
+			$this->api_post_string = 'xml='.urlencode('<request><transcode>'.REZGO_CID.'</transcode><key>'.REZGO_API_KEY.'</key>');
+			$this->advanced_xml_path = REZGO_XML.'/xml?req='.$this->requestID.'&g='.$this->origin.'&'.$this->api_post_string;
 
 			if (!defined(REZGO_PATH)) define("REZGO_PATH", $this->path);
 
@@ -146,7 +162,9 @@
 
 			// handle the refID if one is set
 			if ($_REQUEST['refid'] || $_REQUEST['ttl'] || $_COOKIE['rezgo_refid_val'] || $_SESSION['rezgo_refid_val']) {
+				
 				if ($_REQUEST['refid'] || $_REQUEST['ttl']) {
+					
 					$new_header = $_SERVER['REQUEST_URI'];
 
 					// remove the refid information wherever it is
@@ -160,19 +178,20 @@
 					$refid = $this->requestStr('refid');
 
 					$ttl = ($this->requestStr('ttl')) ? $this->requestStr('ttl') : 7200;
-				}
-
-				elseif ($_SESSION['rezgo_refid_val']) { 
+					
+				} elseif ($_SESSION['rezgo_refid_val']) { 
+				
 					$refid = $_SESSION['rezgo_refid_val']; 
 					$ttl = $_SESSION['rezgo_refid_ttl']; 
-				}
-
-				elseif ($_COOKIE['rezgo_refid_val']) { 
+					
+				} elseif ($_COOKIE['rezgo_refid_val']) { 
+				
 					$refid = $_COOKIE['rezgo_refid_val']; 
 					$ttl = $_COOKIE['rezgo_refid_ttl']; 
+					
 				}
 
-				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+				if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
 					setcookie("rezgo_refid_val", $refid, time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
 					setcookie("rezgo_refid_ttl", $ttl, time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
 				} else {
@@ -222,7 +241,7 @@
 				elseif($_SESSION['rezgo_promo']) { $promo = $_SESSION['rezgo_promo']; }
 				elseif($_COOKIE['rezgo_promo']) { $promo = $_COOKIE['rezgo_promo']; }
 
-				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+				if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
 					setcookie("rezgo_promo", $promo, time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
 				} else {
 					setcookie("rezgo_promo", $promo, time() + $ttl, '/', $_SERVER['HTTP_HOST']);
@@ -274,7 +293,7 @@
 				elseif($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
 				elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
 				
-				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+				if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
 					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
 				} else {
 					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
@@ -309,7 +328,7 @@
 				elseif($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
 				elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
 				
-				if (is_multisite() && !SUBDOMAIN_INSTALL) {
+				if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
 					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
 				} else {
 					setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['HTTP_HOST']);
@@ -453,7 +472,6 @@
 		// ------------------------------------------------------------------------------
 		// format a currency response to the standards of this company
 		// ------------------------------------------------------------------------------
-
 		function formatCurrency($num, &$obj=null) {
 			if(!$obj) $obj = $this->getItem();
 			return str_replace(" ", "&nbsp;", (($hide) ? '' : $obj->currency_symbol).number_format((float)$num, (int)$obj->currency_decimals, '.', (string)$obj->currency_separator));
@@ -462,7 +480,6 @@
 		// ------------------------------------------------------------------------------
 		// Check if an object has any content in it, for template if statements
 		// ------------------------------------------------------------------------------
-
 		function exists($string) {
 			$str = (string) $string;
 			return (strlen(trim($str)) == 0) ? 0 : 1;	
@@ -471,7 +488,6 @@
 		// ------------------------------------------------------------------------------
 		// Direct a user to a different page
 		// ------------------------------------------------------------------------------
-
 		function sendTo($path) {
 			$this->debug('PAGE FORWARDING ('.$path.')');
 			echo '<script>'.REZGO_FRAME_TARGET.'.location.href = "'.$path.'";</script>';
@@ -481,12 +497,12 @@
 		// ------------------------------------------------------------------------------
 		// Format a string for passing in a URL
 		// ------------------------------------------------------------------------------
-
 		function seoEncode($string) {
 			$str = trim($string);
 			$str = str_replace(" ", "-", $str);
 			$str = preg_replace('/[^A-Za-z0-9\-]/','', $str);
 			$str = preg_replace('/[\-]+/','-', $str);
+			if(!$str) $str = urlencode($string);
 			return strtolower($str);	
 		}
 		
@@ -500,7 +516,7 @@
 			
 			if($search) $search = '?'.implode("&", $search);
 			
-			if (is_multisite() && !SUBDOMAIN_INSTALL) {
+			if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
 				setcookie("rezgo_search", $search, strtotime('now +1 week'), str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['HTTP_HOST']);
 			} else {
 				setcookie("rezgo_search", $search, strtotime('now +1 week'), '/', $_SERVER['HTTP_HOST']);
@@ -557,7 +573,6 @@
 		// fetch a requested template from the templates directory and load it into a
 		// variable for display.	If fullpath is set, fetch it from that location instead.
 		// ------------------------------------------------------------------------------
-
 		function getTemplate($req, $fullpath=false) {
 			reset($GLOBALS);
 			foreach($GLOBALS as $key => $val) {
@@ -594,7 +609,6 @@
 		// ------------------------------------------------------------------------------
 		// general request functions for country lists
 		// ------------------------------------------------------------------------------
-
 		function countryName($iso) {
 			$path = ($this->config('REZGO_USE_ABSOLUTE_PATH')) ? REZGO_DOCUMENT_ROOT : REZGO_DOCUMENT_ROOT.REZGO_DIR;
 			
@@ -634,12 +648,10 @@
 		// ------------------------------------------------------------------------------
 		// encode scripts for trans numbers
 		// ------------------------------------------------------------------------------
-
 		function encode($enc_text, $iv_len = 16) {
 			$var = base64_encode($enc_text);
 			return str_replace("=", "", base64_encode($var.'|'.$var));
 		}
-
 		function decode($enc_text, $iv_len = 16) {
 			$var = base64_decode($enc_text.'=');
 			$var = explode("|", $var);
@@ -657,7 +669,7 @@
 		
 		function fetchXML($i, $post='') {
 			
-			$file = $this->getFile($i);
+			$file = $this->getFile($i, $post);
 			
 			// sanity check for response, ensure the API response is valid
 			if(strpos($file, '<!0!>') !== false) {
@@ -696,6 +708,7 @@
 		}
 
 		function XMLRequest($i, $arguments=null, $advanced=null) {
+			
 			if ($i == 'company') {
 				if(!$this->company_response[$this->company_index]) {	
 					$arg = ($this->company_index) ? '&q='.$this->company_index : '';
@@ -833,9 +846,12 @@
 			}
 			// !new commit mode
 			if ($i == 'commitOrder') {
-				$query = 'https://'.$this->advanced_xml_path.urlencode('<instruction>commit</instruction><cart>'.$this->getCartIDs().'</cart>'.$arguments.'</request>');
-				$xml = $this->fetchXML($query);
-
+				$query = 'https://'.$this->xml_path;
+				
+				$post = $this->api_post_string.urlencode('<instruction>commit</instruction><cart>'.$this->getCartIDs().'</cart>'.$arguments.'</request>');
+				
+				$xml = $this->fetchXML($query, $post);
+				
 				if($xml) {
 					$this->commit_response = new stdClass();
 					foreach($xml as $k => $v) {
@@ -845,15 +861,19 @@
 			}
 			// !i=add gift card
 			if($i == 'addGiftCard') {
-				$query = 'https://'.$this->advanced_xml_path.urlencode('<instruction>add_card</instruction>'.$arguments.'</request>');
+				$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY.'&req='.$this->requestID.'&g='.$this->origin;
 
-				$xml = $this->fetchXML($query);
+				$query = 'https://'.$this->xml_path;
 
+				$post = $this->api_post_string.urlencode('<instruction>add_card</instruction>'.$arguments.'</request>');
+
+				$xml = $this->fetchXML($query, $post);
+				
 				if($xml) {
 					$this->commit_response = new stdClass();
 
 					foreach ($xml as $k => $v) {
-						$this->commit_response->$k = trim((string)$v);
+						$this->commit_response->$k = trim((string)$v);	
 					}
 				}
 			}
@@ -870,6 +890,7 @@
 				$xml = $this->fetchXML($query);
 				
 				if($xml) {
+					$this->contact_response = new stdClass();
 					foreach($xml as $k => $v) {
 						$this->contact_response->$k = trim((string)$v);	
 					}
@@ -886,12 +907,27 @@
 						$this->ticket_response[$arguments] = $xml;
 					}
 				}
+			}		
+			// !i=waiver
+			if($i == 'waiver') {
+				if(!$this->waiver_response[$arguments]) {
+					
+					if ($advanced == 'com') $target = '&t=com';
+					
+					$query = $this->secure.$this->xml_path.'&i=waiver&q='.$arguments.$target;
+					
+					$xml = $this->fetchXML($query);
+					
+					if($xml) {
+						$this->waiver_response[$arguments] = $xml;
+					}	
+				}			
 			}	
 
 			if (REZGO_TRACE_XML) {
 				if(!$query && REZGO_INCLUDE_CACHE_XML) $query = 'called cached response';
 				if($query) {
-					$message = $i.' ('.$query.')';
+					$message = $i.' ('.$query.(($post) ? '&'.$post : '').')';
 					$this->debug('XML REQUEST: '.$message, $i); // pass the $i as well so we can freeze on commit
 				}
 			}
@@ -900,7 +936,6 @@
 		// ------------------------------------------------------------------------------
 		// Set specific data
 		// ------------------------------------------------------------------------------
-
 		function setTourLimit($limit, $start=null) {
 			$str = ($start) ? $start.','.$limit : $limit;
 			$this->tour_limit = $str;
@@ -929,7 +964,6 @@
 		// ------------------------------------------------------------------------------
 		// Fetch specific data
 		// ------------------------------------------------------------------------------
-
 		function getSiteStatus() {
 			$this->XMLRequest(company);
 			return $this->company_response[0]->site_status;
@@ -975,6 +1009,16 @@
 		function getTicketContent($trans_num) {
 			$this->XMLRequest(tickets, $trans_num);
 			return $this->ticket_response[$trans_num];
+		}
+
+		function getWaiverContent($args=null, $target=null) {
+			$this->XMLRequest(waiver, $args, $target);
+			return $this->waiver_response[$args]->waiver;
+		}
+
+		function getWaiverForms($args=null) {
+			$this->XMLRequest(waiver, $args);
+			return $this->waiver_response[$args]->forms->form;
 		}
 
 		function getStyles() {
@@ -1111,6 +1155,7 @@
 			$query = $this->secure.$this->xml_path.'&i=month&q='.$item_id.'&d='.date("Y-m-d", $date).'&a=group'.$available.$promo;	
 			
 			$xml = $this->fetchXML($query);
+			
 			if(REZGO_TRACE_XML) {
 				if($query) {
 					$message = 'month'.' ('.$query.')';
@@ -1280,9 +1325,24 @@
 		function getCalendarName() {
 			return $this->calendar_name;
 		}
+    
+		function getCalendarDiff($date1, $date2) {
+			// $date1 and $date2 must have format: Y-M-D 
+			
+			$date1 = new DateTime($date1);
+			$date2 = new DateTime($date2);
+			$interval = $date1->diff($date2);
+			
+			$res = ''; 
+			
+			if($interval->y > 0) $res .= $interval->y . ' year' . (($interval->y > 1) ? 's' : '') . (($interval->y > 0)?', ':'');
+			if($interval->m > 0) $res .= $interval->m . ' month' . (($interval->m > 1) ? 's' : '') . (($interval->m > 0)?', ':'');
+			if($interval->d > 0) $res .= $interval->d . ' day' . (($interval->d > 1) ? 's' : '');
+			
+			return $res;
+		}
 
 		// get a list of tour data
-
 		function getTours($a=null, $node=null) {
 			// generate the search string
 			// if no search is specified, find searched items (grouped)
@@ -1615,7 +1675,6 @@
 		}
 
 		// get a list of booking data
-
 		function getBookings($a=null, $node=null) {
 			if(!$a) $this->error('No search argument provided, expected trans_num or formatted search string');
 			
@@ -1840,7 +1899,6 @@
 		// ------------------------------------------------------------------------------
 		// Handle parsing the rezgo pseudo tags
 		// ------------------------------------------------------------------------------
-
 		function tag_parse($str) {
 			$val = ($GLOBALS['pageHeader']) ? $GLOBALS['pageHeader'] : $this->pageTitle;
 			$tags = array('[navigation]', '[navigator]');
@@ -1856,7 +1914,6 @@
 		// ------------------------------------------------------------------------------
 		// Create an outgoing commit request based on the _REQUEST data
 		// ------------------------------------------------------------------------------
-
 		function sendBooking($var=null, $arg=null) {
 			$r = ($var) ? $var : $_REQUEST;
 			
@@ -1938,7 +1995,6 @@
 		// ------------------------------------------------------------------------------
 		// Create an outgoing commit request based on the CART data
 		// ------------------------------------------------------------------------------
-
 		function sendBookingOrder($var=null, $arg=null) {
 			$r = ($var) ? $var : $_REQUEST;
 			
@@ -2049,6 +2105,8 @@
 			($r['gift_card']) ? $res[] = '<gift_card>'.$r['gift_card'].'</gift_card>' : 0;
 			
 			$res[] = '</payment>';
+			
+			($r['waiver']) ? $res[] = '<waiver>'.str_replace('data:image/png;base64,', '', $r['waiver']).'</waiver>' : 0;
 			
 			$request = implode('', $res);
 			
@@ -2337,7 +2395,7 @@
 			unset($_REQUEST['promo']);
 			unset($_SESSION['rezgo_promo']);
 			
-			if (is_multisite() && !SUBDOMAIN_INSTALL) {
+			if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
 				setcookie('rezgo_promo', '', time() - 3600, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['SERVER_NAME']);
 			} else {
 				setcookie('rezgo_promo', '', time() - 3600, '/', $_SERVER['SERVER_NAME']);

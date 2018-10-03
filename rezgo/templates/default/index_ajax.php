@@ -6,104 +6,60 @@
 			});
 		</script>
 
-		<?php if (
+		<?php 
+		$wp_slug = $site->requestStr('wp_slug');
+		
+		if (
 			$site->requestStr('search_for') || 
 			$site->requestStr('start_date') || 
 			$site->requestStr('end_date') || 
 			$site->requestStr('tags') || 
 			$site->requestNum('cid')
-		) { ?>
+		) { 
+		?>
 			<p class="rezgo-list-breadcrumb lead wp-hide">
 				<span>Results</span>
 
 				<?php if ($site->requestStr('search_for')) { ?>
 					<span> for keyword </span>
-
-					<a 
-					class="rezgo-breadcrumb-link" 
-					data-toggle="tooltip" 
-					data-placement="top" 
-					title="Click to clear keywords" 
-					href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" 
-					target="_top">
+					<a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear keywords" href="<?php echo $wp_slug; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" target="_top">
 						&quot;<?php echo stripslashes($site->requestStr('search_for')); ?>&quot;
 					</a>
 				<?php } ?>
 
 				<?php if ($site->requestStr('tags')) { ?>
 					<span> tagged with </span>
-
-					<a 
-					class="rezgo-breadcrumb-link" 
-					data-toggle="tooltip" 
-					data-placement="top" 
-					title="Click to clear tags" 
-					href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>" 
-					target="_top">
+					<a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear tags" href="<?php echo $wp_slug; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>&search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>" target="_top">
 						&quot;<?php echo $site->requestStr('tags'); ?>&quot;
 					</a>
 				<?php } ?>
 
 				<?php if ($site->requestNum('cid')) { ?>
 					<span> supplied by </span>
-
-					<a 
-					class="rezgo-breadcrumb-link" 
-					data-toggle="tooltip" 
-					data-placement="top" 
-					title="Click to clear supplier" 
-					href="<?php echo $site->base; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>" 
-					target="_top">
+					<a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear supplier" href="<?php echo $wp_slug; ?>/?start_date=<?php echo $site->requestStr('start_date'); ?>&end_date=<?php echo $site->requestStr('end_date'); ?>" target="_top">
 						&quot;<?php echo $site->getCompanyName($site->requestNum('cid')); ?>&quot;
 					</a>
 				<?php } ?>
 
 				<?php if ($site->requestStr('start_date') AND $site->requestStr('end_date')) { ?>
 					<span> between </span>
-
-					<a 
-					class="rezgo-breadcrumb-link" 
-					data-toggle="tooltip" 
-					data-placement="top" 
-					title="Click to clear date search" 
-					href="<?php echo $site->base; ?>/?search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" 
-					target="_top">
+					<a  class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear date search" href="<?php echo $wp_slug; ?>/?search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" target="_top">
 						<?php echo $site->requestStr('start_date'); ?> and <?php echo $site->requestStr('end_date'); ?>
 					</a>
 				<?php } elseif ($site->requestStr('start_date')) { ?>
 					<span> for </span>
-					<a 
-					class="rezgo-breadcrumb-link" 
-					data-toggle="tooltip" 
-					data-placement="top" 
-					title="Click to clear date search" 
-					href="<?php echo $site->base; ?>/?search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" 
-					target="_top">
+					<a  class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear date search" href="<?php echo $wp_slug; ?>/?search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" target="_top">
 						<?php echo $site->requestStr('start_date'); ?>
 					</a>
 				<?php } elseif ($site->requestStr('end_date')) { ?>
 					<span> for </span>
-
-					<a 
-					class="rezgo-breadcrumb-link" 
-					data-toggle="tooltip" 
-					data-placement="top" 
-					title="Click to clear date search" 
-					href="<?php echo $site->base; ?>/?search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" 
-					target="_top">
+					<a class="rezgo-breadcrumb-link" data-toggle="tooltip" data-placement="top" title="Click to clear date search" href="<?php echo $wp_slug; ?>/?search_in=<?php echo $site->requestStr('search_in'); ?>&search_for=<?php echo $site->requestStr('search_for'); ?>&tags=<?php echo $site->requestStr('tags'); ?>" target="_top">
 						<?php echo $site->requestStr('end_date'); ?>
 					</a>
 				<?php } ?>
 
-				<a 
-				href="<?php echo $site->base; ?>/" 
-				class="rezgo-list-clear pull-right hidden-xs" 
-				target="_top">clear</a>
-
-				<a 
-				href="<?php echo $site->base; ?>/" 
-				class="rezgo-list-clear-xs pull-right hidden-sm hidden-md hidden-lg" 
-				target="_top">clear</a>
+				<a href="<?php echo $wp_slug; ?>/" class="rezgo-list-clear pull-right hidden-xs" target="_top">clear</a>
+				<a href="<?php echo $wp_slug; ?>/" class="rezgo-list-clear-xs pull-right hidden-sm hidden-md hidden-lg" target="_top">clear</a>
 			</p>
 		<?php } else { ?>
 			<br />
@@ -137,10 +93,7 @@
 		$tour_details_link = $site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item);
 		?>
 
-		<div 
-		itemscope 
-		itemtype="http://schema.org/Product" 
-		class="rezgo-list-item<?php echo (($item_unavailable) ? ' rezgo-inventory-unavailable' : ''); ?>">
+		<div itemscope itemtype="http://schema.org/Product" class="rezgo-list-item<?php echo (($item_unavailable) ? ' rezgo-inventory-unavailable' : ''); ?>">
 			<div class="row rezgo-tour">
 				<div class="col-xs-12">
 					<div class="row">
@@ -158,7 +111,7 @@
 						<?php endif; ?>
 
 						<h2 itemprop="name">
-								<a href="<?php echo $tour_details_link; ?>" itemprop="url" target="_top">
+              <a href="<?php echo $tour_details_link; ?>" itemprop="url" target="_top">
 								<?php echo $item->item; ?>
 							</a>
 						</h2>
@@ -203,7 +156,6 @@
 										'.($location['city'] != '' ? '<span class="rezgo-location-city">'.$location['city'].', </span>' : '').'
 										'.($location['state'] != '' ? '<span class="rezgo-location-state">'.$location['state'].', </span>' : '').'
 										'.($location['country'] != '' ? '<span class="rezgo-location-country">'.$location['country'].'</span>' : '');
-										//echo implode(', ', $location);
 									}
 									?>
 								</p>
@@ -220,11 +172,7 @@
 						<div class="col-xs-12 col-sm-12 col-md-3 pull-right rezgo-more-spacer"></div>
 
 						<div class="col-xs-12 col-sm-12 col-md-3 pull-right rezgo-detail">
-							<a 
-							href="<?php echo $tour_details_link; ?>" 
-							itemprop="url" 
-							class="btn rezgo-btn-detail btn-lg btn-block" 
-							target="_top">
+							<a href="<?php echo $tour_details_link; ?>" itemprop="url" class="btn rezgo-btn-detail btn-lg btn-block" target="_top">
 								<span>More details</span>
 							</a>
 						</div>

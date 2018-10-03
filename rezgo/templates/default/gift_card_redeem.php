@@ -61,17 +61,9 @@ var gcReset;
 
 jQuery(document).ready(function($) {
 	var today = parseInt('<?php echo strtotime("today"); ?>');
-	var debug = <?php echo (DEBUG) ? 1 : 0; ?>;
 	var $gcApp = $("#rezgo-gift-card-redeem");
 	var gcData;
 	var gcCur = "<?php echo $company->currency_symbol; ?>";
-
-	if (debug) {
-		$('pre.copy').click(function(){
-			var html = $(this).html();
-			$('#gift-card-number').val(html);
-		});
-	}
 
 	function gcReq (req) {
 		if (!req) {
@@ -102,10 +94,6 @@ jQuery(document).ready(function($) {
 				gcData = JSON.parse(json);
 				success = parseFloat(gcData.status);
 				error = 0;
-
-				if (debug) {
-					console.log(gcData);
-				}
 
 				// GIFT CARD BALANCE IS 0
 				if (success && !parseFloat(gcData.amount) > 0) {
@@ -138,20 +126,10 @@ jQuery(document).ready(function($) {
 	function gcRedeem (req) {
 		var exp = parseInt(req.expires);
 
-		if (debug) {
-			console.log('GC expiry: ' + exp);
-			console.log('today: ' + today);
-		}
-
 		// If GC is not expired
 		if (!exp || (exp && exp >= today)) {
 			var max = parseInt (req.max_uses);
 			var use = parseInt (req.uses);
-
-			if (debug) {
-				console.log('GC max_uses: ' + max);
-				console.log('GC uses: ' + use);
-			}
 
 			// If GC max is set to never OR is set but not reached
 			if (!max || (max && max > use)) {
@@ -164,11 +142,6 @@ jQuery(document).ready(function($) {
 				// RESTRICTED CARD INFO
 				if (typeof req.items === 'string') {
 					r = req.items.replace(/ /g,"").split(',');
-
-					if (debug) {
-						console.log('Restricted card: ');
-						console.log(r);
-					}
 				}
 
 				// UPDATE EACH ITEM SECTION
@@ -183,30 +156,12 @@ jQuery(document).ready(function($) {
 						var	d = parseFloat($d.attr('rel')); // deposit value
 					}
 
-					if (debug) {
-						console.log('-------------------------------');
-						console.log('balance: '+b+' '+typeof b);
-						console.log('charge: '+c+' '+typeof c);
-						console.log('item TOTAL: '+i+' '+typeof i);
-						if ($d.length) {
-							console.log('item DEPOSIT: '+d+' '+typeof d);
-						}
-						console.log('over TOTAL: '+t+' '+typeof b);
-					}
-
 					function recalculate(mode) {
 						if (mode === 'd') {
-							if (debug) {
-								console.log('gc deposit mode..');
-							}
-
 							var real_overall_total = t + i - d;
 						}
 
 						if (b > 0 && t > 0 && i > 0) {
-							if (debug) {
-								console.log('GC uses::'+use);
-							}
 
 							// CHECK USE < MAX IF MAX
 							if (!max || (max && max > use)) {
@@ -216,11 +171,6 @@ jQuery(document).ready(function($) {
 
 										$d.parents('tr').hide();
 
-										if (debug) {
-											console.log('over TOTAL = ' + t)
-											console.log('gc balance >= item value');
-											console.log('ignore deposit..');
-										}
 									}
 
 									i = parseFloat(i.toFixed(2));
@@ -280,9 +230,6 @@ jQuery(document).ready(function($) {
 
 					// If no restriction OR item is a restricted item
 					if (!r || (r && $.inArray(id,r) >= 0)) {
-						if (debug) {
-							console.log('-- RECALCULATE --');
-						}
 
 						// DEPOSIT
 						if ($d.length) {
@@ -295,17 +242,6 @@ jQuery(document).ready(function($) {
 						}
 					}
 
-					if (debug) {
-						console.log('--RESULT--');
-						console.log('balance: '+b+' '+typeof b);
-						console.log('charge: '+c+' '+typeof c);
-						console.log('item TOTAL: '+i+' '+typeof i);
-						if ($d.length) {
-							console.log('item DEPOSIT: '+d+' '+typeof d);
-						}
-						console.log('over TOTAL: '+t+' '+typeof b);
-						console.log('-------------------------------');
-					}
 				});
 
 				// UPDATE OVERALL TOTAL

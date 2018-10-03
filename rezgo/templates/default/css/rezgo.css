@@ -32,7 +32,7 @@
 	}
 	.rezgo-btn-wrp {
 		margin-top:10px !important;
-	}	
+	}
 	.rezgo-btn-book, .rezgo-btn-book:focus {
 		font-size:16px;
 	}
@@ -45,7 +45,7 @@
 	}
 	#book_step_two .rezgo-chevron-left .btn {
 		padding: 10px 0 !important;
-		
+
 	}
 	.rezgo-complete-btn-wrp {
 		padding-right: 0 !important;
@@ -66,7 +66,7 @@
 	}
 	.rezgo-td-data {
 		padding-top:0 !important;
-	}	
+	}
 	#rezgo-terms-link:before {
 		display: table;
 		content: " ";
@@ -92,7 +92,7 @@
 		padding-left:10px !important;
 		padding-right:10px !important;
 		margin-bottom:0 !important;
-	} 
+	}
 	.rezgo-book-form {
 		padding-left:10px !important;
 		padding-right:10px !important;
@@ -112,7 +112,7 @@
 	}
 	.rezgo-booking-instructions {
 		padding:10px 10px 0 10px !important;
-	}	
+	}
 	.rezgo-payment-frame {
 		border: none !important;
 		min-height: inherit;
@@ -141,20 +141,20 @@
  }
 	#rezgo-tour-tags {
 		margin-left:15px;
-	} 
+	}
 	.rezgo-related {
 		margin:6px 0 6px 0 !important;
 		padding:6px;
 	}
 	.rezgo-related-details {
 		background-color:#EEE;
-	}	
+	}
 	#rezgo-receipt-map-container {
 		padding:0px;
 	}
 	#rezgo-receipt-map-container h3 {
 		margin-left:2px;
-	}	
+	}
 	img {
 		max-width: 100%;
 	}
@@ -175,7 +175,7 @@
 		padding-right:30px !important;
 		padding-bottom:10px;
 		margin:0 !important;
-	}	 
+	}
 	.rezgo-searchbox {
 		padding: 10px;
 	}
@@ -190,7 +190,7 @@
 	}
 }
 
-@media(min-width:1200px){
+@media(min-width:1200px) {
 	.rezgo-confirmation-detail .dl-horizontal dt, .rezgo-confirmation-additional-info .dl-horizontal dt {
 		width:260px;
 	}
@@ -203,9 +203,17 @@
 .dl-horizontal dt {
 	white-space:normal;
 }
+
+#ticket_guardian.form-control {
+	height: auto;
+	margin: 0px;
+	padding: 0px;
+}
+
 .form-control {
 	margin-bottom:4px;
 }
+
 /* hides the spin-button for firefox */
 input[type=number] {
 	-moz-appearance:textfield;
@@ -247,18 +255,18 @@ input[type=number]::-webkit-inner-spin-button {
 }
 
 /* remove dotted line */
-a:focus, a:active, 
+a:focus, a:active,
 button::-moz-focus-inner,
 input[type="reset"]::-moz-focus-inner,
 input[type="button"]::-moz-focus-inner,
 input[type="submit"]::-moz-focus-inner,
 select::-moz-focus-inner,
 input[type="file"] > input[type="button"]::-moz-focus-inner {
-	border: 0;
-	outline : 0;
+		border: 0;
+		outline : 0;
 }
 input:-moz-focus-inner {
-	border: 0; 
+	border: 0;
 }
 
 /* visible */
@@ -475,7 +483,7 @@ input:-moz-focus-inner {
 }
 .rezgo-btn-default, .rezgo-btn-default:focus {
 	background:#003366;
-	color:#FFFFFF;	
+	color:#FFFFFF;
 	text-transform:uppercase;
 }
 .rezgo-btn-default:hover {
@@ -498,11 +506,11 @@ input:-moz-focus-inner {
 	margin-bottom:8px;
 }
 .rezgo-btn-print, .rezgo-btn-print:focus {
-	background-color:#7ABA7A;
+	background-color:#589442;
 	color:#FFFFFF;
 }
 .rezgo-btn-print:hover {
-	background-color:#669900;
+	background-color:#629B58;
 	color:#FFFFFF;
 }
 .rezgo-btn-print-voucher, .rezgo-btn-print-voucher:focus {
@@ -549,7 +557,7 @@ input:-moz-focus-inner {
 	border:1px solid #428BCA;
 	border-radius:3px;
 }
-a.rezgo-list-clear, 
+a.rezgo-list-clear,
 a.rezgo-list-clear-xs {
 	padding:5px 10px;
 	border:1px solid #428BCA;
@@ -560,7 +568,7 @@ a.rezgo-list-clear-xs {
 	margin-top:2px;
 	display:inline-block;
 }
-.rezgo-list-item {	
+.rezgo-list-item {
 	padding:20px;
 	margin-bottom:25px;
 	border:1px solid #ddd;
@@ -602,12 +610,12 @@ p.rezgo-list-price {
 .rezgo-tour {
 	position:relative;
 }
-.rezgo-tour h2 a, 
+.rezgo-tour h2 a,
 .rezgo-tour h3 a {
 	color:#000000;
 	text-decoration:none;
 }
-.rezgo-tour h2 a:hover, 
+.rezgo-tour h2 a:hover,
 .rezgo-tour h3 a:hover {
 	color:#428BCA;
 	text-decoration:none;
@@ -656,7 +664,7 @@ p.rezgo-list-price {
 	max-width:100%;
 }
 .rezgo-info {
-	position: relative;	
+	position: relative;
 }
 .rezgo-info-left {
 	/*position:absolute;
@@ -688,7 +696,7 @@ p.rezgo-list-price {
 	float: right;
 	padding: 2px 10px;
 	margin-top: 10px;
-	width: auto;	
+	width: auto;
 	height:45px;
 }
 #rezgo-cart-list h4 {
@@ -720,17 +728,17 @@ p.rezgo-list-price {
 .rezgo-searchbox h4 {
 	color:#FFFFFF;
 }
-.rezgo-date-selector .rezgo-option-selector .panel-heading, 
+.rezgo-date-selector .rezgo-option-selector .panel-heading,
 .rezgo-open-selector .rezgo-option-selector .panel-heading {
 	background:none;
 	border:none;
 	color:#6699CC;
 	text-shadow:none;
 }
-.rezgo-option-selector .optionavailable .panel, 
+.rezgo-option-selector .optionavailable .panel,
 .rezgo-option-selector .optionavailable .panel-default {
 	border:1px solid #6699CC;
-	text-shadow:none;	
+	text-shadow:none;
 	box-shadow:none;
 	margin:5px 0;
 }
@@ -767,8 +775,8 @@ p.rezgo-list-price {
 	padding: 2px 5px;
 }
 
-#social_twitter_icon, 
-#social_facebook_icon, 
+#social_twitter_icon,
+#social_facebook_icon,
 #social_url_icon,
 #pinterest_icon {
 	font-size:29px;
@@ -797,7 +805,7 @@ p.rezgo-list-price {
 	border-color:#1D86C8;
 	color:#FFFFFF;
 	font-weight:bold;
-	text-shadow:none;	
+	text-shadow:none;
 }
 .rezgo-cart, .rezgo-cart-empty {
 	margin: 18px 0 15px 0;
@@ -858,7 +866,7 @@ p.rezgo-list-price {
 	text-transform:uppercase;
 }
 .rezgo-open-header {
-	padding: 8px 10px 2px;
+	padding:8px 10px 2px;
 }
 .rezgo-calendar-header {
 	padding:8px 20px;
@@ -881,7 +889,7 @@ p.rezgo-list-price {
 	background-color:#336699;
 	padding:8px 10px;
 	color:#FFFFFF;
-	height: auto;
+	height:40px;
 	font-size:16px;
 }
 .rezgo-open-header {
@@ -893,6 +901,7 @@ p.rezgo-list-price {
 	margin-bottom:15px;
 	position:relative;
 }
+
 #rezgo-date-wait {
 	background-color: #fff;
 	border: 1px solid #666;
@@ -933,18 +942,18 @@ p.rezgo-list-price {
 	padding:3px 10px;
 }
 .rezgo-calendar-diff {
-	display: block;
+  display: block;
 }
 #rezgo-calendar-memo {
 	display:none;
 }
 .rezgo-open-selector,
 .rezgo-date-selector {
-	padding: 10px 8px 0;
+	padding:10px 8px 0;
 }
 .rezgo-open-selector p.lead,
-.rezgo-date-selector p.lead{
-	font-size:16px;	
+.rezgo-date-selector p.lead {
+	font-size:16px;
 }
 .rezgo-open-selector .panel,
 .rezgo-date-selector .panel {
@@ -953,7 +962,7 @@ p.rezgo-list-price {
 }
 .rezgo-open-selector .panel-heading,
 .rezgo-date-selector .panel-heading {
-	background:#1D86C8;	
+	background:#1D86C8;
 	color:#FFFFFF;
 	overflow:hidden;
 	text-shadow:none;
@@ -961,7 +970,7 @@ p.rezgo-list-price {
 }
 /* for unavailable options */
 .panel-unavailable .panel-heading {
-	background:#ff9900 !important;	
+	background:#ff9900 !important;
 }
 .rezgo-open-selector .panel.panel-unavailable,
 .rezgo-date-selector .panel.panel-unavailable {
@@ -983,15 +992,13 @@ p.rezgo-list-price {
 	margin-bottom: 15px;
 	font-size: 16px;
 	font-weight: 300;
-	padding-top: 6px;
+	padding: 6px 0 0 2px;
 }
-.rezgo-date-options span {
-	display:inline-block;
-}
+
 .rezgo-panel-option {
-	padding: 0 !important;
-	position: relative;
-	top: 2px;	
+	padding:0 !important;
+	position:relative;
+	top:2px;
 }
 .rezgo-panel-option-link {
 	cursor:pointer;
@@ -1001,17 +1008,17 @@ p.rezgo-list-price {
 	border-radius:4px;
 	padding:3px 5px;
 	float:right;
-	text-align:center;	
+	text-align:center;
 	color:#000;
 	font-size:14px;
 	font-weight:500;
 	min-height: 25px;
 	/*max-width: 25px;*/
-	width: auto;	
-	
+	width: auto;
+
 }
 .rezgo-spot-full {
-	background-color:#C00; 
+	background-color:#C00;
 	color:#FFFFFF;
 }
 .rezgo-spot-avail {
@@ -1025,8 +1032,8 @@ p.rezgo-list-price {
 }
 .rezgo-desc-panel h4 {
 	font-weight:400;
-	font-family: 'Lato',sans-serif; 
-	text-transform: uppercase;	
+	font-family: 'Lato',sans-serif;
+	text-transform: uppercase;
 	color:#1D86C8;
 }
 .rezgo-panel {
@@ -1035,7 +1042,7 @@ p.rezgo-list-price {
 }
 .panel-group .panel-heading + .panel-collapse .rezgo-panel-body {
 	border-top:none;
-} 
+}
 /* force responsive */
 #rezgo-panel-addinfo img {
 	 border: 0 none;
@@ -1048,35 +1055,17 @@ p.rezgo-list-price {
 	 max-width: 100%;
 	 vertical-align: middle;
 }
-.rezgo-tour-description, 
-.rezgo-tour-itinerary, 
-.rezgo-tour-departs, 
-.rezgo-tour-inclusion, 
-.rezgo-tour-exclusion, 
-.rezgo-tour-additional-location, 
-.rezgo-tour-things-to-bring, 
-.rezgo-tour-unavailable, 
-.rezgo-tour-dropoff, 
-.rezgo-tour-cancellation {
-	padding-top:20px;	
+.rezgo-tour-description, .rezgo-tour-itinerary, .rezgo-tour-departs, .rezgo-tour-inclusion, .rezgo-tour-exclusion, .rezgo-tour-additional-location, .rezgo-tour-things-to-bring, .rezgo-tour-unavailable, .rezgo-tour-dropoff, .rezgo-tour-cancellation{
+	padding-top:20px;
 }
-.rezgo-tour-description strong, 
-.rezgo-tour-itinerary strong, 
-.rezgo-tour-departs strong, 
-.rezgo-tour-inclusion strong, 
-.rezgo-tour-exclusion strong, 
-.rezgo-tour-additional-location strong, 
-.rezgo-tour-things-to-bring strong, 
-.rezgo-tour-unavailable strong, 
-.rezgo-tour-dropoff strong, 
-.rezgo-tour-cancellation strong {
-	font-family: 'Lato',sans-serif; 
-	text-transform: uppercase;	
+.rezgo-tour-description strong, .rezgo-tour-itinerary strong, .rezgo-tour-departs strong, .rezgo-tour-inclusion strong, .rezgo-tour-exclusion strong, .rezgo-tour-additional-location strong, .rezgo-tour-things-to-bring strong, .rezgo-tour-unavailable strong, .rezgo-tour-dropoff strong, .rezgo-tour-cancellation strong {
+	font-family: 'Lato',sans-serif;
+	text-transform: uppercase;
 }
 .rezgo-tour-description p,
 .rezgo-panel .rezgo-panel-body {
 	font-weight:300;
-	font-size:16px;	
+	font-size:16px;
 }
 .panel-body.review-panel-body {
 	padding:0 !important;
@@ -1093,7 +1082,7 @@ p.rezgo-list-price {
 }
 .rezgo-tour-highlights p {
 	font-weight:400;
-	font-size:16px;	
+	font-size:16px;
 }
 .rezgo-map {
 	width:100%;
@@ -1141,8 +1130,8 @@ td.rezgo-order-unavailable {
 	margin-bottom:20px;
 }
 .rezgo-cart-wrapper .sub-title {
-	background-color:#BCE8F1; 
-	color:#333; 
+	background-color:#BCE8F1;
+	color:#333;
 	padding:5px;
 }
 .rezgo-cart-title {
@@ -1161,7 +1150,7 @@ td.rezgo-order-unavailable {
 	margin-top:10px;
 }
 #rezgo-secure-seal {
-	float:left; 
+	float:left;
 	/*padding-left:50px;*/
 }
 #verisign-seal {
@@ -1205,7 +1194,7 @@ td.rezgo-order-unavailable {
 	color:#990000;
 	font-size:75%;
 }
-.rezgo-form-group, 
+.rezgo-form-group,
 .rezgo-form-group-short {
 	line-height:1.5;
 	font-size:16px;
@@ -1225,12 +1214,17 @@ td.rezgo-order-unavailable {
 }
 label.rezgo-label-right {
 	text-align:right;
-	white-space:nowrap; 
+	white-space:nowrap;
+	padding-left:0;
+}
+label.rezgo-label-left {
+	text-align:left;
+	white-space:nowrap;
 	padding-left:0;
 }
 .rezgo-sub-title {
-	background-color:#FFCC00; 
-	color:#333; 
+	background-color:#FFCC00;
+	color:#333;
 	padding:5px 10px;
 	font-size:21px;
 	font-weight: 300;
@@ -1238,8 +1232,14 @@ label.rezgo-label-right {
 	margin-bottom: 20px;
 }
 .rezgo-custom-form {
-	/*border-top:1px solid #EEE;*/
+	/*border-top:1px solid #EEE; .form-control*/
 	padding:5px 0;
+}
+.rezgo-custom-form.form-group {
+	margin-bottom: 10px;
+}
+.rezgo-custom-form .form-control {
+	width:98%;
 }
 .rezgo-custom-form:before, .rezgo-custom-form:after {
 	content: " ";
@@ -1271,7 +1271,7 @@ label.rezgo-label-right {
 .rezgo-form-row:after {
 	clear: both;
 }
-.rezgo-form-input, 
+.rezgo-form-input,
 .rezgo-form-label {
 	padding-left:0;
 }
@@ -1348,12 +1348,12 @@ label.rezgo-label-right {
 .rezgo-payment-frame {
 	background-color:#f4f4f4;
 	border:1px solid #ccc;
-	border-radius: 6px; 
+	border-radius: 6px;
 	padding:10px;
 }
 .rezgo-booking-payment-body {
-	margin:0px; 
-	padding:0px; 
+	margin:0px;
+	padding:0px;
 	background:#f4f4f4;
 }
 #rezgo-promo-form {
@@ -1365,7 +1365,7 @@ label.rezgo-label-right {
 	color:#3c763d;
 	display:inline-block;
 	padding:2px 6px;
-	width:auto;	
+	width:auto;
 }
 #rezgo-promo-clear {
 	/*font-size:90%;*/
@@ -1377,13 +1377,13 @@ label.rezgo-label-right {
 #rezgo-terms-link:after {
 	/* symbol for "opening" panels */
 	font-family: 'Glyphicons Halflings';
-	content: "\e114"; 
+	content: "\e114";
 	color: #428bca;
 	margin-left:10px;
 }
 #rezgo-terms-link.collapsed:after {
 	/* symbol for "collapsed" panels */
-	content: "\e080"; 
+	content: "\e080";
 }
 #rezgo-terms-panel {
 	border:1px solid #CCC;
@@ -1398,8 +1398,8 @@ label.rezgo-label-right {
 	color:#737373;
 }
 #rezgo-contact-address {
-	border-top:1px solid #ddd; 
-	margin-top:40px; 
+	border-top:1px solid #ddd;
+	margin-top:40px;
 	padding-top:30px;
 	font-size:16px;
 }
@@ -1407,26 +1407,26 @@ label.rezgo-label-right {
 	margin-top:5px;
 }
 .rezgo-map-overlay-details {
-	background:transparent; 
-	position:relative; 
+	background:transparent;
+	position:relative;
 	width:100%;
-	height:400px; 
-	top:400px; 
+	height:400px;
+	top:400px;
 	margin-top:-400px;
 }
 .rezgo-map-overlay-company {
-	background:transparent; 
-	position:relative; 
+	background:transparent;
+	position:relative;
 	width:100%;
-	height:390px; 
-	top:390px; 
+	height:390px;
+	top:390px;
 	margin-top:-390px;
 }
 #rezgo-company-map {
-	width:100%; 
-	height:390px; 
-	position:relative; 
-	z-index:200; 
+	width:100%;
+	height:390px;
+	position:relative;
+	z-index:200;
 	border:1px solid #CCC;
 }
 .rezgo-booking-status {
@@ -1531,15 +1531,15 @@ label[for=payment_method_credit] img {
 }
 
 .payment_method_box {
-	font-weight:bold; 
-	color:#666; 
+	font-weight:bold;
+	color:#666;
 }
 .payment_method_container {
-	width:310px; 
+	width:310px;
 	padding:8px 0 8px 0;
 }
 .payment_method_field {
-	width:85%; 
+	width:85%;
 	margin-top:5px;
 }
 #rezgo-cvv {
@@ -1562,7 +1562,7 @@ label[for=payment_method_credit] img {
 	font-size:18px;
 }
 #tour_payment {
-	width:100%; 
+	width:100%;
 	/*height:240px; */
 	border:0px;
 }
@@ -1574,8 +1574,8 @@ label[for=payment_method_credit] img {
 	background:none;
 }
 #paypal_owing {
-	color:#CC0000; 
-	font-weight:bold; 
+	color:#CC0000;
+	font-weight:bold;
 	font-size:18px;
 }
 .paypal_button {
@@ -1612,7 +1612,7 @@ label[for=payment_method_credit] img {
 /* about page */
 #rezgo-about-content {
 	font-weight:300;
-	font-size:18px;	
+	font-size:18px;
 }
 /* hidden contact field */
 #rezgo-contact-form input.hp_rez {
@@ -1623,7 +1623,7 @@ label[for=payment_method_credit] img {
 /* form validation */
 .has-error .help-block {
 	font-size:90%;
-}	
+}
 .rezgo-captcha-error {
 	color: #860400;
 	background-color: #FAE6B0;
@@ -1717,8 +1717,8 @@ td.rezgo-td-data p {
 	height:50px !important;
 }
 .rezgo-detail {
-	position:absolute; 
-	bottom:0px; 
+	position:absolute;
+	bottom:0px;
 	right:0px;
 }
 
@@ -1728,11 +1728,11 @@ td.rezgo-td-data p {
 	border-radius:4px;
 	box-shadow: 2px 2px 4px #CCC;
 	margin-bottom: 8px;
-	margin-right: 8px;	
+	margin-right: 8px;
 	padding:8px;
 	font-size: 15px;
 	font-weight: 200;
-	letter-spacing: 1px;	
+	letter-spacing: 1px;
 	text-align:center;
 }
 
@@ -1766,18 +1766,18 @@ td.rezgo-td-data p {
 }
 
 /* details page map styles */
-.rezgo-map-labels {					
-	min-width:150px; 
-	max-width:95%; 
-	position:absolute; 
-	top:8px; 
-	left:8px; 
-	padding:8px 12px; 
-	background:#FFF; 
-	z-index:300; 
+.rezgo-map-labels {
+	min-width:150px;
+	max-width:95%;
+	position:absolute;
+	top:8px;
+	left:8px;
+	padding:8px 12px;
+	background:#FFF;
+	z-index:300;
 	font-weight:300;
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}	
+}
 .rezgo-map-hr {
 	border-top: 1px solid #e3e3e3;
 	display: block;
@@ -1785,7 +1785,7 @@ td.rezgo-td-data p {
 	height: 0;
 	margin: 4px 0;
 	overflow: hidden;
-}	
+}
 .rezgo-map-marker {
 	width:18px;
 }
@@ -1837,15 +1837,16 @@ td.rezgo-td-data p {
 	border-radius:4px;
 	margin-bottom:25px;
 	padding:4px;
-	display:none;
-}	
+	display: none;
+}
+
 #rezgo-receipt-map {
-	height: 390px; 
-	width: 95%;
-	position: relative; 
-	z-index: 200; 
-	border: 1px solid #CCC;
-	margin: 0 auto;
+	height:390px;
+	width:95%;
+	position:relative;
+	z-index:200;
+	border:1px solid #CCC;
+	margin:0 auto;
 }
 #rezgo-receipt-map-container {
 	background:#FFFFFF;
@@ -1856,13 +1857,11 @@ td.rezgo-td-data p {
 }
 #rezgo-panel-reviews {
 	/*display:none;*/
-}	
+}
 #rezgo-review-ratings {
 	margin:4px auto;
-}	
-#rezgo-review-ratings, 
-#rezgo-review-ratings a, 
-#rezgo-review-ratings a:visited {
+}
+#rezgo-review-ratings, #rezgo-review-ratings a, #rezgo-review-ratings a:visited {
 	color:#589442;
 	text-decoration:none;
 }
@@ -1904,14 +1903,14 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 }
 
 .rezgo-map-location {
-	min-width:150px; 
-	max-width:100%; 
-	position:absolute; 
-	top:60px; 
-	left:45px; 
-	padding:8px 12px; 
-	background:#FFF; 
-	z-index:300; 
+	min-width:150px;
+	max-width:100%;
+	position:absolute;
+	top:60px;
+	left:45px;
+	padding:8px 12px;
+	background:#FFF;
+	z-index:300;
 	font-weight:200;
 	font-size:13px;
 }
@@ -1919,7 +1918,7 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .rezgo-map-icon {
-	margin-right:4px;	
+	margin-right:4px;
 	width:18px;
 	color:#336699;
 	font-size:16px;
@@ -1943,11 +1942,11 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 }
 
 .rezgo-ticket-logo {
-	display: inline-block; 
-	width: 65px; 
-	text-indent: -9999px; 
-	margin-left: 4px; 
-	background:url(../img/rezgo-logo.svg) no-repeat; 
+	display: inline-block;
+	width: 65px;
+	text-indent: -9999px;
+	margin-left: 4px;
+	background:url(../img/rezgo-logo.svg) no-repeat;
 	background-size: contain;
 }
 
@@ -1972,11 +1971,6 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 /* ------------------------------ */
 /* GIFT CARD */
 /* ------------------------------ */
-
-#rezgo-gift-card-use {
-	margin-top: 20px;
-}
-
 
 .rezgo-gift-card-container {
 	position:relative;
@@ -2044,7 +2038,7 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 	cursor: pointer;
 	opacity: .75;
 	font-size: 15px;
-} 
+}
 #rezgo-custom-billing-amount i:hover {
 	opacity: 1;
 }
@@ -2095,9 +2089,12 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 		padding: 15px;
 	}
 }
-.rezgo-gift-card-group .heading {
+.rezgo-gift-card-group .rezgo-gift-card-head {
 	display: block;
 	margin: 0 0 15px;
+}
+.rezgo-gift-card-group p.rezgo-gift-card-desc {
+	margin-bottom:10px;
 }
 .rezgo-gift-card-group .row:last-child .form-group {
 	margin-bottom: 0;
@@ -2283,7 +2280,7 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 	}
 }
 .rezgo-gift-card-container .rezgo-voucher-barcode img {
-	max-width: 100%;	
+	max-width: 100%;
 }
 
 .order-spacer {
@@ -2342,12 +2339,11 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 		margin-left: 0;
 		text-align: center;
 	}
-	.top-bar-order #rezgo-cart-list span, 
+	.top-bar-order #rezgo-cart-list span,
 	.top-bar-order .rezgo-gift-link span {
 		font-size: 15px;
 	}
 }
-
 @media only screen {
 	.screen-center {
 		max-width: 768px;
@@ -2430,11 +2426,11 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 
 /* REZGO WAIVER - MODAL */
 #rezgo-waiver-wrp.rezgo-modal-wrp {
-	height: 300px;
+	height: 500px;
 	background-color: #f5f5f5;
 }
 #rezgo-waiver-wrp.rezgo-modal-wrp .tab-text .body {
-	height: 335px;
+	height: 435px;
 	padding: 15px;
 	overflow-y: scroll;
 }
@@ -2443,14 +2439,14 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 	padding: 15px;
 }
 #rezgo-waiver-wrp.rezgo-modal-wrp .tab-sign .body {
-	height: 335px;
+	height: 435px;
 	margin-top: 0;
 }
 #rezgo-waiver-wrp.rezgo-modal-wrp .tab-sign .body p {
 	border: 0;
 }
 #rezgo-waiver-wrp.rezgo-modal-wrp .tab-sign .body canvas {
-	height: 285px;
+	height: 385px;
 }
 #rezgo-waiver-wrp.rezgo-modal-wrp .tab-sign .footer {
 	height: 65px;
@@ -2542,150 +2538,150 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 
 /* BOOK PAGE MOBILE OPTIMIZATION */
 @media only screen and (max-width: 991px) {
-	.rezgo-book-wrp .rezgo-breadcrumb {
-		margin: 0 15px;
-	}
+  .rezgo-book-wrp .rezgo-breadcrumb {
+    margin: 0 15px;
+  }
 
-	.rezgo-book-wrp .jumbotron {
-		padding-left: 15px;
-		padding-right: 15px;
-	}
+  .rezgo-book-wrp .jumbotron {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-instructions,
-	.rezgo-book-wrp .rezgo-additional-info {
-		margin-left: 0;
-		margin-right: 0;
-		border-radius: 0;
-	}
+  .rezgo-book-wrp .rezgo-booking-instructions,
+  .rezgo-book-wrp .rezgo-additional-info {
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 0;
+  }
 
-	.rezgo-book-wrp .rezgo-additional-info {
-		margin-bottom: 15px;
-	}
+  .rezgo-book-wrp .rezgo-additional-info {
+    margin-bottom: 15px;
+  }
 
-	.rezgo-book-wrp .rezgo-total-payable-wrp {
-		margin: 0 15px 20px;
-	}
-	
+  .rezgo-book-wrp .rezgo-total-payable-wrp {
+    margin: 0 15px 20px;
+  }
+
 	.rezgo-book-wrp .rezgo-form-group.rezgo-booking {
 		margin: 0;
 	}
 
-	.rezgo-book-wrp .rezgo-booking-info {
-		margin: 20px 0 0;
-	}
+  .rezgo-book-wrp .rezgo-booking-info {
+    margin: 20px 0 0;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-title,
-	.rezgo-book-wrp .rezgo-booking-subtitle,
-	.rezgo-book-wrp .rezgo-billing-wrp,
-	.rezgo-book-wrp #rezgo-gift-card-use,
-	.rezgo-book-wrp #rezgo-waiver-use ,
-	.rezgo-book-wrp .rezgo-payment-wrp,
-	.rezgo-book-wrp .rezgo-booking-cta {
-		padding: 0;
-	}
+  .rezgo-book-wrp .rezgo-booking-title,
+  .rezgo-book-wrp .rezgo-booking-subtitle,
+  .rezgo-book-wrp .rezgo-billing-wrp,
+  .rezgo-book-wrp #rezgo-gift-card-use,
+  .rezgo-book-wrp #rezgo-waiver-use ,
+  .rezgo-book-wrp .rezgo-payment-wrp,
+  .rezgo-book-wrp .rezgo-booking-cta {
+    padding: 0;
+  }
 
-	.rezgo-book-wrp #rezgo-booking-btn .rezgo-btn-wrp button {
-		width: 100%;
-	}
-	
-	.rezgo-book-wrp .rezgo-total-payable {
-		margin-bottom: 0;
-	}
+  .rezgo-book-wrp #rezgo-booking-btn .rezgo-btn-wrp button {
+    width: 100%;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-cta .glyphicon {
-		line-height: 1.33333;
-	}
+  .rezgo-book-wrp .rezgo-total-payable {
+    margin-bottom: 0;
+  }
+
+  .rezgo-book-wrp .rezgo-booking-cta .glyphicon {
+    line-height: 1.33333;
+  }
 }
 @media only screen and (max-width: 480px) {
-	.rezgo-book-wrp .rezgo-additional-info {
-		padding: 15px !important;
-	}
+  .rezgo-book-wrp .rezgo-additional-info {
+    padding: 15px !important;
+  }
 
-	.rezgo-book-wrp .rezgo-custom-form {
-		padding: 0 10px;
-	}
+  .rezgo-book-wrp .rezgo-custom-form {
+    padding: 0 10px;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-cta button {
-		width: 100%;
-	}
+  .rezgo-book-wrp .rezgo-booking-cta button {
+    width: 100%;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-cta .glyphicon {
-		font-size: 16px;
-	}
+  .rezgo-book-wrp .rezgo-booking-cta .glyphicon {
+    font-size: 16px;
+  }
 
 	.rezgo-book-wrp .rezgo-billing-wrp,
-	.rezgo-book-wrp #rezgo-gift-card-use,
-	.rezgo-book-wrp #rezgo-waiver-use ,
-	.rezgo-book-wrp .rezgo-payment-wrp {
-		padding: 0;
-	}
+  .rezgo-book-wrp #rezgo-gift-card-use,
+  .rezgo-book-wrp #rezgo-waiver-use ,
+  .rezgo-book-wrp .rezgo-payment-wrp {
+  	padding: 0;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-title,
-	.rezgo-book-wrp .rezgo-booking-info,
-	.rezgo-book-wrp .rezgo-booking-subtitle,
-	.rezgo-book-wrp #book_step_two .rezgo-booking-cta	{
-		margin: 0;
-		padding: 0 15px;
-	}
-	
+  .rezgo-book-wrp .rezgo-booking-title,
+  .rezgo-book-wrp .rezgo-booking-info,
+  .rezgo-book-wrp .rezgo-booking-subtitle,
+  .rezgo-book-wrp #book_step_two .rezgo-booking-cta  {
+    margin: 0;
+    padding: 0 15px;
+  }
+
 	.rezgo-book-wrp #book_step_two .rezgo-booking-cta {
-		margin: 15px 0 0;
-		padding: 0 15px;
+    margin: 15px 0 0;
+    padding: 0 15px;
 	}
 
-	.rezgo-book-wrp .rezgo-total-payable {
-		text-align: right !important;
-		padding: 10px !important;
-	}
+  .rezgo-book-wrp .rezgo-total-payable {
+    text-align: right !important;
+    padding: 10px !important;
+  }
 
-	.rezgo-book-wrp #book_step_two .rezgo-booking-title {
-		margin-bottom: 15px;
-	}
+  .rezgo-book-wrp #book_step_two .rezgo-booking-title {
+    margin-bottom: 15px;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-info {
-		margin: 0;
+  .rezgo-book-wrp .rezgo-booking-info {
+    margin: 0;
 		padding: 15px 0 0;
-		background-color: #fff;
-	}
+    background-color: #fff;
+  }
 
-	.rezgo-book-wrp .rezgo-booking-info .rezgo-table-container,
-	.rezgo-book-wrp .rezgo-booking-info .rezgo-billing-cart {
-		font-size: 13px !important;
+  .rezgo-book-wrp .rezgo-booking-info .rezgo-table-container,
+  .rezgo-book-wrp .rezgo-booking-info .rezgo-billing-cart {
+    font-size: 13px !important;
 		margin-bottom: 0;
 		border: 0;
-	}
+  }
 
 	.rezgo-booking-title-wrp {
 		background-color: #fff;
 		padding: 15px 0;
 	}
-	
+
 	 .rezgo-book-wrp .rezgo-booking-instructions {
 		 margin-top: 0;
 		 padding: 0 15px !important;
 	 }
-	 
+
 	 .rezgo-book-wrp .rezgo-form-input {
 		 padding: 0;
 	 }
-	 
-	.rezgo-book-wrp #rezgo-waiver-show {
-		font-size: 14px;
-	}
-	
+
+  .rezgo-book-wrp #rezgo-waiver-show {
+    font-size: 14px;
+  }
+
 	.rezgo-book-wrp .rezgo-form-row {
 		padding: 0;
 	}
-	
+
 	.rezgo-book-wrp .rezgo-form-group.rezgo-booking {
 		padding-left: 0 !important;
 		padding-right: 0 !important;
 	}
-	
+
 	.rezgo-book-wrp .rezgo-payment-frame {
 		padding-top: 15px !important;
 	}
-	
+
 	.rezgo-book-wrp .rezgo-sub-title {
 		margin-left: -15px;
 		margin-right: -15px;
@@ -2702,7 +2698,7 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 		padding-left: 15px;
 	}
 	#rezgo-order-wrp .rezgo-cart-table-wrp {
-		padding: 0 15px !important;
+		padding: 0 !important;
 		margin: 0;
 	}
 	#rezgo-order-wrp .rezgo-cart-table-wrp table {
@@ -2751,218 +2747,207 @@ p.rezgo-ta-privacy, #rezgo-terms-panel>p.rezgo-ta-privacy {
 	top: -99999px;
 }
 
-/* RELATED PRODUCTS */
-#rezgo-panel-related-products .carousel-inner {
-	overflow: hidden;
-}
-#rezgo-panel-related-products .carousel-control {
-	display: block;
-	width: 45px;
-	height: 45px;
-  top: 50%;
-  margin-top: -22.5px;
-	cursor: pointer;
-	opacity: 1;
-	background-image: none !important;
-	background-color: transparent;
-}
-@media (max-width : 460px) {
-	#rezgo-panel-related-products .carousel-control {
-		top: auto;
-		margin-top: 0;
-		bottom: 0;
-	}
-}
-#rezgo-panel-related-products .carousel-control.left {
-  left: 0;
-}
-@media (max-width : 460px) {
-	#rezgo-panel-related-products .carousel-control.left {
-		right: 50%;
-		left: auto;
-		margin-right: 5px;
-	}
-}
-#rezgo-panel-related-products .carousel-control.right {
-  right: 0;
-}
-@media (max-width : 460px) {
-	#rezgo-panel-related-products .carousel-control.right {
-		left: 50%;
-		right: auto;
-		margin-left: 5px;
-	}
-}
-#rezgo-panel-related-products .carousel-control .wrp {
-	position: relative;
-  display: block;
-	width: 100%;
-	height: 100%;
-	background-color: #ddd;
-	background-image: none !important;
-	border: 0;
-	border-radius: 100%;
-}
-#rezgo-panel-related-products .carousel-control:hover .wrp {
-	background-image: none !important;
-	background-color: #1D86C8;
-	opacity: 1;
-	cursor: pointer;
-}
-#rezgo-panel-related-products .carousel-control:hover .glyphicon {
-	color: #fff;
-	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-#rezgo-panel-related-products .glyphicon {
-	display: block;
-	left: 50%;
-	top: 50%;
-	width: 30px;
-	height: 30px;
-	margin: -15px 0 0 -15px;
-	line-height: 25px;
-	font-size: 21px;
-	color: #fff;
-	text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-#rezgo-panel-related-products .rezgo-wrap-related-products {
-	display: block;
-	margin: 0 0 20px;
-	font-size: 0;
-}
-#rezgo-panel-related-products .rezgo-panel-body {
-	padding: 15px 0;
-}
-#rezgo-panel-related-products .item {
-	padding: 0 55px;
-	height: 100%;
-}
-#rezgo-panel-related-products .rezgo-carousel-disabled .item {
-	padding: 0;
-	margin: 0 -5px;
-}
-#rezgo-panel-related-products .rezgo-carousel-disabled .carousel-control {
+.rezgo-show-count {
 	display: none;
 }
-.rezgo-card-related-product {
-	display: inline-block;
-	position: relative;
-	vertical-align: top;
-	padding: 0 5px;
-	width: 33.33%;
-	height: 100%;
-}
-@media (max-width : 1150px) {
-	.rezgo-card-related-product {
-		width: 33.33% !important;
-	}
-}
-@media (max-width : 992px) {
-	.rezgo-card-related-product {
-		width: 50% !important;
-	}
-}
-@media (max-width : 768px) {
-	.rezgo-card-related-product {
-		width: 100% !important;
-		max-width: 375px;
-	}
 
-	#rezgo-panel-related-products .item {
-		text-align: center;
-	}
+.rezgo-date-memo,
+.rezgo-option-memo {
+	display: none;
 }
-@media (max-width : 460px) {
-	#rezgo-carousel-related-product {
-		padding-bottom: 60px;
-	}
-	#rezgo-panel-related-products > .row {
-		background: #fff;
-		margin-right: 0px;
-		margin-left: 0px;
-	}
+
+.rezgo-waiver-btn {
+	color:#FFFFFF;
+	font-size:17px;
+	font-weight:300;
+	text-transform: uppercase;
+	background-color: #CC0000;
 }
-.rezgo-card-related-product a {
+.rezgo-waiver-count .rezgo-waiver-btn {
+	padding: 6px 40px;
+	margin-top: 6px;
+}
+
+.rezgo-waiver-btn:hover,
+.rezgo-waiver-btn:focus {
+	color:#FFFFFF;
+  background-color: #AF0000;
+}
+#rezgo-waiver-scroll {
+	padding:8px 32px;
+	margin-left:20px;
+}
+
+.rezgo-receipt-pax td {
+	padding-top:20px;
+	vertical-align:bottom;
+}
+
+.rezgo-waiver-sign {
+	border-radius: 0;
+	padding: 3px 20px;
+	width:150px;
+}
+.rezgo-signed {
+	background-color:#3C763D;
+	border-radius: 0;
+	padding: 3px 20px;
+	width:150px;
+	color: #FFF;
+	text-transform: uppercase;
+	pointer-events: none;
+}
+.rezgo-signed-check {
+	display:inline-block;
+	color:#669900;
+	margin-left:8px;
+	font-size: 22px;
+	vertical-align: bottom;
+}
+.rezgo-waiver-count {
+	background-color:#FFF;
+	border:1px solid #336699;
+	border-radius: 0 0 6px 6px;
+	padding:10px 0 14px;
+	margin-bottom:15px;
+	text-align: center;
+	font-size:18px;
+	font-weight:300;
+}
+.rezgo-waiver-instructions {
+	font-size:15px;
+	font-weight:300;
+	color:#666;
+	margin-bottom: 25px;
+	/*letter-spacing: 0.05em;*/
+}
+.rezgo-waiver-modal-text {
+	font-size:15px;
+}
+.rezgo-waiver-order {
+	text-align:center;
+	margin-top:12px;
+}
+.rezgo-waiver-order a {
+	margin-top:4px;
+}
+
+/* Waiver page */
+#rezgo-waiver-heading {
+	padding-left:0;
+}
+#rezgo-waiver-form #signature-pad {
 	display: block;
-	height: 100%;
-	padding: 0;
-	background-color: #eee;
-	text-decoration: none;
-}
-.rezgo-card-related-product a:hover {
-	background-color: #e5e5e5;
-}
-.rezgo-card-related-product .rezgo-related-thb {
-	display: block;
-	background-color: #000;
-	padding-top: 56.25%;
-	background-size: cover;
-	background-position: center;
-}
-.rezgo-card-related-product .rezgo-related-txt {
-	display: block;
-  padding: 20px;
-	color: #1D86C8;
-}
-.rezgo-card-related-product .rezgo-related-title {
-	display: block;
-  color: inherit;
-	font-size: 18px;
+	padding: 15px;
 	margin: 0;
-	
-	font-weight: 400;
-}
-.rezgo-card-related-product .rezgo-related-price {
-	display: block;
-	margin: 20px 0 0;
-	padding: 0;
-	text-decoration: none;
-	text-transform: inherit;
 	line-height: 20px;
-	text-align: right;
+	text-align: center;
 }
-.rezgo-card-related-product .rezgo-related-price small {
-	color: #1D86C8;
-	font-weight:700;
-	font-size: 10px;
-}
-.rezgo-card-related-product .rezgo-related-price strong {
-	color: #cc3300;
-	font-size: 16px;
-}
-.rezgo-card-related-product .rezgo-card-inner-container {
-	display: block;
+#rezgo-waiver-form #signature-pad canvas {
 	position: relative;
-	height: 100%;
-	overflow: hidden;
+	display: block;
+	left: auto;
+	right: auto;
+	bottom: auto;
+	top: auto;
+	width: 100%;
+	height: 400px;
+	background-color: #FFF;
+	border: 1px solid #CCC;
+	margin-bottom: 30px;
 }
-#rezgo-order-wrp #rezgo-panel-related-products .rezgo-form-group {
-	padding: 0 15px;
+#rezgo-waiver-form #signature-area img {
+	display: inline-block;
+	margin: 0 20px 20px;
+	max-height: 80px
 }
-#rezgo-order-wrp .rezgo-card-related-product {
-	width: 25%;
+.rezgo-waiver-choose {
+	font-size:18px;
 }
-#rezgo-order-wrp #rezgo-panel-related-products {
-	margin: 40px 0 10px;
-	padding: 0;
-	border: 0;
+
+.rezgo-waiver-error {
+	font-size: 90%;
+	color: #a94442;
 }
-#rezgo-order-wrp .rezgo-label-related-product {
-	margin-bottom: 15px;
+span[for="pax_birthdate"] {
+	font-size: 90%;
+	color: #a94442;
 }
-@media (max-width : 460px) {
-	#rezgo-order-wrp .rezgo-label-related-product {
-		text-align: center;
-	}
+.rezgo-waiver-label-error {
+	color: #a94442;
 }
-#rezgo-order-wrp .rezgo-wrap-related-product {
-	padding: 0 0 15px;
+#rezgo-waiver-success-print,
+#rezgo-waiver-warn-print {
+	font-size:16px;
+	font-weight:bold;
+	margin-bottom: 10px;
 }
-#rezgo-order-promo-code-wrp form {
-	border-top: 1px solid #ddd;
-	padding: 15px 0;
-	margin: 0;
+#rezgo-waiver-warn-print {
+	color:#990000;
 }
+#rezgo-waiver-print {
+	padding:0;
+}
+
+#booking_pax_list .badge {
+	border-radius: 6px;
+	text-transform: uppercase;
+}
+#booking_pax_list .pax-sign {
+	background-color:#003366;
+	padding: 8px 12px;
+	font-weight: 300;
+}
+#booking_pax_list .pax-check {
+	background-color: transparent;
+	padding: 8px 1px;
+	color: #3C763D;
+	font-weight: bold;
+	font-size: 14px;
+}
+.booking_pax_sign.disabled {
+	pointer-events:none;
+	color:#555;
+}
+
+#booking_pax_list .list-group-item {
+	padding: 12px 15px;
+}
+#booking_pax_list .list-group-item:last-child {
+	padding-bottom: 14px;
+}
+#booking_pax_list a.list-group-item:focus {
+	border:1px solid #DDD;
+}
+
+#rezgo-waiver-share {
+	float:right;
+	padding-top: 8px;
+}
+#rezgo-waiver-share a {
+	text-decoration:none;
+}
+#rezgo-waiver-share .popover-content {
+	font-size: 18px;
+	white-space: nowrap;
+	color:#1D86C8;
+}
+#rezgo-waiver-share .popover {
+	max-width: 310px !important;
+}
+#rezgo-waiver-share .popover.left {
+	margin-left: -20px;
+}
+#ticket-guardian-help-block {
+	font-size: .9em !important;
+	display: block;
+	margin-top: 5px;
+	margin-bottom: 10px;
+	color: #737373;
+	text-align: center;
+}
+
+/*   end per pax additions */
 
 /* xxs-size container, for phone-sized interfaces */
 @media (max-width: 460px) {

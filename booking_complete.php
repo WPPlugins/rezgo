@@ -30,13 +30,6 @@
 
 <?php if (strlen($trans_num) == 16): ?>
 	<?php echo $site->getTemplate('booking_order'); ?>
-
-	<?php $ga_add_transacton = "ga('ecommerce:addTransaction', {
-		'id': '$trans_num',
-		'affiliation': '$c',
-		'revenue': '$cart_total',
-		'currency': '".$site->getBookingCurrency()."'
-	});"; ?>
 <?php else: ?>
 	<?php echo $site->getTemplate('booking_complete'); ?>
 <?php endif; ?>

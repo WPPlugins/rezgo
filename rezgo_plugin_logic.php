@@ -10,7 +10,7 @@ function rezgo_iframe($args) {
 	}
 
 	// account for subdirectory installs
-	if (REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
+	if (strpos(REZGO_WP_DIR, $_SERVER['HTTP_HOST']) !== FALSE && REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
 		$wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
 	}
 
@@ -147,7 +147,10 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 		=> 'index.php?pagename=$matches[1]&mode=gift_card_print&card=$matches[2]',
 
 		'(.+?)/gift-not-found/?$'
-		=> 'index.php?pagename=$matches[1]&mode=gift_card_not_found'
+		=> 'index.php?pagename=$matches[1]&mode=gift_card_not_found',
+
+		'(.+?)/modal/?$'
+		=> 'index.php?mode=modal'
 	);
 
 	$wp_rewrite->rules = $new_rules + $wp_rewrite->rules;

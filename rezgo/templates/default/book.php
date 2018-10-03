@@ -47,6 +47,8 @@
 			highlight: function(element) {
 				if ($(element).attr("type") == "checkbox") {
 					$(element).closest('.rezgo-form-checkbox').addClass('has-error');
+				} else if ($(element).attr("name")=="waiver") {
+					$(element).parent().find('.error').show();
 				} else {
 					$(element).closest('.rezgo-form-input').addClass('has-error');
 				}
@@ -65,8 +67,9 @@
 			focusInvalid: false,
 			errorElement: 'span',
 			errorClass: 'help-block',
+			//ignore: ":hidden:not(#tour_tg_insurance_coverage, .chosen-select)",
 			errorPlacement: function(error, element) {
-				if ($(element).attr("name") == "name" || $(element).attr("name") == "pan" || $(element).attr("name") == "cvv") {
+				if ($(element).attr("name") == "name" || $(element).attr("name") == "pan" || $(element).attr("name") == "cvv" || $(element).attr("name") == "waiver") {
 					error.hide();
 				} else if ($(element).attr("name") == "agree_terms") {
 					error.insertAfter(element.parent());
@@ -861,6 +864,71 @@
 									</div>
 								</div>
 							<?php } ?>
+              
+              
+
+							<!-- WAIVER -->
+							<? if(!$site->isVendor()) { ?>
+								<?
+								$waiver = 0;
+								$waiver_ids = '';
+								foreach($cart as $item) {
+									if((int) $item->waiver === 1 && (int) $item->waiver['type'] === 0) {
+										$waiver++;
+										$waiver_ids .= $item->uid.',';
+									}
+								}
+								?>
+
+								<? if($waiver >= 1) { ?>
+									<div id="rezgo-waiver-use">
+										<div id="rezgo-waiver" class="row rezgo-form-group rezgo-booking">
+											<div class="col-xs-12">
+												<h3 class="text-info"><span>Waiver</span></h3>
+
+												<div class="row">
+													<div id="rezgo-waiver-info" class="col-xs-12">
+														<div class="msg intro">
+															<span>You must read and sign the liability waiver to complete this order.</span>
+														</div>
+
+														<div class="msg success" style="display:none">
+															<i class="fa fa-check" aria-hidden="true"></i>
+															<span>Thank you for signing the waiver.</span>
+														</div>
+
+														<div class="msg error" style="display:none">
+															<i class="fa fa-times" aria-hidden="true"></i>
+															<span>Waiver signature is required.</span>
+														</div>
+													</div>
+
+													<div class="col-md-6">
+														<button id="rezgo-waiver-show" class="btn rezgo-btn-default btn-lg btn-block" type="button" data-ids="<?php echo rtrim($waiver_ids,',');?>">
+															<span><i class="fa fa-pencil-square-o"></i>&nbsp;<span>read and sign waiver</span></span>
+														</button>
+													</div>
+
+													<div id="rezgo-waiver-signature" class="col-md-6">
+														<div class="row">
+															<div class="col-xs-12">
+																<img class="signature" style="display:none">
+															</div>
+														</div>
+													</div>
+
+													<input id="rezgo-waiver-input" name="waiver" type="text" value="" required />
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<hr>
+								<? } ?>
+							<? } ?>
+
+              
+              
 
 							<hr>
 
@@ -1127,7 +1195,7 @@
 		// Change the modal dialog box or pass the user to the receipt depending on the response
 		function show_response()	{
 			response = response.trim();
-
+			
 			if (response != '1') {
 				$('#rezgo-complete-booking').val('Complete Booking');
 				$('#rezgo-complete-booking').removeAttr('disabled');
@@ -1147,7 +1215,7 @@
 				var title = 'Booking Error';
 				var body = 'Sorry, you must have a credit card attached to your Rezgo Account in order to complete a booking.<br><br>Please go to "Settings &gt; Rezgo Account" to attach a credit card.<br />';
 			} else if (response == '6') {
-				// this error should only come up in preview mode without a valid payment method set
+				// this error is returned when expected total does not match actual total
 				var title = 'Booking Error';
 				var body = 'Sorry, a price on an item you are booking has changed. Please return to the shopping cart and try again.<br />';
 			} else {
@@ -1164,6 +1232,7 @@
 				} else {
 					// send the user to the receipt page
 					top.location.replace("<?php echo $site->base; ?>/complete/" + response);
+					//$('#rezgo-book-message-body').html('WOOOT!!');
 					return true; // stop the html replace
 				}
 			}
@@ -1293,6 +1362,7 @@
 						// not a credit card payment (or $0) and everything checked out, submit via ajaxSubmit (jquery.form.js)
 						$('#book').ajaxSubmit({
 							url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=book_ajax',
+							//method: 'POST',
 							data: {
 								debug: <?php echo (DEBUG) ? 1 : 0 ?>, // set to 0 on prod 
 								rezgoAction: 'book',	
@@ -1668,5 +1738,49 @@
 		$('.rezgo-payment-method').on('click',function(){
 			toggleCard();
 		});
+	
+		// WAIVER
+		function receiveMessage(e) {
+			// Update the div element to display the message.
+			if(e.data.type && e.data.type=='modal' && e.data.mode=='order_waiver') {
+	
+				var
+				waiverInfo = document.getElementById('rezgo-waiver-info'),
+				waiverSignature = document.getElementById('rezgo-waiver-signature'),
+				waiverInput = document.getElementById('rezgo-waiver-input'),
+				waiverIntro = waiverInfo.getElementsByClassName('intro')[0],
+				waiverSuccess = waiverInfo.getElementsByClassName('success')[0],
+				waiverError = waiverInfo.getElementsByClassName('error')[0],
+				signature = waiverSignature.getElementsByClassName('signature')[0];
+	
+				signature.src = e.data.sig;
+	
+				signature.style.display = 'inline-block';
+				waiverIntro.style.display = 'none';
+				waiverSuccess.style.display = 'inline-block';
+				waiverError.style.display = 'none';
+				waiverInput.value = e.data.sig;
+	
+				window.top.$('#rezgo-modal').modal('toggle');
+	
+			}
+		}
+	
+		$('#rezgo-waiver-show').click(function(){
+			var
+			rezgoModalTitle = 'Sign Waiver',
+			ids = $(this).data('ids'),
+			query = '<?php echo home_url() . $site->base; ?>?rezgo=1&mode=modal&type=order&sec=1&ids=' + ids + '&title=' + rezgoModalTitle;
+	
+			//window.top.$('#rezgo-modal-loader').css({'display':'block'});
+			window.top.$('#rezgo-modal-iframe').attr('src', query).attr('height', '500px');
+			window.top.$('#rezgo-modal-title').html(rezgoModalTitle);
+			window.top.$('#rezgo-modal').modal();
+		});
+	
+		window.onload = function() {
+			window.addEventListener('message', receiveMessage);
+		}
+		
 	});
 </script>

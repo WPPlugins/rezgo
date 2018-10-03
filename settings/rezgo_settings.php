@@ -1,5 +1,6 @@
 <?php
-function rezgo_register_settings(){
+
+function rezgo_register_settings() {
 	register_setting('rezgo_options', 'rezgo_cid');
 	register_setting('rezgo_options', 'rezgo_api_key');
 	register_setting('rezgo_options', 'rezgo_version');
@@ -22,18 +23,19 @@ function rezgo_register_settings(){
 
 	if (!get_option('rezgo_version')) {
 		add_option('rezgo_version', REZGO_PLUGIN_VERSION);
-
 		update_option('rezgo_template', 'default');
 	} else {
 		update_option('rezgo_version', REZGO_PLUGIN_VERSION);
 	}
 }
-function rezgo_plugin_menu(){
+
+function rezgo_plugin_menu() {
 	$icon = rezgo_embed_settings_image('icon.png');
 	$menu_page = add_menu_page('Rezgo Settings', 'Rezgo', 'manage_options', 'rezgo-settings', 'rezgo_plugin_settings', $icon);
 	add_action('admin_print_styles-' . $menu_page, 'rezgo_plugin_admin_styles');
 }
-function rezgo_ajax(){
+
+function rezgo_ajax() {
 	global $site;
 
 	$site = new RezgoSite();
@@ -58,11 +60,13 @@ function rezgo_ajax(){
 
 	die();
 }
+
 function rezgo_query_vars($query_vars){
 	$query_vars[] = 'rezgo';
 
 	return $query_vars;
 }
+
 function rezgo_parse_request($items){
 	if (array_key_exists('rezgo', $items->query_vars)) {
 		rezgo_plugin_scripts_and_styles();
@@ -72,7 +76,8 @@ function rezgo_parse_request($items){
 		die();
 	}
 }
-function rezgo_plugin_scripts_and_styles(){
+
+function rezgo_plugin_scripts_and_styles() {
 	global $wp_styles;
 
 	$path = ((REZGO_CUSTOM_TEMPLATE_USE) ? content_url() : plugins_url().'/rezgo') . '/rezgo/templates/' . REZGO_TEMPLATE . '/';
@@ -87,16 +92,25 @@ function rezgo_plugin_scripts_and_styles(){
 	$jsCalendar = $path.'js/responsive-calendar.min.js';
 	$jsBarcode = $path.'js/JsBarcode.all.min.js';
 	$jsIntlTelInput = $path.'js/intlTelInput/intlTelInput.min.js';
+	//$jsBirthday = $path.'js/bootstrap-birthday.js';
+	$jsSig = $path.'js/signature_pad.min.js';
+	$jsSigBlank = $path.'js/signature_pad_remove_blank.js';
 
 	// CSS FILES
 	$cssBootstrap = $path.'css/bootstrap.min.css';
 	$cssFontAwesome = $path.'css/font-awesome.min.css';
 	$cssRezgo = $path.'css/rezgo.css';
+	$cssModal = $path.'css/rezgo-modal.css';
+	$cssBootModal = $path.'css/bootstrap-modal.css';
+	$cssSignature = $path.'css/signature-pad.css';
 	$cssCalendar = $path.'css/responsive-calendar.css';
 	$cssCalendarRezgo = $path.'css/responsive-calendar.rezgo.css';
 	$cssIntlTelInput = $path.'css/intlTelInput.css';
 
 	// ENQUEUES
+	wp_enqueue_style( 'css-modal', $cssModal);
+	wp_enqueue_style( 'css-bootmodal', $cssBootModal);
+		
 	wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
 	wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
 
@@ -142,19 +156,35 @@ function rezgo_plugin_scripts_and_styles(){
 	if ($_REQUEST['mode'] == 'page_book') {
 		wp_enqueue_script( 'js-IntlTelInput', $jsIntlTelInput);
 		wp_enqueue_style( 'css-IntlTelInput', $cssIntlTelInput);
+		wp_enqueue_style( 'css-modal', $cssModal);
+		wp_enqueue_style( 'css-bootmodal', $cssBootModal);
+	}
+
+	if ($_REQUEST['mode'] == 'modal') {
+		wp_enqueue_script( 'js-form', $jsJqueryForm);
+		wp_enqueue_script( 'js-validate', $jsJqueryValidate);
+		//wp_enqueue_script( 'js-birthday', $jsBirthday);
+		wp_enqueue_script( 'js-signature', $jsSig);
+		wp_enqueue_script( 'js-signature-blank', $jsSigBlank);
+		wp_enqueue_style( 'css-modal', $cssModal);
+		wp_enqueue_style( 'css-bootmodal', $cssBootModal);
+		wp_enqueue_style( 'css-signature', $cssSignature);
 	}
 	
 }
-function rezgo_plugin_admin_styles(){
+
+function rezgo_plugin_admin_styles() {
 	wp_enqueue_style('rezgo_settings_css');
 	wp_enqueue_script('rezgo_settings_js');
 }
+
 function rezgo_plugin_settings_link($links){
 	$settings_link = '<a href="admin.php?page=rezgo-settings">Settings</a>';
 	array_unshift($links, $settings_link);
 	return $links;
 }
-function rezgo_plugin_settings(){
+
+function rezgo_plugin_settings() {
 	if (!current_user_can('manage_options')) {
 		wp_die(__('You do not have sufficient permissions to access this page.'));
 	}
@@ -194,7 +224,8 @@ function rezgo_plugin_settings(){
 		)
 	);
 }
-function rezgo_plugin_settings_update(){
+
+function rezgo_plugin_settings_update() {
 	if (isset($_POST['rezgo_secure_url'])) {
 		$_POST['rezgo_secure_url'] = str_replace("http://", "", $_POST['rezgo_secure_url']);
 		$_POST['rezgo_secure_url'] = str_replace("https://", "", $_POST['rezgo_secure_url']);
@@ -234,6 +265,7 @@ function rezgo_plugin_settings_update(){
 	
 	return true;
 }
+
 function rezgo_check_dir($action, $dir){
 	// CHECK IF $DIR EXIST
 	if (file_exists($dir) && is_dir($dir)) {
@@ -258,6 +290,7 @@ function rezgo_check_dir($action, $dir){
 		return 0;
 	}
 }
+
 function rezgo_recurse_copy($src, $dst){
 	$dir = opendir($src);
 
@@ -267,8 +300,7 @@ function rezgo_recurse_copy($src, $dst){
 		if (($file != '.') && ($file != '..')) { 
 			if (is_dir($src . '/' . $file)) { 
 				rezgo_recurse_copy($src . '/' . $file,$dst . '/' . $file); 
-			}
-			else { 
+			} else { 
 				copy($src . '/' . $file,$dst . '/' . $file); 
 			}
 		}
@@ -276,6 +308,7 @@ function rezgo_recurse_copy($src, $dst){
 
 	closedir($dir); 
 }
+
 function rezgo_copy_templates($tmp){
 	foreach($tmp as $v){
 		$basename = basename($v);
@@ -289,7 +322,8 @@ function rezgo_copy_templates($tmp){
 		}
 	}
 }
-function rezgo_use_cus_tmp(){
+
+function rezgo_use_cus_tmp() {
 	$msg = array();
 
 	$status = 1;
@@ -298,8 +332,10 @@ function rezgo_use_cus_tmp(){
 
 	// Check if /wp-content/rezgo/templates/ dir exists..
 	if(file_exists(REZGO_CUSTOM_TEMPLATES) && is_dir(REZGO_CUSTOM_TEMPLATES)) {
+		
 		// if empty /wp-content/rezgo/templates/
 		if (!rezgo_check_dir('subdir', REZGO_CUSTOM_TEMPLATES)) {
+			
 			// copy all templates from REZGO_DEFAULT_TEMPLATES to REZGO_CUSTOM_TEMPLATES
 			$dir = rezgo_check_dir('subdir', REZGO_DEFAULT_TEMPLATES);
 
@@ -308,29 +344,32 @@ function rezgo_use_cus_tmp(){
 			rezgo_copy_templates($dir);
 
 			$msg[] = 'New custom templates created in <em>‘/wp-content/rezgo/templates’</em>';
+			
 		}
-	} 
-
-	else {
+		
+	} else {
+		
 		if(rezgo_check_dir('write', WP_CONTENT_DIR)) {
+			
 			if(mkdir(WP_CONTENT_DIR.'/rezgo', 0755, true) && mkdir(REZGO_CUSTOM_TEMPLATES, 0755, true)) {
+				
 				$tmp = rezgo_check_dir('subdir', REZGO_DEFAULT_TEMPLATES);
 
 				rezgo_copy_templates($tmp);
 
 				$msg[] = 'New custom templates created in <em>‘/wp-content/rezgo/templates’</em>';
-			} 
-
-			else {
+				
+			} else {
+				
 				$msg[] = 'Plugin failed creating custom template. Custom templates should be moved into new location <em>‘/wp-content/rezgo/templates/’</em>';
 
 				$status = 0;
 			}
-		} 
-
-		else {
+			
+		} else {
 			$status = 0;
 		}
+		
 	}
 
 	umask($old_umask);
@@ -343,14 +382,16 @@ function rezgo_use_cus_tmp(){
 
 	echo json_encode($res);
 }
-function rezgo_use_def_tmp(){
+
+function rezgo_use_def_tmp() {
 	update_option('rezgo_custom_template_use', 0);
 
 	update_option('rezgo_template', 'default');
 
 	echo json_encode(array('status'=>1,'msg'=>null));
 }
-function rezgo_set_tmp(){
+
+function rezgo_set_tmp() {
 	$status = 1;
 	$msg = array();
 
@@ -371,7 +412,8 @@ function rezgo_set_tmp(){
 
 	echo json_encode(array('status'=>$status,'msg'=>$msg));
 }
-function rezgo_get_tmp($json){
+
+function rezgo_get_tmp() {
 	$res = array('default');
 
 	if (!ini_get('safe_mode') && !ini_get('open_basedir')) {
@@ -384,11 +426,8 @@ function rezgo_get_tmp($json){
 
 	if ($_POST['type']=='json') {
 		echo json_encode($res);
-
 		exit;
-	} 
-
-	else {
+	} else {
 		return $res;
 	}
 }

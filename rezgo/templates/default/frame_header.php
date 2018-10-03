@@ -38,9 +38,3 @@
 </head>
 
 <body>
-<?php if ($preview_mode) { ?>
-	<div class="rezgo-preview-mode">
-		<i class="fa fa-eye"></i>
-		<span> you are in preview mode</span>
-	</div>
-<?php } ?>
