@@ -868,8 +868,8 @@
               
 
 							<!-- WAIVER -->
-							<? if(!$site->isVendor()) { ?>
-								<?
+							<?php if(!$site->isVendor()) { ?>
+								<?php
 								$waiver = 0;
 								$waiver_ids = '';
 								foreach($cart as $item) {
@@ -880,7 +880,7 @@
 								}
 								?>
 
-								<? if($waiver >= 1) { ?>
+								<?php if($waiver >= 1) { ?>
 									<div id="rezgo-waiver-use">
 										<div id="rezgo-waiver" class="row rezgo-form-group rezgo-booking">
 											<div class="col-xs-12">
@@ -924,11 +924,8 @@
 									</div>
 
 									<hr>
-								<? } ?>
-							<? } ?>
-
-              
-              
+								<?php } ?>
+							<?php } ?>              
 
 							<hr>
 
