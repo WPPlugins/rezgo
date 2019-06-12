@@ -186,14 +186,37 @@
 							<td class="rezgo-td-data"><?php echo $booking->trigger_code; ?></td>
 						</tr>
 						<?php } ?>
+
+						<?php if($site->exists($booking->refid)) { ?>
+							<tr id="rezgo-order-refid">
+								<td class="rezgo-td-label">Ref<span class="hidden-xs">erral</span>&nbsp;ID</td>
+								<td class="rezgo-td-data"><?php echo $booking->refid; ?></td>
+							</tr>
+						<?php } ?>
 					</table>
 
 					<a href="<?php echo $site->base; ?>/complete/<?php echo $site->encode($booking->trans_num); ?>" class="btn btn-lg rezgo-btn-default btn-block">View Details</a> 
 
-					<div class="clearfix">&nbsp;</div>
+					<?php $domain = "https://".$site->getDomain(); ?>
+
+					<?php if( $booking->waiver == '2' ) {  ?>
+             
+             <?php echo '<div class="rezgo-waiver-order">';
+                $pax_signed = $pax_count = 0;
+                foreach ($site->getBookingPassengers() as $passenger ) { 
+                  if ($passenger->signed) $pax_signed++;
+                  $pax_count++;
+                }
+                echo '<span>' . $pax_signed . ' of ' . $pax_count . ' passengers have signed waivers.</span>';
+                if ($pax_signed != $pax_count) { // hide if all waivers signed
+                  echo '&nbsp;<a href="'.$domain.'.rezgo.com/waiver/'.$site->waiver_encode($booking->trans_num).'" class="btn btn-lg rezgo-waiver-btn btn-block"><span><i class="fa fa-pencil-square-o"></i>&nbsp;Sign waivers</span></a>';
+                }
+							echo '</div>';
+              ?>
+          <?php } ?> 
 
 					<?php if ($booking->status == 1 OR $booking->status == 4) { ?>
-						<?php $domain = $site->getDomain(); ?>
+							
 
 						<a href="<?php echo $site->base; ?>/tickets/<?php echo $site->encode($booking->trans_num); ?>" class="btn btn-lg rezgo-btn-print-voucher btn-block" target="_blank">Print <?php echo ((string) $booking->ticket_type == 'ticket') ? 'Tickets' : 'Voucher'; ?></a>
 					<?php } ?>
@@ -225,29 +248,55 @@
 						<?php endforeach; ?>
 
 						<tr>
-							<td colspan="3" class="text-right"><strong>Sub-total</strong></td>
+							<td colspan="3" class="text-right"><strong>Subtotal</strong></td>
 							<td class="text-right"><?php echo $site->formatCurrency($booking->sub_total); ?></td>
 						</tr>
 
 						<?php foreach ($site->getBookingLineItems() as $line) { ?>
 							<?php unset($label_add); ?>
 
-							<?php if ($site->exists($line->percent) || $site->exists($line->multi)) {
-									$label_add = ' (';
-									
-									if ($site->exists($line->percent)) {
-										$label_add .= $line->percent.'%';
-									}
+							<?php if($site->exists($line->percent) || $site->exists($line->multi)) {
+										$label_add = ' (';
 
-									if ($site->exists($line->multi)) {
-										if (!$site->exists($line->percent)) {
-											$label_add .= $site->formatCurrency($line->multi);
+										if($site->exists($line->percent)) $label_add .= $line->percent.'%';
+
+										if($site->exists($line->multi)) {
+											if(!$site->exists($line->percent)) $label_add .= $site->formatCurrency($line->multi);
+
+											if($site->exists($line->meta)) {
+												
+												$pax_totals = array(
+													'adult_num' => 'price_adult', 
+													'child_num' => 'price_child', 
+													'senior_num' => 'price_senior', 
+													'price4_num' => 'price4', 
+													'price5_num' => 'price5', 
+													'price6_num' => 'price6', 
+													'price7_num' => 'price7', 
+													'price8_num' => 'price8', 
+													'price9_num' => 'price9'
+												);
+												
+												$line_pax = 0;
+												foreach ($pax_totals as $p_num => $p_rate) {
+													
+													if ( (int) $booking->{$p_num} > 0 && ((float) $booking->price_range->date->{$p_rate} > (float) $line->meta)) {
+														$line_pax += (int) $booking->{$p_num};
+													}
+													
+												}
+												
+												$label_add .= ' x '.$line_pax;
+												
+											} else {
+												
+												$label_add .= ' x '.$booking->pax;
+												
+											}
+
 										}
 
-										$label_add .= ' x '.$booking->pax;
-									}
-
-									$label_add .= ')';
+										$label_add .= ')';	
 								} ?>
 
 							<?php if ($site->exists($line->amount)) { ?>
@@ -345,12 +394,12 @@
 				<table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
 					<tr>
 						<td class="rezgo-td-label">Total&nbsp;Order:</td>
-						<td class="rezgo-td-data"><strong><?php echo $site->formatCurrency($cart_total); ?></strong></td>
+						<td class="rezgo-td-data"><?php echo $site->formatCurrency($cart_total); ?></td>
 					</tr>
 
 					<tr>
 						<td class="rezgo-td-label">Total&nbsp;Owing:</td>
-						<td class="rezgo-td-data"><strong><?php echo $site->formatCurrency($cart_owing); ?></strong></td>
+						<td class="rezgo-td-data"><?php echo $site->formatCurrency($cart_owing); ?></td>
 					</tr>
 
 					<?php if ($cart_total > 0) { ?>

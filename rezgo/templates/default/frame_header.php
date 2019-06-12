@@ -23,6 +23,7 @@
 	<link rel="canonical" href="<?php echo $canonical; ?>" />
 	<title><?php echo sanitize_text_field($_REQUEST['page_title']); ?></title>
 	<style>body { overflow:hidden; }</style>
+	
 
 	<?php
 	rezgo_plugin_scripts_and_styles();

@@ -13,7 +13,7 @@
 		<?php } else { ?>
 			<?php foreach ($cart as $order) {
 				$site->readItem($order);
-				$this_order_total += (float) $order->sub_total;
+				$this_order_total += (float) $order->overall_total;
 			} ?>
 
 			<div id="rezgo-cart-list" class="order-spacer">

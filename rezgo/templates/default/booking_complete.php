@@ -19,7 +19,7 @@
 			<?php $site->sendTo($site->base."/booking-not-found:".sanitize_text_field($_REQUEST['trans_num'])); ?>
 		<?php } ?>
 
-		<?php foreach ($site->getBookings('q='.$trans_num) as $booking) { ?>
+		<?php foreach ($site->getBookings('q='.$trans_num.'&a=forms') as $booking) { ?>
 			<?php $item = $site->getTours('t=uid&q='.$booking->item_id, 0); ?>
 
 			<?php $site->readItem($booking); ?>
@@ -122,15 +122,54 @@
 						<span>&nbsp;Print Receipt</span>
 					</button>
 
-					<?php if ($booking->status == 1 || $booking->status == 4) { ?>
+					<?php if (
+								($booking->status == 1 || $booking->status == 4) && 
+								(($booking->availability_type == 'date' && (int) $booking->date > strtotime('yesterday')) || 
+								($booking->availability_type == 'open' && $booking->checkin_state == 0))) { ?>
 						<a href="<?php echo $site->base; ?>/tickets/<?php echo $site->encode($booking->trans_num); ?>" class="btn btn-lg rezgo-btn-print-voucher" target="_blank">
 							<i class="fa fa-print fa-lg"></i>
 							<span>Print </span>
 							<span><?php echo ((string) $booking->ticket_type == 'ticket') ? 'Tickets' : 'Voucher'; ?></span>
 						</a>
 					<?php } ?>
+
+					<?php
+						if($site->isVendor()) { 
+							$supplier = $site->getCompanyDetails($booking->cid);
+							$show_reviews = $supplier->reviews;
+						} else {
+							$show_reviews = $company->reviews;
+						}
+          			?>
+
+					<?php if	( 
+								($booking->status != 3) && 
+								$show_reviews == 1 && 
+								!$booking->reviewed && 
+								$booking->com != '' && 
+								(((string) $booking->date != 'open' && $booking->date < strtotime('yesterday')) || 
+								(int) $booking->checkin_state > 0 )) { ?>
+						<!-- <button class="btn btn-lg rezgo-btn-leave-review" onclick="window.top.location.href='<?php echo $site->base?>/reviews/<?php echo $site->waiver_encode($trans_num); ?>'"><i class="fa fa-star-o fa-lg"></i>&nbsp;Leave a Review</button> -->
+					<?php } ?>
+
 				</div>
 			</div>
+<?php $domain = "https://".$site->getDomain(); ?>
+			<?php if( $booking->waiver == '2' ) {  ?>
+		        <div class="row rezgo-waiver-count">
+							<?php 
+		            $pax_signed = $pax_count = 0;
+		            foreach ($site->getBookingPassengers() as $passenger ) { 
+		              if ($passenger->signed) $pax_signed++;
+		              $pax_count++;
+		            }
+		            echo '<span><span id="pax-signed">' . $pax_signed . '</span> of ' . $pax_count . ' passengers have signed waivers.</span><br />';
+								if ($pax_signed != $pax_count) { // hide if all waivers signed
+									echo '&nbsp;<a href="'.$domain.'.rezgo.com/waiver/'.$site->waiver_encode($booking->trans_num).'" class="btn btn-lg rezgo-waiver-btn"><span><i class="fa fa-pencil-square-o"></i>&nbsp;Sign waivers</span></a>';
+								}
+		          ?>
+		        </div>
+		    <?php } ?> 
 
 			<div class="row rezgo-form-group rezgo-confirmation-detail">
 				<div class="col-sm-12">
@@ -182,30 +221,56 @@
 						<?php } ?>
 
 							<tr>
-								<td colspan="3" class="text-right"><strong>Sub-total</strong></td>
+								<td colspan="3" class="text-right"><strong>Subtotal</strong></td>
 								<td class="text-right"><?php echo $site->formatCurrency($booking->sub_total); ?></td>
 							</tr>
 
 						<?php foreach ($site->getBookingLineItems() as $line) { ?>
 							<?php unset($label_add); ?>
 
-							<?php if ($site->exists($line->percent) || $site->exists($line->multi)) {
-								$label_add = ' (';
+							<?php if($site->exists($line->percent) || $site->exists($line->multi)) {
+										$label_add = ' (';
 
-								if ($site->exists($line->percent)) {
-									$label_add .= $line->percent.'%';
-								}
+										if($site->exists($line->percent)) $label_add .= $line->percent.'%';
 
-								if ($site->exists($line->multi)) {
-									if (!$site->exists($line->percent)) {
-										$label_add .= $site->formatCurrency($line->multi);
-									}
+										if($site->exists($line->multi)) {
+											if(!$site->exists($line->percent)) $label_add .= $site->formatCurrency($line->multi);
 
-									$label_add .= ' x '.$booking->pax;
-								}
+											if($site->exists($line->meta)) {
+												
+												$pax_totals = array(
+													'adult_num' => 'price_adult', 
+													'child_num' => 'price_child', 
+													'senior_num' => 'price_senior', 
+													'price4_num' => 'price4', 
+													'price5_num' => 'price5', 
+													'price6_num' => 'price6', 
+													'price7_num' => 'price7', 
+													'price8_num' => 'price8', 
+													'price9_num' => 'price9'
+												);
+												
+												$line_pax = 0;
+												foreach ($pax_totals as $p_num => $p_rate) {
+													
+													if ( (int) $booking->{$p_num} > 0 && ((float) $booking->price_range->date->{$p_rate} > (float) $line->meta)) {
+														$line_pax += (int) $booking->{$p_num};
+													}
+													
+												}
+												
+												$label_add .= ' x '.$line_pax;
+												
+											} else {
+												
+												$label_add .= ' x '.$booking->pax;
+												
+											}
 
-								$label_add .= ')';
-							} ?>
+										}
+
+										$label_add .= ')';	
+								} ?>
 
 							<?php if ($site->exists($line->amount)) { ?>
 								<tr>
@@ -297,50 +362,146 @@
 							</tr>
 						<?php } ?>
 
+						<?php if ((string) $item->duration != '') { ?>
 						<tr id="rezgo-receipt-duration">
 							<td class="rezgo-td-label">Duration:</td>
 							<td class="rezgo-td-data"><?php echo $item->duration; ?></td>
 						</tr>
+						<?php } ?>
 
-						<tr id="rezgo-receipt-location">
-							<td class="rezgo-td-label">Location:</td>
-							<td class="rezgo-td-data">
-								<?php
-								if ($item->location_name != '') {
-									echo $item->location_name . ', ' . $item->location_address;
-								} else {
-									unset($loc);
-									if ($site->exists($item->city)) $loc[] = $item->city;
-									if ($site->exists($item->state)) $loc[] = $item->state;
-									if ($site->exists($item->country)) $loc[] = $site->countryName($item->country);
-									if ($loc) echo implode(', ', $loc);
-								}
-								?>
-							</td>
-						</tr>
+						<?php if($item->location_name != '') {
+							$location = $item->location_name.', '.$item->location_address;
+						} else {
+							unset($loc);
+							if($site->exists($item->city)) $loc[] = $item->city;
+							if($site->exists($item->state)) $loc[] = $item->state;
+							if($site->exists($item->country)) $loc[] = $site->countryName($item->country);
+							if($loc) $location = implode(', ', $loc);	
+						}
 
-						<tr id="rezgo-receipt-pickup">
-							<td class="rezgo-td-label"><span>Pickup/Departure Information:</span></td>
-							<td class="rezgo-td-data"><?php echo $item->details->pick_up; ?></td>
-						</tr>
+						if (isset($location) && $location != '') { ?>
+							<tr id="rezgo-receipt-location">
+								<td class="rezgo-td-label">
+									<span>Location:</span>
+								</td>
+								<td class="rezgo-td-data"><?php echo $location; ?></td>
+							</tr>
+						<?php } ?>
 
-						<tr id="rezgo-receipt-dropoff">
-							<td class="rezgo-td-label">Dropoff/Return Information:</td>
-							<td class="rezgo-td-data"><?php echo $item->details->drop_off; ?></td>
-						</tr>
+						<?php if ((string) $item->details->pick_up != '') { ?>
+							<tr id="rezgo-receipt-pickup">
+								<td class="rezgo-td-label"><span>Pickup/Departure Information:</span></td>
+								<td class="rezgo-td-data"><?php echo $item->details->pick_up; ?></td>
+							</tr>
+						<?php } ?>
 
-						<tr id="rezgo-receipt-thingstobring">
-							<td class="rezgo-td-label">Things to bring:</td>
-							<td class="rezgo-td-data"><?php echo $item->details->bring; ?></td>
-						</tr>
+						<?php if ((string) $booking->pickup->name != '') { ?>
+            	<?php $pickup_detail = $site->getPickupItem((string) $booking->item_id, (int) $booking->pickup->id); ?>
+							<tr id="rezgo-receipt-pickup">
+								<td class="rezgo-td-label"><span>Pick Up Information:</span></td>
+								<td class="rezgo-td-data">
+									<?php echo $booking->pickup->name; ?> at <?php echo $booking->pickup->time; ?><br />
+                  
+                  <div class="row" style="margin: auto 0;">
+                  
+                  <?php if($site->exists($pickup_detail->lat) && $site->exists($pickup_detail->location_address)) {  ?>
+                  <a href="https://www.google.com/maps/place/<?php echo urlencode($pickup_detail->lat.','.$pickup_detail->lon); ?>" target="_blank"><i class="fa fa-map-marker"></i> <?php echo $pickup_detail->location_address; ?></a><br />
+                  <?php } ?>
+                  
+                  <?php
+									
+									if($site->exists($pickup_detail->lat && GOOGLE_API_KEY)) {  //  && !REZGO_CUSTOM_DOMAIN
+									
+										if(!$site->exists($pickup_detail->zoom)) { $map_zoom = 8; } else { $map_zoom = $pickup_detail->zoom; }
+										
+										if($pickup_detail->map_type != '') { 
+											$embed_type = strtolower($pickup_detail->map_type); 
+											if ( $embed_type == 'hybrid' ) { $embed_type = 'satellite'; }
+										} else { 
+											$embed_type = 'roadmap'; 
+										} 
+									
+										echo '
+										<div class="col-sm-12 rezgo-pickup-receipt-data">
+											<div class="rezgo-pickup-map" id="rezgo-pickup-map">
+												<iframe width="100%" height="372" frameborder="0" style="border:0;margin-bottom:0;margin-top:-105px;" src="https://www.google.com/maps/embed/v1/place?key='.GOOGLE_API_KEY.'&maptype='.$embed_type.'&q='.$pickup_detail->lat.','.$pickup_detail->lon.'&center='.$pickup_detail->lat.','.$pickup_detail->lon.'&zoom='.$map_zoom.'"></iframe>
+											</div>
+										</div>
+										';
+									
+									}
+									
+									if($pickup_detail->media) { 
+										
+										echo '
+										<div class="col-xs-12 rezgo-pickup-receipt-data">
+											<img src="'.$pickup_detail->media->image[0]->path.'" alt="'.$pickup_detail->media->image[0]->caption.'" style="max-width:100%;"> 
+											<div class="rezgo-pickup-caption">'.$pickup_detail->media->image[0]->caption.'</div>
+										</div>
+										';				
+									
+									}
+									
+									echo '
+										<div class="col-xs-12 rezgo-pickup-receipt-data">
+									';				
+									
+									if($pickup_detail->pick_up) {
+										echo '<label>Pick Up</label> '.$pickup_detail->pick_up.'';
+									}
+									
+									if($pickup_detail->drop_off) {
+										echo '<label>Drop Off</label> '.$pickup_detail->drop_off.'';
+									}	
+									
+									echo '
+										</div>
+									';	
+									
+									?>
+                  </div>
+                </td>
+							</tr>
+						<?php } ?>
 
-						<tr class="rezgo-receipt-itinerary">
-							<td colspan="2"><strong>Itinerary:</strong></td>
-						</tr>
+						<?php if ((string) $item->details->drop_off != '') { ?>
+							<tr id="rezgo-receipt-dropoff">
+								<td class="rezgo-td-label">Dropoff/Return Information:</td>
+								<td class="rezgo-td-data"><?php echo $item->details->drop_off; ?></td>
+							</tr>
+						<?php } ?>
 
-						<tr class="rezgo-receipt-itinerary">
-							<td colspan="2" class="rezgo-td-data"><?php echo $item->details->itinerary; ?></td>
-						</tr>
+						<?php if ((string) $item->checkin_time != '') { ?>
+							<tr id="rezgo-receipt-checkin-time">
+								<td class="rezgo-td-label"><span>Check-In Time:</span></td>
+								<td class="rezgo-td-data"><?php echo $item->checkin_time; ?></td>
+							</tr>
+						<?php } ?>
+						
+						<?php if ((string) $item->details->checkin != '') { ?>
+							<tr id="rezgo-receipt-checkin-instructions">
+								<td class="rezgo-td-label"><span>Check-In Instructions:</span></td>
+								<td class="rezgo-td-data"><?php echo $item->details->checkin; ?></td>
+							</tr>
+						<?php } ?>
+
+						<?php if ((string) $item->details->bring != '') { ?>
+							<tr id="rezgo-receipt-thingstobring">
+								<td class="rezgo-td-label">Things to bring:</td>
+								<td class="rezgo-td-data"><?php echo $item->details->bring; ?></td>
+							</tr>
+						<?php } ?>
+
+						<?php if ((string) $item->details->itinerary != '') { ?>
+							<tr class="rezgo-receipt-itinerary">
+								<td colspan="2"><strong>Itinerary:</strong></td>
+							</tr>
+
+
+							<tr class="rezgo-receipt-itinerary">
+								<td colspan="2" class="rezgo-td-data"><?php echo $item->details->itinerary; ?></td>
+							</tr>
+						<?php } ?>	
 					</table>
 				</div>
 			</div>
@@ -455,8 +616,15 @@
 								<td class="rezgo-td-data"><?php echo $booking->trigger_code; ?></td>
 							</tr>
 						<?php } ?>
-					</table>
 
+						<?php if($site->exists($booking->refid)) { ?>
+							<tr id="rezgo-order-refid">
+								<td class="rezgo-td-label">Ref<span class="hidden-xs">erral</span>&nbsp;ID</td>
+								<td class="rezgo-td-data"><?php echo $booking->refid; ?></td>
+							</tr>
+						<?php } ?>
+
+					</table>
 					<?php if (count($site->getBookingForms()) > 0 OR count($site->getBookingPassengers()) > 0) { ?>
 						<h4 id="rezgo-receipt-head-customer-info"><span>Customer Information</span></h4>
 
@@ -470,47 +638,171 @@
 									<td class="rezgo-td-label"><?php echo $form->question; ?></td>
 									<td class="rezgo-td-data"><?php echo $form->answer; ?>&nbsp;</td>
 								</tr>
+ 				<?php if ($form->options_instructions) { ?>
+              
+									<?php
+                    $options = explode(',', (string) $form->options);
+                    $options_instructions = explode(',', (string) $form->options_instructions);
+                    $option_extras = array_combine($options, $options_instructions);
+                  ?>
+                    
+                  <?php if ( in_array($form->type, array('select','multiselect')) ) { ?>
+                  
+                    <?php if ( $form->type == 'multiselect' ) { ?>
+                    
+                      <?php
+                        $multi_answers = explode(',', (string) $form->answer);
+                        $multi_answer_list = '';
+                        foreach ($multi_answers as $answer) {
+													$answer_key = html_entity_decode(trim($answer), ENT_QUOTES);
+                          if ( array_key_exists( $answer_key, $option_extras ) ) {
+                            $multi_answer_list .= '<li>'.$option_extras[$answer_key].'</li>';
+                          }
+                        }
+                      ?>
+                      
+                      <?php if ( $multi_answer_list != '' ) { ?>
+                        <tr class="rezgo-receipt-guest-forms">
+                          <td class="rezgo-td-label">&nbsp;</td>
+                          <td class="rezgo-td-data rezgo-form-extras"><ul><?php echo $multi_answer_list; ?></ul></td>
+                        </tr>
+                      <?php } ?>
+                    
+                    <?php } else { ?>
+                    	
+                      <?php $answer_key = html_entity_decode((string) $form->answer, ENT_QUOTES); ?>
+                      <?php if ( array_key_exists( $answer_key, $option_extras ) ) { ?>
+                        <tr class="rezgo-receipt-guest-forms">
+                          <td class="rezgo-td-label">&nbsp;</td>
+                          <td class="rezgo-td-data rezgo-form-extras"><?php echo $option_extras[$answer_key]; ?>&nbsp;</td>
+                        </tr>
+                      <?php } 
+                    
+                      } 
+                  
+                     } 
+
+                   } // if ($form->options_instructions) ?>
+               
 							<?php } ?>
+				</table>			
 
-							<?php foreach ($site->getBookingPassengers() as $passenger) { ?>
-								<tr class="rezgo-receipt-pax">
-									<td class="rezgo-td-label"><?php echo $passenger->label; ?></td>
-									<td class="rezgo-td-data">( <?php echo $passenger->num; ?> )&nbsp;</td>
-								</tr>
-
-								<tr class="rezgo-receipt-pax">
-									<td class="rezgo-td-label">Name</td>
-									<td class="rezgo-td-data"><?php echo $passenger->first_name; ?> <?php echo $passenger->last_name; ?>&nbsp;</td>
-								</tr>
-
-								<?php if ((string) $passenger->phone_number != '') { ?>
-									<tr class="rezgo-receipt-pax-phone">
-										<td class="rezgo-td-label">Phone Number</td>
-										<td class="rezgo-td-data"><?php echo $passenger->phone_number; ?>&nbsp;</td>
-									</tr>
-								<?php } ?>
-
-								<?php if ((string) $passenger->email_address != '') { ?>
-									<tr class="rezgo-receipt-pax-email">
-										<td class="rezgo-td-label">Email</td>
-										<td class="rezgo-td-data"><?php echo $passenger->email_address; ?>&nbsp;</td>
-									</tr>
-								<?php } ?>
-
-								<?php foreach ($passenger->forms->form as $form) { ?>
-									<?php if(in_array($form->type, array('checkbox','checkbox_price'))) { ?>
-										<?php if($site->exists($form->answer)) { $form->answer = 'yes'; } else { $form->answer = 'no'; } ?>
-									<?php } ?>
-
-									<tr class="rezgo-receipt-guest-forms">
-										<td class="rezgo-td-label"><?php echo $form->question; ?></td>
-										<td class="rezgo-td-data"><?php echo $form->answer; ?>&nbsp;</td>
-									</tr>
-								<?php } ?>
-							<?php } ?>
-						</table>
+				<?php foreach ($site->getBookingPassengers() as $passenger ) { ?>
+            <?php $domain = "https://".$site->getDomain(); ?>
+            <div class="col-sm-6 col-xs-12">
+            
+              <table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
+              
+                <tr class="rezgo-receipt-pax">
+                  <td class="rezgo-td-label"><?php echo $passenger->label; ?>&nbsp;<?php echo $passenger->num; ?></td>
+                  <td class="rezgo-td-data">
+                  <?php if( $booking->waiver == '2' ) { ?>
+                    <button class="btn rezgo-btn-default btn-sm rezgo-waiver-sign" type="button" data-paxid="<?php echo $passenger->id; ?>" id="rezgo-sign-<?php echo $passenger->id; ?>" 
+                    	<?php echo (($passenger->signed) ? ' style="display:none;"' : ''); ?> onclick="window.top.location.href='<?php echo $domain.'.rezgo.com/waiver/'.$site->waiver_encode($booking->trans_num.'-'.$passenger->id)?>'">
+                      <span><i class="fa fa-pencil-square-o"></i>&nbsp;<span id="rezgo-sign-txt-<?php echo $passenger->id; ?>">sign waiver</span></span>
+                    </button>
+                     
+                    <span id="rezgo-signed-<?php echo $passenger->id?>" <?php echo (($passenger->signed) ? '' : 'style="display:none;"')?>>
+                      <span class="btn btn-sm rezgo-signed">signed</span>
+                      <span class="rezgo-signed-check"><i class="fa fa-check" aria-hidden="true"></i></span>
+                      <input type="hidden" id="rezgo-sign-count-<?php echo $passenger->id?>" class="rezgo-sign-count" value="<?php echo (($passenger->signed) ? '1' : '0')?>" />
+                    </span>
+                    
+                  <?php } ?>          
+                  &nbsp;
+                  </td>
+                </tr>
+  
+                <?php if((string) $passenger->first_name == '' && (string) $passenger->last_name == '') $pax_name_display = 'style="display:none" '; ?>
+                <tr class="rezgo-receipt-name">
+                  <td <?php echo $pax_name_display; ?>class="rezgo-td-label" id="rezgo-label-name-<?php echo $passenger->id; ?>">Name</td>
+                  <td <?php echo $pax_name_display;?>class="rezgo-td-data" id="rezgo-pax-name-<?php echo $passenger->id; ?>"><?php echo $passenger->first_name;?> <?php echo $passenger->last_name; ?></td>
+                </tr>
+  
+                <?php if((string) $passenger->phone_number == '') $pax_phone_display = 'style="display:none" '; ?>
+                <tr class="rezgo-receipt-pax-phone">
+                  <td <?php echo $pax_phone_display; ?>class="rezgo-td-label" id="rezgo-label-phone-<?php echo $passenger->id; ?>">Phone Number</td>
+                  <td <?php echo $pax_phone_display; ?>class="rezgo-td-data" id="rezgo-pax-phone-<?php echo $passenger->id; ?>"><?php echo $passenger->phone_number; ?></td>
+                </tr>
+  
+                <?php if((string) $passenger->email_address == '') $pax_email_display = 'style="display:none" '; ?>
+                <tr class="rezgo-receipt-pax-email">
+                  <td <?php echo $pax_email_display; ?>class="rezgo-td-label" id="rezgo-label-email-<?php echo $passenger->id; ?>">Email</td>
+                  <td <?php echo $pax_email_display; ?>class="rezgo-td-data" id="rezgo-pax-email-<?php echo $passenger->id; ?>"><?php echo $passenger->email_address; ?></td>
+                </tr>
+  
+                <?php foreach ($passenger->forms->form as $form ) { ?>              
+                
+                  <?php if (in_array($form->type, array('checkbox','checkbox_price'))) { ?>
+                    <?php if($site->exists($form->answer)) { $form->answer = 'yes'; } else { $form->answer = 'no'; } ?>
+                  <?php } ?>
+  
+                  <tr class="rezgo-receipt-guest-forms">
+                    <td class="rezgo-td-label"><?php echo $form->question; ?></td>
+                    <td class="rezgo-td-data"><?php echo $form->answer; ?>&nbsp;</td>
+                  </tr>
+                  
+                  <?php if ($form->options_instructions) { ?>
+              
+										<?php
+                      $pax_options = explode(',', (string) $form->options);
+                      $pax_options_instructions = explode(',', (string) $form->options_instructions);
+                      $pax_option_extras = array_combine($pax_options, $pax_options_instructions);
+                    ?>  
+                    
+                    <?php if ( in_array($form->type, array('select','multiselect')) ) { ?>
+                    
+                      <?php if ( $form->type == 'multiselect' ) { ?>
+                        
+                        <?php
+                          $pax_multi_answers = explode(',', (string) $form->answer);
+                          $pax_multi_answer_list = '';
+                          foreach ($pax_multi_answers as $pax_answer) {
+														$answer_key = html_entity_decode(trim($answer), ENT_QUOTES);
+                            if ( array_key_exists( $answer_key, $pax_option_extras ) ) {
+                              $pax_multi_answer_list .= '<li>'.$pax_option_extras[$answer_key].'</li>';
+                            }
+                          }
+                        ?>
+                        
+                        <?php if ( $pax_multi_answer_list != '' ) { ?>
+                          <tr class="rezgo-receipt-guest-forms">
+                            <td class="rezgo-td-label">&nbsp;</td>
+                            <td class="rezgo-td-data rezgo-form-extras"><ul><?php echo $pax_multi_answer_list; ?></ul></td>
+                          </tr>
+                        <?php } ?>
+                      
+                      <?php } else { ?>
+                      
+                        <?php $answer_key = html_entity_decode((string) $form->answer, ENT_QUOTES); ?>
+												<?php if ( array_key_exists( $answer_key, $pax_option_extras ) ) { ?>
+                          <tr class="rezgo-receipt-guest-forms">
+                            <td class="rezgo-td-label">&nbsp;</td>
+                            <td class="rezgo-td-data rezgo-form-extras"><?php echo $pax_option_extras[$answer_key]; ?>&nbsp;</td>
+                          </tr>
+                        <?php } ?>
+                      
+                      <?php } ?>
+                    
+                    <?php } ?>
+                  
+                  <?php } // if ($form->options_instructions) ?>
+                  
+                <?php } // foreach ($passenger->forms) ?>
+                
+              </table>
+            
+            </div> 
+            
+            <?php } ?>
+            
 					<?php } ?>
 				</div>
+        
+        <div class="col-xs-12">
+        	<p>&nbsp;</p>
+        
+        </div>
 
 				<div class="col-md-5 col-xs-12 rezgo-company-info">
 					<h3 id="rezgo-receipt-head-cancel"><span>Cancellation Policy</span></h3>

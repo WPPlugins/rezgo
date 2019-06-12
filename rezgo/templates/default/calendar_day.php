@@ -1,4 +1,4 @@
-<?php
+ <?php
 	$company = $site->getCompanyDetails();
 	$availability_title = '';
 
@@ -8,12 +8,22 @@
 		$option_num = 1;
 
 		if ($_REQUEST['type'] != 'open') {
-			$availability_title = '<div class="rezgo-date-options" style="display:none;">
-				<span class="rezgo-calendar-avail">
-					<span>Availability&nbsp;for:</span>
-				</span> 
-				<strong>'.date((string) $company->date_format, strtotime($_REQUEST['date'])).'</strong>
-			</div>';	
+      $today = date('Y-m-d');
+			$selected_date = date('Y-m-d', strtotime($_REQUEST['date']));
+			$available_day = date('D', strtotime($_REQUEST['date']));
+      $available_date = date((string) $company->date_format, strtotime($_REQUEST['date'])); 
+
+			$availability_title = '<div class="rezgo-date-options" style="display:none;"><span class="rezgo-calendar-avail"><span>Availability&nbsp;for: </span></span> <strong><span class="rezgo-avail-day">'.$available_day.',&nbsp;</span><span class="rezgo-avail-date">'.$available_date.'</span></strong>';
+      
+      if($today !== $selected_date) {
+        $date_diff = $site->getCalendarDiff($today, $selected_date);
+				$date_diff = ($date_diff=='1 day') ? 'Tomorrow' : $date_diff . ' from today';
+        $availability_title .= '<small class="rezgo-calendar-diff"><span>('.$date_diff.')</span></small>';
+      } else {
+      	$availability_title .= '<small class="rezgo-calendar-diff"><span>(Today)</span></small>';
+      }
+      
+      $availability_title .= '</div>';
 		}
 	}
 
@@ -23,12 +33,7 @@
 		$date_request = '';
 	}
 
-	$trs	= 't=com';
-	$trs .= '&q='.sanitize_text_field($_REQUEST['com']);
-	$trs .= $date_request;
-	$trs .= '&file=calendar_day';
-
-	$options = $site->getTours($trs);
+	$options = $site->getTours('t=com&q='.sanitize_text_field($_REQUEST['com']).$date_request.'&file=calendar_day');
 ?>
 
 <?php if ($options) { ?>
@@ -76,20 +81,47 @@
 						}
 
 						jQuery(document).ready(function($){
+							
 							function check_<?php echo $option_num.'_'.$sub_option; ?>(e) {
 								var err;
-
 								var count_<?php echo $option_num.'_'.$sub_option; ?> = 0;
-
 								var required_<?php echo $option_num.'_'.$sub_option; ?> = 0;
 
 								for (v in fields_<?php echo $option_num.'_'.$sub_option; ?>) {
-									// total number of spots
-									count_<?php echo $option_num.'_'.$sub_option; ?> += $('#' + v).val() * 1;
+									
+									if ($('#' + v).attr('rel') == 'bundle' && $('#' + v).val() >= 1) {
+										
+										$('.' + v).each(function() {
+											var multiple = $(this).data('multiple');
+											var val = $('#' + v).val();
+											var newval = multiple * val;
+											var rel = $(this).attr('rel');
+											
+											count_<?php echo $option_num.'_'.$sub_option; ?> += newval; // increment total
+											
+											if(fields_<?php echo $option_num.'_'.$sub_option; ?>[rel]) { required_<?php echo $option_num.'_'.$sub_option; ?> = 1; }
+											
+											if((count_<?php echo $option_num.'_'.$sub_option; ?> <= <?php echo $option->date->availability; ?>) && (count_<?php echo $option_num.'_'.$sub_option; ?> <= 150)) {
+												$(this).attr('disabled', false).val(newval);
+											}
+											
+										});									
+									
+									} else {
+										
+										count_<?php echo $option_num.'_'.$sub_option; ?> += $('#' + v).val() * 1; // increment total
+										
+									}
+										
 									// has a required price point been used
 									if (fields_<?php echo $option_num.'_'.$sub_option; ?>[v] && $('#' + v).val() >= 1) { 
 										required_<?php echo $option_num.'_'.$sub_option; ?> = 1; 
 									}
+
+									if ($('#' + v).val() < 0) 
+									{
+									    err = 'Please enter valid number for booking.';
+								    }
 								}
 
 								if (count_<?php echo $option_num.'_'.$sub_option; ?> == 0 || !count_<?php echo $option_num.'_'.$sub_option; ?>) {
@@ -117,18 +149,69 @@
 									<?php } ?>
 
 									return false;
+									
+								} else {
+									
+									// prepare inputs before submitting (*bundles)							
+									var inputs = new Object(); // create new object
+									
+									$("#checkout_<?php echo $option_num.'_'.$sub_option; ?> input").each(function() {
+										
+										if (this.name != '') {
+											
+											var index = this.name; // set variable prop as input name
+											var val;
+											
+											if (this.value == '') { val = 0; } else { val = parseInt(this.value); }
+											
+											if ( inputs.hasOwnProperty(index) == true ) { // check if prop exists 
+												$(this).val(val + parseInt(inputs[index])); // update value of current input, adding current prop val 
+												inputs[index] += val; // update this prop
+											} else {
+												inputs[index] = val; // set first val of this prop
+											}									
+											
+										}
+										
+									});		
+									
 								}
+								
 							}
 
 							$('#book_btn_<?php echo $option_num."_".$sub_option; ?>').on('click',function(e){
 								check_<?php echo $option_num.'_'.$sub_option; ?>(e);
 							});
+							
 						});
 					</script>
 
-					<a data-toggle="collapse" data-parent="#rezgo-select-option-<?php echo $option_num.'_'.$sub_option; ?>" data-target="#option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-heading panel-title rezgo-panel-option-link">
-						<span class="rezgo-panel-option"><?php echo $option->option; ?></span>
-					</a>
+          <a data-toggle="collapse" data-parent="#rezgo-select-option-<?php echo $option_num.'_'.$sub_option; ?>" data-target="#option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-heading panel-title rezgo-panel-option-link">
+            <div class="rezgo-panel-option"><?php echo $option->option; ?>
+            
+            <?php if (!$site->exists($option->date->hide_availability)) { ?>
+            
+              <span class="rezgo-show-count">
+              
+              <?php if ($option->date->availability == 0) { ?>
+              
+              <span class="fa rezgo-full-dash"><span>&nbsp;&ndash;&nbsp;</span></span>
+              <span class="rezgo-option-full"><span>full</span></span>
+              
+              <?php } else { ?>
+              
+              <span class="fa rezgo-option-dash"><span>&nbsp;&ndash;&nbsp;</span></span>
+              <span class="rezgo-option-count"><?php echo (string) $option->date->availability; ?></span>
+              <span class="rezgo-option-pax"><span>&nbsp;spots</span></span>
+              
+              <?php } ?>
+              
+              </span>	
+              
+            <?php } ?>
+            
+            </div>
+          </a>
 
 					<div id="option_<?php echo $option_num.'_'.$sub_option; ?>" class="panel-collapse collapse<?php echo (((count($options) == 1 && $option_num == 1) || $_REQUEST['id'] == (int) $option->uid) ? ' in' : ''); ?>">
 						<div class="panel-body">
@@ -203,7 +286,7 @@
 
 												<div class="form-group row">
 													<div class="col-md-3 col-xs-4 max-80">
-														<input type="number" name="add[0][<?php echo $price->name; ?>_num]" value="<?php echo $_REQUEST[$price->name.'_num']; ?>" id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="form-control input-sm" placeholder="" />
+														<input type="number"  name="add[0][<?php echo $price->name; ?>_num]" value="<?php echo $_REQUEST[$price->name.'_num']; ?>" id="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="form-control input-sm" placeholder="" />
 													</div>
 
 													<label for="<?php echo $price->name; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="col-xs-8 control-label rezgo-label-margin rezgo-label-padding-left">
@@ -230,6 +313,65 @@
 											<?php } ?>
 
 											<script>required_num_<?php echo $option_num.'_'.$sub_option; ?> = <?php echo $total_required; ?>;</script>
+                      
+                      <?php
+                      
+                        $bundles = $site->getTourBundles($option);	
+                        
+                        if (count($bundles) > 0) {
+                          
+                          echo '
+													<div class="form-group row rezgo-bundles-row rezgo-bundle-hidden">
+														<hr />
+														<div class="col-md-3 col-xs-4 max-80 rezgo-bundles-offset">
+														<input type="number" class="form-control input-sm" style="visibility:hidden" disabled /></div>
+														<div class="col-xs-8 control-label rezgo-label-padding-left rezgo-bundles-offset">
+															<span class="rezgo-option-bundles"><i class="fa fa-archive"></i>&nbsp;Bundles</span>
+														</div>
+													</div>
+													';
+													
+													$b = 0;
+                          
+                          foreach ($bundles as $bundle) {
+                            
+                            if ((int) $bundle->visible !== 0 && $option->date->availability >= $bundle->total) {
+                            
+                            ?>
+                            
+														<script>fields_<?php echo $option_num.'_'.$sub_option; ?>['<?php echo $bundle->label; ?>_<?php echo $option_num.'_'.$sub_option; ?>'] = 0;</script>
+                            <div class="form-group row rezgo-bundle-hidden">
+                              <div class="col-md-3 col-xs-4 max-80">
+                                <input type="number" min="0" name="" value="" id="<?php echo $bundle->label; ?>_<?php echo $option_num.'_'.$sub_option; ?>" rel="bundle" class="form-control input-sm" />
+                              </div>
+                              <label for="<?php echo $bundle->label; ?>_<?php echo $option_num.'_'.$sub_option; ?>" class="col-xs-8 control-label rezgo-label-padding-left">
+                                x&nbsp;<?php echo $bundle->name; ?> 
+                                <span class="rezgo-pax-price">(&nbsp;<?php echo $site->formatCurrency($bundle->price); ?>&nbsp;)</span><br />
+                                <span class="rezgo-bundle-makeup"><?php echo $bundle->makeup; ?></span>
+                              </label>
+                              <?php
+																foreach ($bundle->prices as $p => $c) {
+																	echo '<input type="hidden" name="add[0]['.$p.'_num]" rel="'.$p.'_'.$option_num.'_'.$sub_option.'" value="" data-multiple="'.$c.'" class="'.$bundle->label.'_'.$option_num.'_'.$sub_option.'" disabled />';
+																}											
+                              ?>
+                            </div>
+                            
+                            <?php
+														
+														$b++;
+                        
+                            } // if ($bundle->visible)
+                            
+                          } // foreach ($bundles)
+                          
+                        } // if (count($bundles))
+												
+												
+												if ($b >= 1) {
+													echo "<script> jQuery('#option_".$option_num."_".$sub_option." .rezgo-bundle-hidden').fadeIn();</script>";
+												}
+                                          
+                      ?>
 
 											<div class="text-danger rezgo-option-error" id="error_mobile_text_<?php echo $option_num.'_'.$sub_option; ?>" style="display:none;"></div>
 										</div>
@@ -257,5 +399,11 @@
 		<?php } ?>
 	</div>
 <?php } else { ?>
-	<?php echo 'rezgo-option-hide'; ?>
+	<?php echo $availability_title; ?>
+  <div class="panel panel-default panel-none-available">
+    <div class="panel-body">
+      <div class="rezgo-order-none-available"><span>Sorry, there are no available options on this day</span></div>
+    </div>
+  </div>
+	<?php //echo 'rezgo-option-hide'; ?>
 <?php } ?>

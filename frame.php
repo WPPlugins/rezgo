@@ -123,7 +123,7 @@
 	});
 </script>
 
-<? if($_REQUEST['mode'] == 'page_book') { ?>
+<?php if($_REQUEST['mode'] == 'page_book') { ?>
 
   <!-- waiver modal -->
   <div id="rezgo-modal" class="modal fade" role="dialog">
@@ -151,8 +151,8 @@
   -->
   <script src="//code.jquery.com/jquery-1.11.3.min.js"></script>
   <script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-
-<? } ?>
+  <script src="//code.jquery.com/ui/1.12.0/jquery-ui.min.js"></script>
+<?php } ?>
 
 <script type="text/javascript" src="https://d31qbv1cthcecs.cloudfront.net/atrk.js"></script>
 

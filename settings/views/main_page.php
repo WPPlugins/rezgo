@@ -102,8 +102,7 @@
 
 				<dl>
 					<dt class=note>
-						You must enter your own Google Maps API key to display maps on your tour pages. You can get your 
-						<a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank">maps API key here</a>.
+						You must enter your own Google Maps API key and enable the Maps Embed API to display maps on your tour pages. <br />You can get your <a href="https://developers.google.com/maps/documentation/embed/get-api-key" target="_blank">maps API key here</a>.
 					</dt>
 					<br><br>
 					<dt>Google Maps Key:</dt>
@@ -295,7 +294,6 @@ jQuery(document).ready(function($){
 				success: function(data){
 					if(data) var res = JSON.parse(data);
 
-					// console.log(res);
 					if(typeof res !== 'undefined') {
 						var tmp_status = (res.status)?'success':'error';
 

@@ -91,6 +91,21 @@
 			$available_items++;
 		}
 		$tour_details_link = $site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item);
+		
+		// prepare average star rating
+		$star_rating_display = '';
+		
+		if($item->rating_count >= 1) {
+							
+			$avg_rating = round(floatval($item->rating) * 2) / 2;	
+			
+			for($n=1; $n<=5; $n++) {
+				if($avg_rating == ($n-0.5)) $star_rating_display .= '<i class="rezgo-star fa fa-star-half-o rezgo-star-half"></i>';
+				elseif($avg_rating >= $n) $star_rating_display .= '<i class="rezgo-star fa fa-star rezgo-star-full"></i>';
+				else $star_rating_display .= '<i class="rezgo-star fa fa-star-o rezgo-star-empty"></i>';
+			}	
+			
+		}
 		?>
 
 		<div itemscope itemtype="http://schema.org/Product" class="rezgo-list-item<?php echo (($item_unavailable) ? ' rezgo-inventory-unavailable' : ''); ?>">
@@ -111,11 +126,15 @@
 						<?php endif; ?>
 
 						<h2 itemprop="name">
-              <a href="<?php echo $tour_details_link; ?>" itemprop="url" target="_top">
-								<?php echo $item->item; ?>
-							</a>
+              <a href="<?php echo $tour_details_link; ?>" itemprop="url" target="_top"><?php echo $item->item; ?></a>&nbsp;
+              <span class="rezgo-list-star-rating"><?php echo $star_rating_display?></span>
 						</h2>
-
+						<?php if($item->rating_count >= 1) { ?>
+            <span class="hidden" itemprop="aggregateRating" style="display:none;">
+              <span class="hidden" itemprop="ratingValue"><?php echo $avg_rating?></span>
+              <span class="hidden" itemprop="reviewCount"><?php echo $item->rating_count?></span>                
+            </span>
+            <?php } ?>
 						<p>
 							<?php
 							$text = strip_tags($item->details->overview);

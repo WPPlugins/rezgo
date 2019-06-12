@@ -9,11 +9,6 @@ function rezgo_iframe($args) {
 		$wp_current_page = $wp->query_vars['pagename'];
 	}
 
-	// account for subdirectory installs
-	if (strpos(REZGO_WP_DIR, $_SERVER['HTTP_HOST']) !== FALSE && REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
-		$wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
-	}
-
 	parse_str($wp->matched_query, $matched_query);
 
 	foreach($matched_query as $k => $v) {
@@ -65,6 +60,11 @@ function rezgo_iframe($args) {
 		} else {
 			$wp_current_page = $_REQUEST['slug'];
 		}
+	}
+
+	// account for subdirectory installs
+	if (REZGO_WP_DIR != $_SERVER['HTTP_HOST']) {
+		$wp_current_page = str_replace($_SERVER['HTTP_HOST'].'/', '', REZGO_WP_DIR).'/'.$wp_current_page;
 	}
 
 	// after parsing shortcode vars, catch rezgo_page and set mode if true
@@ -131,6 +131,9 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 		'(.+?)/about/?$'
 		=> 'index.php?pagename=$matches[1]&mode=page_about',
 
+		'(.+?)/waiver/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_waiver&trans_num=$matches[2]',
+
 		'(.+?)/waiver/?$'
 		=> 'index.php?pagename=$matches[1]&mode=page_waiver',
 
@@ -150,7 +153,20 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 		=> 'index.php?pagename=$matches[1]&mode=gift_card_not_found',
 
 		'(.+?)/modal/?$'
-		=> 'index.php?mode=modal'
+		=> 'index.php?mode=modal',
+
+		'(.+?)/privacy/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_privacy',
+
+		'(.+?)/reviews/item/([0-9]+)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_review&trans_num=$matches[2]&com=$matches[2]',
+
+		'(.+?)/reviews/item/([^\/]*)/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_review&trans_num=$matches[2]&com=$matches[2]',
+
+		'(.+?)/reviews/all/?$'
+		=> 'index.php?pagename=$matches[1]&mode=page_review&trans_num=all&com=all'
+		
 	);
 
 	$wp_rewrite->rules = $new_rules + $wp_rewrite->rules;

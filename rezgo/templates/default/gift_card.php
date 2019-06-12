@@ -39,7 +39,7 @@ $card_fa_logos = array(
 						<div class="rezgo-gift-card-group clearfix">
 							<div class="heading">
 								<h3><span class="text-info">Buy a Gift Card</span></h3>
-								<p>
+								<p class="rezgo-gift-card-desc">
 									<span>Would you like to purchase a gift card? Choose the value you would like to purchase and enter your payment details, it&rsquo;s that simple!</span>
 								</p>
 							</div>
@@ -269,11 +269,22 @@ $card_fa_logos = array(
 											<span>I agree to the </span>
 
 											<a data-toggle="collapse" data-target="#rezgo-terms-panel" class="terms-conditions">Terms &amp; Conditions</a>
+									 &nbsp;and&nbsp;
+											<a data-toggle="collapse" data-target="#rezgo-privacy-panel" class="collapsed"><span>Privacy Policy</span></a>
 										</label>
 
 										<div id="rezgo-terms-panel" class="collapse">
 											<div class="collapse-wrapper">
 												<?php echo ($site->getPageContent('terms')) ? $site->getPageContent('terms') : 'Gift card terms goes here..' ; ?>
+												<?php if ( (string) $company->gateway_id == 'rezgo') { ?>
+                        <p>We have partnered with Trust My Travel Ltd. to provide global payment services for our business.  By using our services, you must read and agree to the following <a href="https://www.trustmytravel.com/terms/" target="_blank" title="TMTProtects.Me">Payment Services Agreement</a>.</p>
+                        <?php } ?>
+											</div>
+										</div>
+
+										<div id="rezgo-privacy-panel" class="collapse">
+											<div class="collapse-wrapper">
+												<?php echo $site->getPageContent('privacy')?>
 											</div>
 										</div>
 									

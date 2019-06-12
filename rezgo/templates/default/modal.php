@@ -59,7 +59,7 @@
               <span>Please scroll down to sign waiver.</span>
             </div>
 
-            <? 
+            <?php 
 							// display waiver content from cart IDs
 							echo $site->getWaiverContent($_REQUEST['ids']); 
 						?>
@@ -146,7 +146,6 @@
 	clearButton = signaturePad.querySelector('[data-action=clear]'),
 	undoButton = signaturePad.querySelector('[data-action=undo]'),
 	canvas = signaturePad.querySelector('canvas'),
-	//waiverTxt = waiverModal.getElementsByClassName('tab-text')[0],
 	waiverTxt = document.getElementById('tab-text'),
 	waiverTxtBody = waiverTxt.getElementsByClassName('body')[0],
 	waiverSignArea = document.getElementById('signature-area'),
@@ -213,7 +212,6 @@
 			e.preventDefault();
 
 			canvas.style.visibility = 'hidden';
-			//signaturePad.removeBlanks();
 			addSignature(signaturePad.toDataURL());
 
 			var msg = {

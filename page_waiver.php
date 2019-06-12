@@ -4,6 +4,7 @@
 
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
+	$site->sendTo('/' . $site->requestStr('parent_url'));
 ?>
 
 <?php echo $site->getTemplate('frame_header'); ?>

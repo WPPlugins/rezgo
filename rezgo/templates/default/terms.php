@@ -9,11 +9,11 @@
 				<?php echo $site->getPageContent('terms'); ?>
 
 				<?php if ($company->tripadvisor_url != '') { ?>
-					<p class="rezgo-ta-privacy">
+					<!-- <p class="rezgo-ta-privacy">
 						<span>Privacy Addendum</span>
 						<br />
 						<span>We may use third-party service providers such as TripAdvisor to process your personal information on our behalf. For example, we may share some information about you with these third parties so that they can contact you directly by email (for example: to obtain post visit reviews about your experience).</span>
-					</p>
+					</p> -->
 				<?php } ?>
 			</div>
 		</div>

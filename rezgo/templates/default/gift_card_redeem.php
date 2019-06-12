@@ -59,13 +59,15 @@
 <script>
 var gcReset;
 
-jQuery(document).ready(function($) {
+jQuery(document).ready(function($) { 
 	var today = parseInt('<?php echo strtotime("today"); ?>');
 	var $gcApp = $("#rezgo-gift-card-redeem");
 	var gcData;
 	var gcCur = "<?php echo $company->currency_symbol; ?>";
 
-	function gcReq (req) {
+	
+	gcReq = function(req) {
+	//function gcReq (req) {
 		if (!req) {
 			return;
 		}
@@ -78,7 +80,7 @@ jQuery(document).ready(function($) {
 
 		// XML REQUEST
 		$.ajax({
-			url: '<?php echo admin_url('admin-ajax.php'); ?>',
+			url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=gift_card_ajax',
 			type: 'POST',
 			data: {
 				action: 'rezgo',
@@ -86,7 +88,7 @@ jQuery(document).ready(function($) {
 				rezgoAction: 'getGiftCard',
 				gcNum: req
 			},
-			success: function (data) {
+			success: function (data) { 
 				var json, success, error, msg;
 
 				json = data.split("|||");
@@ -123,7 +125,10 @@ jQuery(document).ready(function($) {
 			}
 		});
 	}
-	function gcRedeem (req) {
+
+	
+	gcRedeem = function(req) {
+	//function gcRedeem () {
 		var exp = parseInt(req.expires);
 
 		// If GC is not expired
@@ -156,7 +161,8 @@ jQuery(document).ready(function($) {
 						var	d = parseFloat($d.attr('rel')); // deposit value
 					}
 
-					function recalculate(mode) {
+					recalculate = function(mode) {
+					//function recalculate(mode) {
 						if (mode === 'd') {
 							var real_overall_total = t + i - d;
 						}
@@ -279,18 +285,125 @@ jQuery(document).ready(function($) {
 			$gcApp.find('.alert-danger').show();
 		}
 	}
-	function gcUpdatePaymentSection(t) {
-		if (t > 0) {
+
+	gcUpdatePaymentSection =  function(t) {
+	  	if (t > 0) {
 			$('#payment_info_head').show();
 			$('#payment_info').show();
 			$('.terms_credit_card_over_zero').show();
+			<?php if($tg_enabled) {?>
+				tg_enable_widget();
+			<?php } ?>
 		} 
 		else {
 			$('#payment_info_head').hide();
 			$('#payment_info').hide();
 			$('.terms_credit_card_over_zero').hide();
+			<?php if($tg_enabled) {?>
+				tg_disable_widget();
+			<?php } ?>
 		}
 	}
+   
+		tg_disable_widget = function () {
+			$("#rezgo-ticket-guardian").hide();
+			$("#tour_tg_insurance_coverage").val("");
+			tg_clear_choice();
+			toggle_payment_methods(true);
+		}
+
+		tg_clear_choice = function () {
+			$('input[name="tg_selection"]').prop('checked', false);
+		}
+
+		tg_enable_widget = function () {
+			var booking_value = tg_get_bookings_value();
+			if(booking_value >= 25 && booking_value < 2500 && overall_total > 0){
+				$("#rezgo-ticket-guardian").show();
+				getQuote();
+			}
+		}
+
+		toggle_payment_methods = function (display) {
+			var payments = $('.rezgo-payment-method');
+			for (var i = 0; i < payments.length; i++) {
+				if(payments[i].id !== 'payment_method_credit') {
+					$(payments[i]).parent().toggle(display);
+				}
+			}
+		}
+
+		tg_get_bookings_value = function () {
+			var booking_prices = tg_booking_prices.filter(Boolean);
+			var arr_price = tg_clean_price_items(booking_prices)
+			var price_total = arr_price.reduce(function(acc, val) { return acc + val; }, 0);
+
+			return price_total;
+		}
+
+		tg_clean_price_items = function (tg_prices) {
+			for (var idx = 0; idx < tg_prices.length; idx++) {
+				var p = tg_prices[idx];
+				tg_prices[idx] = clean_money_string(p);
+			}
+
+			return tg_prices;
+		}
+
+		clean_money_string = function (str) {
+		// convert to str in case it has strange characters (like a ,)
+		str += '';
+		// clean (except . and -) and convert back to float
+		return parseFloat(str.replace(/[^0-9.-]/, ""));
+		}
+
+		getQuote = function () {
+			$.ajax({
+				 url: '<?php echo admin_url('admin-ajax.php'); ?>',
+		        dataType:'json',
+		        data: {
+		          action: 'rezgo',
+		          tg_action:"quote",
+		          method: 'ticket_guardian_ajax',
+		          parent_url: '<?php echo $site->base; ?>',
+		          wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>',
+		          security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>',
+		          quote_data: {
+						items: build_quote_data(),
+						currency: '<?php echo $tg_display_currency;  ?>',
+					}
+		        },
+				context: document.body,
+				success: function(responseText) {
+					$("#tg_loader").hide();
+					$("#ticket_guardian").show();
+					$("#rezgo-tg-quote").text(responseText.currency+" "+responseText.symbol+responseText.total);
+				},
+				error: function() {
+					var body = 'Sorry, the system has suffered an error that it can not recover from.<br><br>Please try again later.<br />';
+					$('#rezgo-book-message-body').html(body);
+					$('#rezgo-book-message-body').addClass('alert alert-warning');
+				}
+			});
+		}
+
+		build_quote_data = function () {
+			var quote_data = [];
+			var booking_prices = tg_booking_prices.filter(Boolean);
+			var arr_price = tg_clean_price_items(booking_prices);
+
+			for (var i = 0; i < arr_price.length; i++) {
+				var item = {};
+				item.name = "item_"+i;
+				item.reference_number = "item_"+i;
+				item.cost = arr_price[i];
+
+				quote_data.push(item);
+			}
+			return quote_data;
+		}
+    
+
 	gcReset = function() {
 		// TOTAL RESET
 		var $t = $('#total_value');

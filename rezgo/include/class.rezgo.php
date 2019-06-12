@@ -98,6 +98,8 @@
 		var $ticket_response;
 		var $waiver_response;
 		var $signing_response;
+		var $review_response;
+		var $pickup_response;
 		
 		var $tour_forms;
 		var $all_required;
@@ -173,7 +175,7 @@
 					$new_header = preg_replace("/&?ttl=[^&\/]*/", "", $new_header);
 					$new_header = str_replace("?&", "?", $new_header);
 
-					if(substr($new_header, -1) == '?') $new_header = substr($new_header, 0, -1);
+					if(substr($new_header, -1) == '?') { $new_header = substr($new_header, 0, -1); }
 
 					$refid = $this->requestStr('refid');
 
@@ -453,6 +455,7 @@
 		// remove all attributes from a user-entered field
 		function cleanAttr($request) {
 			$r = preg_replace("/<([a-z][a-z0-9]*)[^>]*?(\/?)>/i",'<$1$2>', $request);
+			$r = strip_tags($r, '<br><strong><p>');
 			return $r;
 		}
 		
@@ -657,6 +660,20 @@
 			$var = explode("|", $var);
 			return base64_decode($var[0]);
 		}
+ 
+		// ------------------------------------------------------------------------------
+		// encode trans numbers for waivers
+		// ------------------------------------------------------------------------------
+		function waiver_encode($string) {
+			$key = hash('sha256', 'rz|key');
+			$iv = substr( hash('sha256', 'rz|secret'), 0, 16 );
+			return base64_encode( openssl_encrypt( $string, 'AES-256-CBC', $key, 0, $iv));
+		}
+		function waiver_decode( $string ) {
+			$key = hash( 'sha256', 'rz|key' );
+			$iv = substr( hash( 'sha256', 'rz|secret' ), 0, 16 );
+			return openssl_decrypt( base64_decode( $string ), 'AES-256-CBC', $key, 0, $iv );
+		} 
 
 		// ------------------------------------------------------------------------------
 		// Make an API request to Rezgo. $i supports all arguments that the API supports
@@ -922,7 +939,84 @@
 						$this->waiver_response[$arguments] = $xml;
 					}	
 				}			
+			}		
+			// !i=sign
+			if($i == 'sign') {
+				$this->xml_path = REZGO_XML.'/xml?transcode='.REZGO_CID.'&key='.REZGO_API_KEY.'&req='.$this->requestID.'&g='.$this->origin;
+
+				$query = 'https://'.$this->xml_path;
+
+				$post = $this->api_post_string.urlencode('<instruction>sign</instruction>'.$arguments.'</request>');
+
+				$xml = $this->fetchXML($query, $post);
+				
+				if($xml) {
+					$this->signing_response = new stdClass();
+
+					foreach ($xml as $k => $v) {
+						$this->signing_response->$k = trim((string)$v);	
+					}
+				}
 			}	
+			// !i=review
+			if($i == 'review') {
+				$query = 'https://'.$this->xml_path.'&i=review&'.$arguments;
+			
+				$xml = $this->fetchXML($query);
+				
+				if($xml) {
+					$this->review_response = new stdClass();
+					$this->review_response = $xml;
+				}
+			}	
+			
+			
+			// !i=add_review
+			if($i == 'add_review') {
+				//$query = 'https://'.$this->xml_path.'&i=add_review&'.$arguments;
+				$query = 'https://'.$this->xml_path;
+
+				$post = $this->api_post_string.urlencode('<instruction>add_review</instruction>'.$arguments.'</request>');
+			
+				$xml = $this->fetchXML($query, $post);
+				
+				if($xml) {
+					$this->review_response = new stdClass();
+					foreach($xml as $k => $v) {
+						$this->review_response->$k = trim((string)$v);	
+					}
+				}
+			}
+
+			// !i=pickup
+			if($i == 'pickup') {
+				$query = 'https://'.$this->xml_path.'&i=pickup&'.$arguments;
+			
+				$xml = $this->fetchXML($query);
+				
+				if($xml) {
+					$this->pickup_response = new stdClass();
+					$this->pickup_response = $xml;
+				}
+			}	
+			
+			// !i=add_transaction
+			if($i == 'add_transaction') {
+
+				$query = 'https://'.$this->xml_path;
+
+				$post = $this->api_post_string.urlencode('<instruction>add_transaction</instruction>'.$arguments.'</request>');
+
+				$xml = $this->fetchXML($query, $post);
+				
+				if($xml) {
+					$this->commit_response = new stdClass();
+
+					foreach ($xml as $k => $v) {
+						$this->commit_response->$k = trim((string)$v);	
+					}
+				}
+			}
 
 			if (REZGO_TRACE_XML) {
 				if(!$query && REZGO_INCLUDE_CACHE_XML) $query = 'called cached response';
@@ -1449,6 +1543,13 @@
 			$c=0;
 			$all_required = 0;
 			$valid_count = 0;
+			$strike_prices = array();
+			
+			foreach ($obj->prices->price as $price) {
+				if($price->strike) {
+					$strike_prices[(int) $price->id] = (string) $price->strike;
+				}
+			}
 			
 			if($this->exists($obj->date->price_adult)) {
 				$ret[$c] = new stdClass();
@@ -1513,7 +1614,80 @@
 			
 			return (array) $ret;
 		}
-
+		
+		function getTourBundles(&$obj=null) {
+			
+			if(!$obj) $obj = $this->getItem();
+			$com = (string) $obj->com;
+			
+			$c = 0;
+			
+			if($this->exists($obj->bundles->bundle->name)) {
+					
+				$bundle_prices = array();
+				
+				foreach ($obj->bundles->bundle as $bundle) {
+					
+					$ret[$c] = new stdClass();
+					
+					$ret[$c]->id = $c + 1;
+					$ret[$c]->name = $bundle->name;
+					
+					$ret[$c]->label = $this->seoEncode($bundle->name);
+					
+					$ret[$c]->price = $bundle->price;
+					$ret[$c]->visible = $bundle->visible;
+					$ret[$c]->pax = $bundle->pax;
+					
+					unset($bundle_prices);
+					$bundle_makeup = '';
+					$bundle_total = 0;
+					
+					foreach ($bundle->pax->price as $count) {
+						
+						$bundle_total += (int) $count;
+												
+						if ($count['id'] == 1) {
+							
+							$bundle_makeup .= $count . ' ' . $obj->adult_label . ', ';
+							$bundle_prices['adult'] = (string) $count;
+							
+						} elseif ($count['id'] == 2) {
+							
+							$bundle_makeup .= $count . ' ' . $obj->child_label . ', ';
+							$bundle_prices['child'] = (string) $count;
+							
+						} elseif ($count['id'] == 3) {
+							
+							$bundle_makeup .= $count . ' ' . $obj->senior_label . ', ';
+							$bundle_prices['senior'] = (string) $count;
+							
+						} else {
+							
+							$price_label = 'price'.$count['id'].'_label';
+							$bundle_makeup .= $count . ' ' . $obj->$price_label . ', ';
+							$bundle_prices['price'.$count['id']] = (string) $count;
+							
+						}
+						
+					}
+						
+					$bundle_makeup = rtrim($bundle_makeup, ', ');
+					$ret[$c]->makeup = $bundle_makeup;
+					
+					$ret[$c]->prices = $bundle_prices;
+					
+					$ret[$c]->total = $bundle_total;
+					
+					$c++;
+					
+				}
+				
+			}
+			
+			return (array) $ret;
+		}
+		
 		function getTourRequired() {
 			return ($this->all_required) ? 0 : 1;
 		}
@@ -1643,8 +1817,15 @@
 								$res[$type][(string)$f->id]->options[] = $v;
 							}
 						}
+						
+						if((string)$f->options_instructions) {
+							$opt_inst = explode(",", (string)$f->options_instructions);
+							foreach((array)$opt_inst as $v) {
+								$res[$type][(string)$f->id]->options_instructions[] = $v;
+							}
+						}
+						
 					}
-								
 					
 				}
 				
@@ -1837,7 +2018,8 @@
 					if((string)$v->email_address) { $present = 1; break; }
 					if((string)$v->total_forms > 0) { $present = 1; break; }
 				}
-				if(!$present) unset($ret);
+				
+				// if(!$present) unset($ret);
 			}
 			
 			return (array) $ret;				
@@ -1978,6 +2160,10 @@
 			
 			($r['agree_terms']) ? $res[] = 'agree_terms='.urlencode($r['agree_terms']) : 0;
 			
+			($r['review_sent']) ? $res[] = 'review_sent='.urlencode($r['review_sent']) : 0;
+			
+			($r['marketing_consent']) ? $res[] = 'marketing_consent='.urlencode($r['marketing_consent']) : 0;
+			
 			// add in external elements
 			($this->refid) ? $res['refid'] = '&refid='.$this->refid : 0;
 			($this->promo_code) ? $res['promo'] = '&trigger_code='.$this->promo_code : 0;
@@ -2005,7 +2191,7 @@
 			foreach($r['booking'] as $b) {
 			
 				$res[] = '<booking>';
-			
+			    
 				($b['date']) ? $res[] = '<date>'.urlencode($b['date']).'</date>' : $this->error('sendBookingOrder failed. book element "date" is empty', 1);
 				($b['book']) ? $res[] = '<book>'.urlencode($b['book']).'</book>' : $this->error('sendBookingOrder failed. book element "book" is empty', 1);
 				
@@ -2063,6 +2249,15 @@
 					$res[] = '</tour_forms>';
 				}
 				
+				if($b['pickup']) {
+					
+					$pickup_split = explode("-", stripslashes($b['pickup']));
+					
+					$res[] = '<pickup>'.$pickup_split[0].'</pickup>';
+					if($pickup_split[1]) $res[] = '<pickup_source>'.$pickup_split[1].'</pickup_source>';
+					
+				}
+				
 				$res[] = '</booking>';
 				
 			} // cart loop
@@ -2093,6 +2288,10 @@
 			
 			($r['agree_terms']) ? $res[] = '<agree_terms>'.$r['agree_terms'].'</agree_terms>' : 0;
 			
+			($r['review_sent']) ? $res[] = '<review_sent>'.$r['review_sent'].'</review_sent>' : 0;
+			
+			($r['marketing_consent']) ? $res[] = '<marketing_consent>'.$r['marketing_consent'].'</marketing_consent>' : 0;
+			
 			// add in external elements
 			($this->refid) ? $res[] = '<refid>'.$this->refid.'</refid>' : 0;
 			($this->promo_code) ? $res[] = '<trigger_code>'.$this->promo_code.'</trigger_code>' : 0;
@@ -2105,6 +2304,9 @@
 			($r['gift_card']) ? $res[] = '<gift_card>'.$r['gift_card'].'</gift_card>' : 0;
 			
 			$res[] = '</payment>';
+			
+			// ticketguardian
+			($r['tour_tg_insurance_coverage']) ? $res[] = '<tg>'.$r['tour_tg_insurance_coverage'].'</tg>' : 0;
 			
 			($r['waiver']) ? $res[] = '<waiver>'.str_replace('data:image/png;base64,', '', $r['waiver']).'</waiver>' : 0;
 			
@@ -2175,7 +2377,57 @@
 			$this->XMLRequest('addGiftCard', $request, 1);
 
 			return $this->commit_response;
-		}
+		}		
+
+		// ------------------------------------------------------------------------------
+		// Sign Waiver
+		// ------------------------------------------------------------------------------
+		function signWaiver($request=null) {
+			$r = ($request) ? $request : $_REQUEST;
+			$res = array();
+			
+			$birthdate = $r['pax_birthdate']['year'].'-'.sprintf('%02d', $r['pax_birthdate']['month']).'-'.sprintf('%02d', $r['pax_birthdate']['day']);
+			
+			if ($r['pax_type'] != 'general') {
+			
+				$pax_forms = $r['pax_group'][$r['pax_type']][$r['pax_type_num']]['forms'];
+				
+				foreach((array) $pax_forms as $form_id => $form_answer) {
+					if(is_array($form_answer)) { // for multiselects
+						$form_answer = implode(', ', $form_answer); 
+						$r['pax_group'][$r['pax_type']][$r['pax_type_num']]['forms'][$form_id] = $form_answer;
+					}
+				}
+			
+			}
+			
+			$group_forms = serialize($r['pax_group']);
+			
+			$res[] = '<sign>';
+				$res[] = '<type>pax</type>'; // change to dynamic later
+				$res[] = '<child>'.$r['child'].'</child>';
+				$res[] = '<pax_type>'.$r['pax_type'].'</pax_type>';
+				$res[] = '<pax_type_num>'.$r['pax_type_num'].'</pax_type_num>';
+				$res[] = '<order_code>'.$r['order_code'].'</order_code>';
+				$res[] = '<trans_num>'.$r['trans_num'].'</trans_num>';
+				$res[] = '<item_id>'.$r['pax_item'].'</item_id>';
+				$res[] = '<pax_id>'.$r['pax_id'].'</pax_id>';
+				$res[] = '<first_name>'.$r['pax_first_name'].'</first_name>';
+				$res[] = '<last_name>'.$r['pax_last_name'].'</last_name>';
+				$res[] = '<phone_number>'.$r['pax_phone'].'</phone_number>';
+				$res[] = '<email_address>'.$r['pax_email'].'</email_address>';
+				$res[] = '<birthdate>'.$birthdate.'</birthdate>';
+				$res[] = '<group_forms>'.$group_forms.'</group_forms>';
+				$res[] = '<waiver_text>'.$r['pax_waiver_text'].'</waiver_text>';
+				$res[] = '<signature>'.str_replace('data:image/png;base64,', '', $r['pax_signature']).'</signature>';
+			$res[] = '</sign>';
+
+			$request = implode('', $res);
+
+			$this->XMLRequest('sign', $request, 1);
+
+			return $this->signing_response;
+		}	
 
 		function getGiftCard($request=null) {
 			if(!$request) {
@@ -2196,6 +2448,7 @@
 			return $this->commit_response;
 		}
 
+		// send results of contact form
 		function sendContact($var=null) {
 			$r = ($var) ? $var : $_REQUEST;
 			
@@ -2216,6 +2469,48 @@
 			$this->XMLRequest(contact, $request);
 			
 			return $this->contact_response;
+		}
+		
+		
+		// send review data
+		function getReview($q=null, $type=null, $limit=null ) {
+			
+			// 'type' default is booking // 'limit' default is 5
+			
+			($q) ? $res[] = 'q='.urlencode($q) : 0;	
+			($type) ? $res[] = 'type='.urlencode($type) : 0;	
+			($limit) ? $res[] = 'limit='.urlencode($limit) : 0;		
+			
+			$request = implode('&', $res);
+
+			$this->XMLRequest(review, $request);
+
+			return $this->review_response;
+		}
+
+		// get pickup list
+		function getPickupList($option_id=null) { 
+			
+			($option_id) ? $res[] = 'q='.urlencode($option_id) : 0;		
+			
+			$request = implode('&', $res);
+
+			$this->XMLRequest(pickup, $request);
+
+			return $this->pickup_response;
+		}
+		
+		// get pickup location
+		function getPickupItem($option_id=null, $pickup_id=null) { 
+			
+			($option_id) ? $res[] = 'q='.urlencode($option_id) : 0;	
+			($pickup_id) ? $res[] = 'pickup='.urlencode($pickup_id) : 0;	
+			
+			$request = implode('&', $res);
+
+			$this->XMLRequest(pickup, $request);
+
+			return $this->pickup_response->pickup;
 		}
 
 		// add an item to the shopping cart
@@ -2275,6 +2570,28 @@
 			return $cart;
 		}
 
+		// add pickup to the shopping cart
+		function pickupCart($index, $pickup) {
+			
+			// load the existing cart
+			if($_SESSION['rezgo_cart_'.REZGO_CID]) { $cart = $_SESSION['rezgo_cart_'.REZGO_CID]; }
+			elseif($_COOKIE['rezgo_cart_'.REZGO_CID]) { $cart = unserialize(stripslashes($_COOKIE['rezgo_cart_'.REZGO_CID])); }
+				
+			if($cart[$index]) {
+				
+				$cart[$index]['pickup'] = $pickup;
+			
+				// update cart
+				$ttl = (REZGO_CART_TTL > 0 || REZGO_CART_TTL === 0) ? REZGO_CART_TTL : 86400;
+				setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['SERVER_NAME']);
+				
+				$this->setShoppingCart(serialize($cart));
+			
+			}
+			
+			return $cart;
+		}
+
 		function clearCart() {
 			unset($_SESSION['rezgo_cart_'.REZGO_CID]);
 			unset($_COOKIE['rezgo_cart_'.REZGO_CID]);
@@ -2293,7 +2610,7 @@
 			}
 			return $ids;
 		}
-
+		
 		// fetch the full shopping cart including detailed tour info
 		function getCart($hide=null) {
 			
@@ -2314,11 +2631,11 @@
 						$a .= '<price7_num>'.$v['price7_num'].'</price7_num>';
 						$a .= '<price8_num>'.$v['price8_num'].'</price8_num>';
 						$a .= '<price9_num>'.$v['price9_num'].'</price9_num>';
+						$a .= '<pickup>'.$v['pickup'].'</pickup>';
 					$a .= '</item>';
 					
 					$cart_ids[] = $k; // translate cart ID for the output below
 				}
-
 				$promo = ($this->promo_code) ? '<trigger_code>'.$this->promo_code.'</trigger_code>' : '';		
 				
 				// attach the search as an index including the limit value and promo code

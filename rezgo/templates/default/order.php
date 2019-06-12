@@ -29,15 +29,13 @@ if ($_SESSION['rezgo_promo']) {
 			<div class="rezgo-order-empty-cart-wrp">
 				<div class="rezgo-form-group cart_empty">
 					<p class="lead">
-						<span class="hidden-xs">There are </span>
-						<span>&nbsp;<span class="hidden-xs">n</span><span class="visible-xs-inline">N</span>o items</span>
-						<span class="hidden-xs">&nbsp;in your order.</span>
+						<span class="hidden-xs">There are</span><span>&nbsp;<span class="hidden-xs">n</span><span class="visible-xs-inline">N</span>o items</span><span class="hidden-xs">&nbsp;in your order.</span>
 					</p>
 				</div>
 
 				<div class="row" id="rezgo-booking-btn">
 					<div class="col-md-4 col-xs-12 rezgo-btn-wrp">
-						<a href="<?php echo $site->base; ?>" class="btn rezgo-btn-default btn-lg btn-block">
+						<a id="rezgo-order-book-more-btn" href="<?php echo $site->base; ?>" class="btn rezgo-btn-default btn-lg btn-block">
 							<span>Book More</span>
 						</a>
 					</div>
@@ -145,12 +143,88 @@ if ($_SESSION['rezgo_promo']) {
 										</span>
 									</td>
 								</tr>
-							<?php } else { $cart_total += (float) $item->sub_total; } ?>
+							<?php } else { $cart_total += (float) $item->overall_total; } ?>
 
 							<tr class="rezgo-tr-subtotal">
-								<td colspan="3" class="text-right"><strong>Sub-total</strong></td>
+								<td colspan="3" class="text-right"><strong>Subtotal</strong></td>
 								<td class="text-right"><?php echo $site->formatCurrency($item->sub_total); ?></td>
 							</tr>
+                
+                <?php $line_items = $site->getTourLineItems(); ?>
+
+                <?php 	
+									$pax_totals = array(
+										'adult_num' => 'price_adult', 
+										'child_num' => 'price_child', 
+										'senior_num' => 'price_senior', 
+										'price4_num' => 'price4', 
+										'price5_num' => 'price5', 
+										'price6_num' => 'price6', 
+										'price7_num' => 'price7', 
+										'price8_num' => 'price8', 
+										'price9_num' => 'price9'
+									);
+                ?>
+                
+				<?php foreach($line_items as $line) { ?>
+                  <?php unset($label_add); ?>
+
+                  <?php if($site->exists($line->percent) || $site->exists($line->multi)) {
+                    $label_add = ' (';
+
+                    if($site->exists($line->percent)) {
+                      $label_add .= $line->percent.'%';
+                    }
+
+                    if($site->exists($line->multi)) {
+                      if(!$site->exists($line->percent)) {
+                        $label_add .= $site->formatCurrency($line->multi);
+                      }
+											
+											if($site->exists($line->meta)) {
+												
+												$line_pax = 0;
+												foreach ($pax_totals as $p_num => $p_rate) {
+													
+													if ( (int) $item->{$p_num} > 0 && ((float) $item->date->{$p_rate} > (float) $line->meta)) {
+														$line_pax += (int) $item->{$p_num};
+													}
+													
+												}
+												
+												$label_add .= ' x '.$line_pax;
+												
+											} else {
+												
+												$label_add .= ' x '.$item->pax;
+												
+											}
+
+                    }
+
+                    $label_add .= ')';
+                  } 
+                    
+                  ?>
+                  
+                  <tr class="rezgo-tr-subtotal">
+                    <td colspan="3" class="text-right">
+                    <?php if ($line->source == 'bundle') { ?>
+                      <strong class="rezgo-line-bundle"><i class="fa fa-archive"></i>&nbsp;<?php echo $line->label?><?php echo $label_add?></strong>
+                    <?php } else { ?>
+                      <strong><?php echo $line->label?><?php echo $label_add?></strong>
+                    <?php } ?>
+                    </td>
+                    <td class="text-right"><?php echo $site->formatCurrency($line->amount)?></td>
+                  </tr>                  
+                  
+                <?php } ?>
+
+								<tr class="rezgo-tr-subtotal">
+									<td colspan="3" class="text-right"><strong>Total</strong></td>
+									<td class="text-right"><?php echo $site->formatCurrency($item->overall_total)?></td>
+								</tr>
+                
 						</table>
 
 						<?php if ($site->getTourRelated()) { ?>
@@ -182,7 +256,7 @@ if ($_SESSION['rezgo_promo']) {
 						<div class="collapse rezgo-pax-edit-box" id="pax-edit-<?php echo $item->cartID; ?>"></div>
 					</div>
 
-				<div id="pax-edit-scroll-<?php echo $item->cartID; ?>"></div>
+				<div id="pax-edit-scroll-<?php echo $item->cartID?>" class="rezgo-cart-edit-wrp"></div>
 
 				<?php $item_num++; ?>
 			<?php } ?>

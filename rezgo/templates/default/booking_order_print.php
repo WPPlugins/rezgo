@@ -115,6 +115,14 @@
 									<td class="rezgo-td-data"><?php echo $booking->trigger_code?></td>
 								</tr>
 							<?php } ?>
+
+							<?php if($site->exists($booking->refid)) { ?>
+							<tr id="rezgo-order-refid">
+								<td class="rezgo-td-label">Ref<span class="hidden-xs">erral</span>&nbsp;ID</td>
+								<td class="rezgo-td-data"><?php echo $booking->refid; ?></td>
+							</tr>
+							<?php } ?>
+
 						</table>
 					</div>
 
@@ -143,29 +151,56 @@
 							<?php endforeach; ?>
 
 							<tr>
-								<td colspan="3" class="text-right"><strong>Sub-total</strong></td>
+								<td colspan="3" class="text-right"><strong>Subtotal</strong></td>
 								<td class="text-right"><?php echo $site->formatCurrency($booking->sub_total)?></td>
 							</tr>
 
 							<?php foreach ($site->getBookingLineItems() as $line) { ?>
-								<?php
-									unset ($label_add);
+							<?php unset($label_add); ?>
 
-									if ($site->exists($line->percent) || $site->exists($line->multi)) {
+							<?php if($site->exists($line->percent) || $site->exists($line->multi)) {
 										$label_add = ' (';
 
-											if ($site->exists($line->percent)) {
-												$label_add .= $line->percent.'%';
+										if($site->exists($line->percent)) $label_add .= $line->percent.'%';
+
+										if($site->exists($line->multi)) {
+											if(!$site->exists($line->percent)) $label_add .= $site->formatCurrency($line->multi);
+
+											if($site->exists($line->meta)) {
+												
+												$pax_totals = array(
+													'adult_num' => 'price_adult', 
+													'child_num' => 'price_child', 
+													'senior_num' => 'price_senior', 
+													'price4_num' => 'price4', 
+													'price5_num' => 'price5', 
+													'price6_num' => 'price6', 
+													'price7_num' => 'price7', 
+													'price8_num' => 'price8', 
+													'price9_num' => 'price9'
+												);
+												
+												$line_pax = 0;
+												foreach ($pax_totals as $p_num => $p_rate) {
+													
+													if ( (int) $booking->{$p_num} > 0 && ((float) $booking->price_range->date->{$p_rate} > (float) $line->meta)) {
+														$line_pax += (int) $booking->{$p_num};
+													}
+													
+												}
+												
+												$label_add .= ' x '.$line_pax;
+												
+											} else {
+												
+												$label_add .= ' x '.$booking->pax;
+												
 											}
 
-											if ($site->exists($line->multi)) {
-												if (!$site->exists($line->percent)) $label_add .= $site->formatCurrency($line->multi);
-												$label_add .= ' x '.$booking->pax;
-											}
+										}
 
 										$label_add .= ')';	
-									}
-								?>
+								} ?>
 
 								<?php if ($site->exists($line->amount)) { ?>
 									<tr>
@@ -256,12 +291,12 @@
 				<table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
 					<tr>
 						<td class="rezgo-td-label">Total&nbsp;Order:</td>
-						<td class="rezgo-td-data"><strong><?php echo $site->formatCurrency($cart_total)?></strong></td>
+						<td class="rezgo-td-data"><?php echo $site->formatCurrency($cart_total)?></td>
 					</tr>
 
 					<tr>
 						<td class="rezgo-td-label">Total&nbsp;Owing:</td>
-						<td class="rezgo-td-data"><strong><?php echo $site->formatCurrency($cart_owing)?></strong></td>
+						<td class="rezgo-td-data"><?php echo $site->formatCurrency($cart_owing)?></td>
 					</tr>
 
 					<?php if ($cart_total > 0) { ?>

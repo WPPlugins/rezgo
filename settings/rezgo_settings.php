@@ -95,6 +95,9 @@ function rezgo_plugin_scripts_and_styles() {
 	//$jsBirthday = $path.'js/bootstrap-birthday.js';
 	$jsSig = $path.'js/signature_pad.min.js';
 	$jsSigBlank = $path.'js/signature_pad_remove_blank.js';
+	//$jsDatePicker = $path.'js/bootstrap-datepicker.min.js';
+	$jsChosen = $path.'js/chosen.jquery.min.js';
+	$jsReadmore = $path.'js/jquery.readmore.min.js';
 
 	// CSS FILES
 	$cssBootstrap = $path.'css/bootstrap.min.css';
@@ -106,6 +109,7 @@ function rezgo_plugin_scripts_and_styles() {
 	$cssCalendar = $path.'css/responsive-calendar.css';
 	$cssCalendarRezgo = $path.'css/responsive-calendar.rezgo.css';
 	$cssIntlTelInput = $path.'css/intlTelInput.css';
+	$cssChosen = $path.'css/chosen.min.css';
 
 	// ENQUEUES
 	wp_enqueue_style( 'css-modal', $cssModal);
@@ -140,7 +144,8 @@ function rezgo_plugin_scripts_and_styles() {
 	if ($_REQUEST['mode'] == 'page_details') {
 		wp_enqueue_style( 'css-calendar', $cssCalendar);
 		wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo);
-		wp_enqueue_script( 'js-calendar', $jsCalendar);
+		wp_enqueue_script( 'js-calendar', $jsCalendar);  
+		wp_enqueue_script( 'js-readmore', $jsReadmore);
 	}
 
 	$arr = array(
@@ -155,9 +160,12 @@ function rezgo_plugin_scripts_and_styles() {
 
 	if ($_REQUEST['mode'] == 'page_book') {
 		wp_enqueue_script( 'js-IntlTelInput', $jsIntlTelInput);
+		//wp_enqueue_script( 'js-datepicker', $jsDatePicker);
+		wp_enqueue_script( 'js-chosen', $jsChosen);
 		wp_enqueue_style( 'css-IntlTelInput', $cssIntlTelInput);
 		wp_enqueue_style( 'css-modal', $cssModal);
 		wp_enqueue_style( 'css-bootmodal', $cssBootModal);
+		wp_enqueue_style( 'css-chosen', $cssChosen);
 	}
 
 	if ($_REQUEST['mode'] == 'modal') {

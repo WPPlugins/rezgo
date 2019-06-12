@@ -11,8 +11,39 @@
 		}
 	} 
 ?>
-  
+<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.selectboxes.js"></script><!-- .min not working -->
+<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.validate.min.js"></script>  
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+<style>
+
+  #agree_privacy_checkbox_wrap {
+    position: relative;
+    display:inline-block;
+    background-color: #f9f9f9;
+    border: 1px solid #d3d3d3;
+    border-radius: 3px;
+    box-shadow: 0px 0px 4px 1px rgba(0,0,0,0.08);
+    padding: 10px 22px 10px 12px;
+  }
+  #agree_privacy_checkbox_wrap table td {
+    vertical-align: middle;
+  }
+  #agree_privacy {
+    position: relative;
+    display: inline-block;
+    padding: 0;
+    margin: 0 10px 0 0;
+  }
+  #agree_privacy_checkbox_wrap label {
+    position: relative;
+    display: block;
+    padding: 0;
+    font-size: 13px;
+  }
+
+</style>
+
 
 <div class="container-fluid">
   <div class="rezgo-content-row">
@@ -98,6 +129,23 @@
           </div>
         </div>
 
+        <div class="form-group">
+            <div class="col-sm-offset-2 col-sm-8">
+              <div id="agree_privacy_checkbox_wrap" class="checkbox clearfix">
+                <table>
+                  <tr>
+                    <td>
+                      <input type="checkbox" class="checkbox" id="agree_privacy" name="agree_privacy" value="1" <?php echo (($_REQUEST['agree_privacy']) ? 'checked' : ''); ?> required />
+                    </td>
+                    <td>
+                      <label>I have read and agree to the <?php echo $company->company_name; ?> <a href="javascript: void();" onclick="window.open('/<?php echo $_REQUEST['wp_slug']; ?>/privacy',null, 'height=576,width=1024,resizable=no,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no')" title="Privacy Policy" id="privacy_link">Privacy Policy.</a></label>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>  
+
 				<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
           <div class="form-group">
             <label for="" class="col-sm-2 control-label">Verification</label>
@@ -182,7 +230,9 @@
 					errorPlacement: function(error, element) {
 						if (element.parent('.input-group').length) {
 							error.insertAfter(element.parent());
-						} else {
+						} else if (element.attr("name") == "agree_privacy") {
+                error.insertAfter(element.parents('#agree_privacy_checkbox_wrap')); 
+            }else {
 							error.insertAfter(element);
 						}
 					}
@@ -200,6 +250,9 @@
 						body: {
 							required: true,
 						},
+            agree_privacy: {
+              required: true,
+            },
 						<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
 						hiddenRecaptcha: {
 							required: function() {
