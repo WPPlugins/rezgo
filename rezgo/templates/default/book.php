@@ -22,9 +22,6 @@
 	$tg_enabled = 0;
 ?>
 
-<link rel="stylesheet" href="<?php  echo $site->path; ?>/css/intlTelInput.css" />
-<link rel="stylesheet" href="<?php  echo $site->path; ?>/css/chosen.min.css" />
-
 <style>
 .chosen-container-single .chosen-single-with-deselect span {
 	padding-top:3px;
@@ -48,13 +45,6 @@
 	top: 13px;
 }                           
 </style>
-
-<script type="text/javascript" src="<?php  echo $site->path; ?>/js/jquery.form.js"></script>
-<script type="text/javascript" src="<?php  echo $site->path; ?>/js/jquery.validate.min.js"></script>
-<script type="text/javascript" src="<?php  echo $site->path; ?>/js/jquery.selectboxes.js"></script>
-<script type="text/javascript" src="<?php  echo $site->path; ?>/js/bootstrap-datepicker.min.js"></script>
-<script type="text/javascript" src="<?php  echo $site->path; ?>/js/intlTelInput/intlTelInput.js"></script>
-<script type="text/javascript" src="<?php  echo $site->path; ?>/js/chosen.jquery.min.js"></script>
 
 <script>
 	var elements = new Array();
@@ -150,9 +140,6 @@
 		});
 	});
 </script>
-
-<script type="text/javascript" src="/js/ie8.polyfils.min.js"></script>
-<!-- <script type="text/javascript" src="<?php echo $site->path; ?>/js/popup.js"></script> -->
 
 <div id="rezgo-book-wrp" class="container-fluid rezgo-container rezgo-book-wrp">
 	<div class="row">
@@ -2092,7 +2079,7 @@
 				if(overall_total > 0) {
 					tg_disable_widget();
 				}
-			<?}?>
+			<?php } ?>
 			
 		}
 	}
