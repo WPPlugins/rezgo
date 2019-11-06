@@ -45,19 +45,35 @@
 			</div>
 
 			<!-- // breadcrumb-->
+			<?php 
+        if (
+          ($booking->status == 1 || $booking->status == 4) && 
+          (($booking->availability_type == 'date' && (int) $booking->date > strtotime('yesterday')) || 
+          ($booking->availability_type == 'open' && $booking->checkin_state == 0))
+        ) { 
+          $show_voucher = true;
+        } else {
+          $show_voucher = false;
+        }
+      ?>      
+      
+
 			<div class="row rezgo-confirmation-head">
 				<?php if ($booking->status == 1 || $booking->status == 4) { ?>
+					<?php $status_class = 'rezgo-complete'; ?>
 					<h3 class="rezgo-confirm-complete">
 						<span>BOOKING COMPLETE</span>
 					</h3>
-
-					<p class="rezgo-confirm-complete">
-						<span>Click on the button below for your printable</span>
-						<span><?php echo ((string) $booking->ticket_type == 'ticket') ? ' ticket' : ' voucher' ?>.</span>
-					</p>
+					<?php if ($show_voucher) { ?>
+					<p class="rezgo-confirm-complete"><span>Click on the button below for your printable <?php echo ((string) $booking->ticket_type == 'ticket') ? 'ticket' : 'voucher' ?>.</span></p>
+          <?php } else { ?>
+					<p class="rezgo-confirm-complete"><span>Click on the button below for your printable receipt.</span></p>
+          <?php } ?>
+					
 				<?php } ?>
 
 				<?php if ($booking->status == 2) { ?>
+					<?php $status_class = 'rezgo-pending'; ?>
 					<h3 class="rezgo-confirm-pending">
 						<span>BOOKING NOT YET COMPLETE</span>
 					</h3>
@@ -77,6 +93,7 @@
 				<?php } ?>
 
 				<?php if ($booking->status == 3) { ?>
+					<?php $status_class = 'rezgo-cancelled'; ?>
 					<h3 class="rezgo-confirm-cancelled">
 						<span>This booking has been CANCELLED</span>
 					</h3>
@@ -116,7 +133,7 @@
 					</div>
 				<?php } ?>
 
-				<div class="center-block">
+				<div class="center-block <?php echo $status_class;?>">
 					<button class="btn btn-lg rezgo-btn-print" onclick="window.open('<?php echo $site->base; ?>/complete/<?php echo $site->encode($trans_num); ?>/print', '_blank'); return false;">
 						<i class="fa fa-print fa-lg"></i>
 						<span>&nbsp;Print Receipt</span>
@@ -175,14 +192,11 @@
 				<div class="col-sm-12">
 					<h3 class="rezgo-book-name">
 						<span><?php echo $booking->tour_name; ?> - <?php echo $booking->option_name; ?></span>
-
 						<?php if ((string) $booking->date != 'open') { ?>
 							<div class="rezgo-add-cal">
 								<div class="rezgo-add-cal-cell">
-									<a href="https://feed.rezgo.com/b/<?php echo $booking->trans_num; ?>">
-										<i class="fa fa-calendar"></i>
-										<span>&nbsp;Add to my calendar</span>
-									</a>
+									<a href="https://feed.rezgo.com/b/<?php echo $site->waiver_encode($booking->trans_num, 'rz|summaryval')?>">
+									<i class="fa fa-calendar"></i>&nbsp;Add to my calendar</a>
 								</div>
 							</div>
 						<?php } ?>

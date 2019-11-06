@@ -664,14 +664,24 @@
 		// ------------------------------------------------------------------------------
 		// encode trans numbers for waivers
 		// ------------------------------------------------------------------------------
-		function waiver_encode($string) {
+		// function waiver_encode($string,  $secret='rz|secret') {
+		// 	$key = hash('sha256', 'rz|key');
+		// 	$iv = substr( hash('sha256', 'rz|secret'), 0, 16 );
+		// 	return base64_encode( openssl_encrypt( $string, 'AES-256-CBC', $key, 0, $iv));
+		// }
+		// function waiver_decode( $string,  $secret='rz|secret' ) {
+		// 	$key = hash( 'sha256', 'rz|key' );
+		// 	$iv = substr( hash( 'sha256', 'rz|secret' ), 0, 16 );
+		// 	return openssl_decrypt( base64_decode( $string ), 'AES-256-CBC', $key, 0, $iv );
+		// } 
+		function waiver_encode( $string, $secret='rz|secret' ) {
 			$key = hash('sha256', 'rz|key');
-			$iv = substr( hash('sha256', 'rz|secret'), 0, 16 );
+			$iv = substr( hash( 'sha256', $secret ), 0, 16 );
 			return base64_encode( openssl_encrypt( $string, 'AES-256-CBC', $key, 0, $iv));
 		}
-		function waiver_decode( $string ) {
+		function waiver_decode( $string, $secret='rz|secret' ) {
 			$key = hash( 'sha256', 'rz|key' );
-			$iv = substr( hash( 'sha256', 'rz|secret' ), 0, 16 );
+			$iv = substr( hash( 'sha256', $secret ), 0, 16 );
 			return openssl_decrypt( base64_decode( $string ), 'AES-256-CBC', $key, 0, $iv );
 		} 
 
@@ -1559,6 +1569,7 @@
 				if($ret[$c]->required) $all_required++;
 				($obj->date->base_prices->price_adult) ? $ret[$c]->base = (string) $obj->date->base_prices->price_adult : 0;
 				$ret[$c]->price = (string) $obj->date->price_adult;
+				$ret[$c]->strike = $strike_prices[1];
 				$ret[$c++]->total = (string) $obj->total_adult;
 				$valid_count++;
 			}
@@ -1570,6 +1581,7 @@
 				if($ret[$c]->required) $all_required++;
 				($obj->date->base_prices->price_child) ? $ret[$c]->base = (string) $obj->date->base_prices->price_child : 0;
 				$ret[$c]->price = (string) $obj->date->price_child;
+				$ret[$c]->strike = $strike_prices[2];
 				$ret[$c++]->total = (string) $obj->total_child;
 				$valid_count++;
 			}
@@ -1581,6 +1593,7 @@
 				if($ret[$c]->required) $all_required++;
 				($obj->date->base_prices->price_senior) ? $ret[$c]->base = (string) $obj->date->base_prices->price_senior : 0;
 				$ret[$c]->price = (string) $obj->date->price_senior;
+				$ret[$c]->strike = $strike_prices[3];
 				$ret[$c++]->total = (string) $obj->total_senior;
 				$valid_count++;
 			}	
@@ -1598,6 +1611,7 @@
 					$val = 'price'.$i;
 					($obj->date->base_prices->$val) ? $ret[$c]->base = (string) $obj->date->base_prices->$val : 0;
 					$ret[$c]->price = (string) $obj->date->$val;
+					$ret[$c]->strike = $strike_prices[$i];
 					$val = 'total_price'.$i;
 					$ret[$c++]->total = (string) $obj->$val;
 					$valid_count++;

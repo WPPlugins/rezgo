@@ -94,7 +94,6 @@
 						if (split[1] == 1) {
 							$('#rezgo-list-content-more').show();
 							start++;	
-							window.console.log('page ' + start);
 						}
 					});
 
@@ -102,8 +101,6 @@
 						setTimeout(function(){
 							parentIFrame.size();
 						}, 0);
-
-						window.console.log('parentIFrame.size()');
 					}
 				}
 			});

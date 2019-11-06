@@ -126,8 +126,7 @@
 		usort($day_options, 'date_sort'); 
 
 		// setup calendar start days
-		$company = $site->getCompanyDetails();
-
+		$company = $site->getCompanyDetails();		
 		// set defaults for start of availability
 		$start_day = date('j', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
 		$open_cal_day = date('Y-m-d', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
@@ -197,11 +196,19 @@
 
 		<div class="row tour-details-title-wrp" itemscope itemtype="http://schema.org/Product">
 			<div class="col-md-8 col-sm-7 col-xs-12">
-				<h1 itemprop="name" id="rezgo-item-name">
-					<span><?php echo $item->item; ?></span>&nbsp;
-          <span id="rezgo-item-star-rating" class="rezgo-show-reviews" data-toggle="tooltip" data-placement="right" title="Click to view reviews"><?php echo $star_rating_display; ?></span>
-				</h1>
-			</div>
+			<h1 itemprop="name" id="rezgo-item-name">
+				<span id="rezgo-item-name-text"><?php echo $item->item; ?></span>&nbsp;
+        
+				<?php if($item->rating_count >= 1) { ?>
+        <span id="rezgo-item-star-rating" class="rezgo-show-reviews" data-toggle="tooltip" data-placement="right" title="Click to view reviews"><a href="<?php echo $site->base.'/reviews/item/'.$item->com?>"><?php echo $star_rating_display; ?></a></span>
+        <span class="hidden" itemprop="aggregateRating" itemscope itemtype="http://schema.org/AggregateRating" style="display:none;">
+          <span class="hidden" itemprop="ratingValue"><?php echo $avg_rating; ?></span>
+          <span class="hidden" itemprop="reviewCount"><?php echo $item->rating_count; ?></span>                
+        </span>
+        <?php } ?>
+        
+			</h1>
+		</div>
 
 			<div class="col-md-4 col-sm-5 col-xs-12">
 				<div class="row">
@@ -861,6 +868,10 @@
 
 		<script type="text/javascript">
 		jQuery(document).ready(function($){
+
+			// current JS timestamp
+			var js_timestamp = Math.round(new Date().getTime()/1000); 
+
 			// function returns Y-m-d date format
 			(function(){
 				Date.prototype.toYMD = Date_toYMD;
@@ -954,6 +965,7 @@
 								com: '<?php echo $item->com; ?>',
 								date: this_date,
 								type: 'calendar',
+								js_timestamp: js_timestamp,
 								security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 							},
 							context: document.body,
@@ -1022,6 +1034,7 @@
 						date: '<?php echo $open_cal_day; ?>',
 						id: '<?php echo sanitize_text_field($_REQUEST['option']); ?>',
 						type: 'calendar',
+						js_timestamp: js_timestamp,
 						security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 					},
 					context: document.body,
@@ -1134,6 +1147,8 @@
 
 			$('.rezgo-show-reviews').tooltip();
 			
+			// stars in item heading now link directly to review page
+			/*
 			// get reviews from item heading
 			$('#rezgo-item-star-rating').click(function(e){ 
 			
@@ -1181,7 +1196,7 @@
 			
 				$('#reviews').collapse('show'); 
 				
-			});			
+			});		*/	
 			
 		});
 		</script>

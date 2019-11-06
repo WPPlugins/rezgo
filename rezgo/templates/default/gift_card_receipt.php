@@ -167,11 +167,6 @@ $debug = 0;
 			</div>
 		</div>
 
-		<?php if ($debug) { ?>
-			<div class="col-xs-12">
-				<pre><?php var_dump($card); ?></pre>
-			</div>
-		<?php } ?>
 	</div>	
 </div>
 

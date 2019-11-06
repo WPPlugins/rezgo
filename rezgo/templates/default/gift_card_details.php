@@ -117,9 +117,6 @@ $billing = $card->billing;
 					</div>
 				</div>
 
-				<?php if (DEBUG) { ?>
-					<pre><?php var_dump($card); ?></pre>
-				<?php } ?>
 			</div>
 		</div>
 	</div>

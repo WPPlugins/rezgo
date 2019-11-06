@@ -19,8 +19,6 @@
 		<div class="rezgo-content-row" id="rezgo-billing-footer">	
 		      <div class="col-xs-4 col-sm-2">
 		        <div id="rezgo-secure-seal">
-		          <div id="verisign-seal"><script type="text/javascript" src="https://seal.verisign.com/getseal?host_name=rezgo.com&size=S&use_flash=NO&use_transparent=NO&lang=en"></script></div>
-		          <div id="trustwave-seal"><script type="text/javascript" src="https://sealserver.trustwave.com/seal.js?style=invert"></script></div>
 		        </div>
 		      </div>
     

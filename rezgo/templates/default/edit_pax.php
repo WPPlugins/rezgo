@@ -51,6 +51,12 @@
 					) { 
 						required = 1; 
 					}
+
+					// negative (-) symbol not allowed on PAX field
+					if ($('#' + v).val() < 0) 
+					{
+					    err = 'Please enter valid number for booking.';
+				    }
 				}
 
 				if (count == 0 || !count) {
@@ -77,8 +83,8 @@
 					} 
 				<?php } ?>
 
-				else if (count > 150) {
-					err = 'You can not book more than 150 spaces in a single booking.';
+				else if (count > 250) {
+					err = 'You can not book more than 250 spaces in a single booking.';
 				}
 
 				if (err) {

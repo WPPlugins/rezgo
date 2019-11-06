@@ -163,7 +163,7 @@
 
 							<?php if (count($location) > 0) { ?>
 								<p class="rezgo-list-location">
-									<strong class="text-info" class="rezgo-location-label">Location</strong>
+									<strong class="text-info rezgo-location-label">Location</strong>
 									<?php
 									if ($location['address'] != '') {
 										echo '
