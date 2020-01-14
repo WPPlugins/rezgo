@@ -14,6 +14,8 @@
 			} else {
 				$now = time();
 			}
+
+			$php_now = time();
 			
 			$today = date('Y-m-d', $now);
 			$selected_date = date('Y-m-d', strtotime($_REQUEST['date'] . ' ' . $company->time_format . ' hours'));
@@ -48,6 +50,20 @@
 <?php if ($options) { ?>
 	<?php echo $availability_title?>
 
+	<?php if ($_REQUEST['cross_sell']) { ?>
+	<script>
+		jQuery('.panel-collapse').on('shown.bs.collapse', function () {
+			
+			var panel_offset = jQuery(this).closest('.panel');
+			
+			jQuery('html, body').animate({
+					scrollTop: jQuery(panel_offset).offset().top
+			}, 500);		
+			
+		})
+  </script>
+  <?php } ?>
+
 	<span class="rezgo-date-memo rezgo-calendar-date-<?php echo $_REQUEST['date']?>"></span>
 
 	<div class="panel-group" id="rezgo-select-option-<?php echo $option_num?>">
@@ -61,10 +77,36 @@
 			$sub_option = 'a';
 		}
 
+		// get cart digest for validation below
+		$cart_data = array();
+		$cart_today = array();
+			
+		if($site->getCartState()) {
+			
+			$cart = $site->getCart();
+			
+			foreach ($cart as $cart_array) {
+				$cart_data[] = array(
+					'id' => (string) $cart_array->uid,
+					'date' => (string) $cart_array->date['value'],
+					'pax' => (string) $cart_array->pax
+					// spaces vs pax?
+				);
+			}
+			
+			foreach ($cart_data as $data) {
+				if ($data['date'] == $_REQUEST['date'] || $data['date'] == 'open') {
+					$cart_today[$data['id']] += $data['pax'];
+				}
+			}
+			
+		}
+
 		foreach($options as $option) { ?>
     
 			<?php $site->readItem($option);
 			
+			// hide if block size exceeds availability
 			if ( (int) $option->date->availability >= (int) $option->block_size || !$option->block_size) {
 
 				// how does this apply to open?
@@ -96,36 +138,36 @@
 	
 								for(v in fields_<?php echo $option_num.'_'.$sub_option?>) {
 									
-									if ($('#' + v).attr('rel') == 'bundle' && $('#' + v).val() >= 1) {
+									if (jQuery('#' + v).attr('rel') == 'bundle' && jQuery('#' + v).val() >= 1) {
 										
-										$('.' + v).each(function() {
-											var multiple = $(this).data('multiple');
-											var val = $('#' + v).val();
+										jQuery('.' + v).each(function() {
+											var multiple = jQuery(this).data('multiple');
+											var val = jQuery('#' + v).val();
 											var newval = multiple * val;
-											var rel = $(this).attr('rel');
+											var rel = jQuery(this).attr('rel');
 											
 											count_<?php echo $option_num.'_'.$sub_option?> += newval; // increment total
 											
 											if(fields_<?php echo $option_num.'_'.$sub_option?>[rel]) { required_<?php echo $option_num.'_'.$sub_option?> = 1; }
 											
 											if((count_<?php echo $option_num.'_'.$sub_option?> <= <?php echo $option->date->availability?>) && (count_<?php echo $option_num.'_'.$sub_option?> <= 150)) {
-												$(this).attr('disabled', false).val(newval);
+												jQuery(this).attr('disabled', false).val(newval);
 											}
 											
 										});									
 									
 									} else {
 										
-										count_<?php echo $option_num.'_'.$sub_option?> += $('#' + v).val() * 1; // increment total
+										count_<?php echo $option_num.'_'.$sub_option?> += jQuery('#' + v).val() * 1; // increment total
 										
 									}
 									
 									// has a required price point been used
-									if(fields_<?php echo $option_num.'_'.$sub_option?>[v] && $('#' + v).val() >= 1) { required_<?php echo $option_num.'_'.$sub_option?> = 1; 
+									if(fields_<?php echo $option_num.'_'.$sub_option?>[v] && jQuery('#' + v).val() >= 1) { required_<?php echo $option_num.'_'.$sub_option?> = 1; 
 									}
 
 									// negative (-) symbol not allowed on PAX field
-									if ($('#' + v).val() < 0) 
+									if (jQuery('#' + v).val() < 0) 
 									{
 									    err = 'Please enter valid number for booking.';
 								    }
@@ -148,11 +190,11 @@
 								if(err) {
 									
 									<?php if(!$site->config('REZGO_MOBILE_XML')) { ?>
-										$('#error_text_<?php echo $option_num.'_'.$sub_option?>').html(err);
-										$('#error_text_<?php echo $option_num.'_'.$sub_option?>').slideDown().delay(2000).slideUp('slow');
+										jQuery('#error_text_<?php echo $option_num.'_'.$sub_option?>').html(err);
+										jQuery('#error_text_<?php echo $option_num.'_'.$sub_option?>').slideDown().delay(2000).slideUp('slow');
 									<?php } else { ?>
-										$('#error_mobile_text_<?php echo $option_num.'_'.$sub_option?>').html(err);
-										$('#error_mobile_text_<?php echo $option_num.'_'.$sub_option?>').slideDown().delay(2000).slideUp('slow');
+										jQuery('#error_mobile_text_<?php echo $option_num.'_'.$sub_option?>').html(err);
+										jQuery('#error_mobile_text_<?php echo $option_num.'_'.$sub_option?>').slideDown().delay(2000).slideUp('slow');
 									<?php } ?>
 									return false;
 									
@@ -161,7 +203,7 @@
 									// prepare inputs before submitting (*bundles)							
 									var inputs = new Object(); // create new object
 									
-									$("#checkout_<?php echo $option_num.'_'.$sub_option?> input").each(function() {
+									jQuery("#checkout_<?php echo $option_num.'_'.$sub_option?> input").each(function() {
 										
 										if (this.name != '') {
 											
@@ -171,7 +213,7 @@
 											if (this.value == '') { val = 0; } else { val = parseInt(this.value); }
 											
 											if ( inputs.hasOwnProperty(index) == true ) { // check if prop exists 
-												$(this).val(val + parseInt(inputs[index])); // update value of current input, adding current prop val 
+												jQuery(this).val(val + parseInt(inputs[index])); // update value of current input, adding current prop val 
 												inputs[index] += val; // update this prop
 											} else {
 												inputs[index] = val; // set first val of this prop
@@ -204,7 +246,7 @@
 									
 									<span class="fa rezgo-option-dash"><span>&nbsp;&ndash;&nbsp;</span></span>
 									<span class="rezgo-option-count"><?php echo (string) $option->date->availability?></span>
-									<span class="rezgo-option-pax"><span>&nbsp;spots</span></span>
+									<span class="rezgo-option-pax"><span>&nbsp;<?php echo ((int) $option->date->availability == 1 ? 'spot':'spots');?></span></span>
 									
 									<?php } ?>
 									
@@ -216,10 +258,18 @@
 							</a>
 							<div id="option_<?php echo $option_num.'_'.$sub_option?>" class="panel-collapse collapse<?php echo (((count($options) == 1 && $option_num == 1) || $_REQUEST['id'] == (int) $option->uid) ? ' in' : '')?>">
 							<div class="panel-body">
-								<?php if ($option->date->availability != 0) { ?>
+								<?php if ($option->date->availability != 0) { 
+
+									  if ($_REQUEST['cross_sell']) {
+											$form_target = 'target="_parent"';
+											$site->base = home_url('/', 'https').$_REQUEST['wp_slug'];
+										} else {
+											$form_target = 'target="rezgo_content_frame"';
+										}  
+									?>
 									<span class="rezgo-option-memo rezgo-option-<?php echo $option->uid?> rezgo-option-date-<?php echo $_REQUEST['date']?>"></span>
 	
-									<form class="rezgo-order-form" name="checkout_<?php echo $option_num.'_'.$sub_option?>" id="checkout_<?php echo $option_num.'_'.$sub_option?>" action="<?php echo $site->base?>/order"<?php if(REZGO_LITE_CONTAINER) { ?> target="rezgo_content_frame"<?php } ?>>
+									<form class="rezgo-order-form" name="checkout_<?php echo $option_num.'_'.$sub_option?>" id="checkout_<?php echo $option_num.'_'.$sub_option?>" action="<?php echo $site->base;?>/order"<?php echo $form_target;  ?> >
 										<input type="hidden" name="add[0][uid]" value="<?php echo $option->uid?>" />
 										<input type="hidden" name="add[0][date]" value="<?php echo $_REQUEST['date']?>" />
 										<?php if(!$site->getCartState()) { // for no-cart requests, we want to make sure we clear the cart ?>

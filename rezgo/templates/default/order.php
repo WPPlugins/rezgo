@@ -10,6 +10,8 @@ if ($_SESSION['rezgo_promo']) {
 } else {
 	$rezgo_promo = '';
 }
+
+
 ?>
 
 <div id="rezgo-order-wrp" class="container-fluid rezgo-container">
@@ -43,9 +45,42 @@ if ($_SESSION['rezgo_promo']) {
 			</div>
 		<?php } else { ?>
 			<?php $item_num = 0; ?>
+			<?php 
+			$cart_coms = array(); 
+			$cross_ids = array(); 
+			?>
 
 			<?php foreach ($cart as $item) { ?>
-				<?php $site->readItem($item); ?>
+				<?php $site->readItem($item);
+                  
+                if ($site->getCartState()) {
+					
+						$cart_coms[(int) $item->com]['uid'] = (int) $item->uid; 
+						$cart_coms[(int) $item->com]['com'] = (int) $item->com; 
+						
+						if ((string) $item->availability_type == 'date') {
+							$cart_coms[(int) $item->com]['date'] = date("Y-m-d", (string) $item->booking_date); 
+						} else {
+							$cart_coms[(int) $item->com]['date'] = 'open'; 
+						}
+	
+						if($site->getCrossSell()) { 
+						
+							$cart_coms[(int) $item->com]['cross'] = TRUE; 
+						
+							foreach($site->getCrossSell() as $cross) { 
+								$cross_ids[(int) $item->com][] = (int) $cross->com;
+							} 
+						
+						} else {
+						
+							$cart_coms[(int) $item->com]['cross'] = FALSE; 
+							
+						}
+					
+					}
+
+				 ?>
 
 				<div id="rezgo-order-item-<?php echo $item->uid;?>">
 					<div class="row rezgo-form-group rezgo-cart-title-wrp">
@@ -92,7 +127,7 @@ if ($_SESSION['rezgo_promo']) {
 								</div>
 
 								<div class="col-sm-12 rezgo-btn-cart-wrp">
-									<button type="button" class="btn rezgo-btn-remove btn-block" onclick="top.location.href='<?php echo $site->base; ?>/order?edit[<?php echo $item->cartID; ?>][adult_num]=0';" data-com="<?php echo $item->com; ?>">
+									<button type="button" class="btn rezgo-btn-remove btn-block" data-com="<?php echo $item->com?>" data-url="<?php echo $site->base?>/order?edit[<?php echo $item->cartID?>][adult_num]=0">
 										<span>Remove<span class='hidden-xs'> from Order</span></span>
 									</button>
 								</div>
@@ -227,22 +262,56 @@ if ($_SESSION['rezgo_promo']) {
                 
 						</table>
 
+						<?php if($site->getTourRelated() || $site->getCrossSell()) { ?>
+								<div class="rezgo-related-line">&nbsp;</div>
+							<?php } ?>
+
 						<?php if ($site->getTourRelated()) { ?>
-							<div class="rezgo-related">
-								<div class="rezgo-related-label">
-									<span>Related products</span>
-								</div>
-
-								<?php foreach($site->getTourRelated() as $related) { ?>
-									<a 
-									href="<?php echo $site->base; ?>/details/<?php echo $related->com; ?>/<?php echo $site->seoEncode($related->name); ?>" 
-									class="rezgo-related-link"
-									><?php echo $related->name; ?></a>
-
-									<br/>
-								<?php } ?>
-							</div>
+							<div class="col-lg-9 col-sm-8 col-xs-12 rezgo-related">
+			                  <div class="rezgo-related-label"><span>Related products</span></div>
+			                  <?php foreach($site->getTourRelated() as $related) { ?>
+			                    <a href="<?php echo $site->base; ?>/details/<?php echo $related->com; ?>/<?php echo $site->seoEncode($related->name); ?>" class="rezgo-related-link"><?php echo $related->name; ?></a><br>
+			                  <?php } ?>
+			                </div>
 						<?php } ?>
+
+                        <?php  
+								if ($site->getCrossSell()) {
+									
+									$cross_sell = $site->getCrossSell();
+									$cross_text = $site->getCrossSellText();
+									
+									if ($cross_text->title != '') {
+										$cross_btn = (string) $cross_text->title;
+									} else {
+										$cross_btn = 'View Similar Items';
+									}
+									
+									if ((string) $item->availability_type == 'date') {
+										$cross_sell_date = date("Y-m-d", (string) $item->booking_date); 
+									} else {
+										$cross_sell_date  = 'open'; 
+									}
+
+									if ($site->getTourRelated()) {
+									    $cross_class = "";
+									} else {
+										$cross_class = 'col-lg-offset-9 col-sm-offset-8';
+									}
+									
+							?>
+								
+                <?php if($site->getCartState()) { ?>
+                <div class="col-lg-3 col-sm-4 col-xs-12 <?php echo $cross_class; ?> rezgo-cross-order">
+                  <div class="rezgo-btn-cross-wrp">
+                    <button type="button" class="btn btn-block rezgo-btn-cross" id="rezgo-btn-cross-<?php echo $item->com?>" onclick="openCrossSell('<?php echo $item->com;?>', '<?php echo $item->uid; ?>', '<?php echo $cross_sell_date;?>')">
+                      <span><?php echo $cross_btn; ?></span>
+                    </button>
+                  </div>
+                </div>
+                <?php } ?>
+              
+              <?php } ?>
 
 						<script>
 							jQuery(document).ready(function($){
@@ -361,6 +430,34 @@ if ($_SESSION['rezgo_promo']) {
 			</div>
 		<?php } ?>
 
+		<?php 
+		    // cart loop is done ... check for cross-sell items
+			if (!empty($cross_ids)) {
+				foreach ($cross_ids as $c_com => $c_array) {
+					foreach ($c_array as $c_id) {
+						if (array_key_exists($c_com, $cart_coms) && array_key_exists($c_id, $cart_coms)) {
+							$cart_coms[$c_com]['cross'] = FALSE; 
+						}
+					}
+				}
+			}
+			
+			if (!empty($cart_coms)) {
+				foreach ($cart_coms as $cart_id) {
+					if ($cart_id['cross'] == TRUE && $_COOKIE['cross_'.$cart_id['com']] != 'shown') { // 
+						echo '<script> 
+						jQuery(document).ready(function() { 
+							if(getCookie("cross_'.$cart_id['com'].'") != "shown"){
+								openCrossSell("'.$cart_id['com'].'", "'.$cart_id['uid'].'", "'.$cart_id['date'].'"); 
+							}
+						}); 
+						</script>';
+						break; // only execute one cross-sell at a time
+					}
+				}
+			}
+		?>
+
 		<?php
 			// build 'share this order' link
 			$pax_nums = array ('adult_num', 'child_num', 'senior_num', 'price4_num', 'price5_num', 'price6_num', 'price7_num', 'price8_num', 'price9_num');
@@ -405,6 +502,48 @@ if ($_SESSION['rezgo_promo']) {
 </div>
 
 <script>
+    
+    function openCrossSell(com, id, date) {
+		
+		var
+		rezgoModalTitle = 'Return Trip',
+		wp_slug = '<?php echo $_REQUEST['wp_slug']; ?>',
+		query = '<?php echo home_url() . $site->base; ?>?rezgo=1&mode=return_trip&com=' + com + '&id=' + id + '&date=' + date + '&wp_slug='+ wp_slug+ '&headless=1&hide_footer=1&cross_sell=1';
+
+		//window.top.$('#rezgo-modal-loader').css({'display':'block'});
+		window.top.$('#rezgo-modal-iframe').attr('src', query).attr('height', '90%');// 
+		jQuery("#rezgo-modal-iframe").css({"width": "100%"});
+		window.top.$('#rezgo-modal').modal();
+		
+	}
+
+	function setCookie(cname, cvalue, exdays) {
+		var d = new Date();
+		d.setTime(d.getTime() + (exdays*24*60*60*1000));
+		var expires = "expires="+ d.toUTCString();
+		document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+	}
+
+	function getCookie(cname) {
+		var name = cname + "=";
+		var decodedCookie = decodeURIComponent(document.cookie);
+		var ca = decodedCookie.split(';');
+		for(var i = 0; i <ca.length; i++) {
+			var c = ca[i];
+			while (c.charAt(0) == ' ') {
+				c = c.substring(1);
+			}
+			if (c.indexOf(name) == 0) {
+				return c.substring(name.length, c.length);
+			}
+		}
+		return "";
+	}
+	
+	function deleteCookie(cname) {
+		document.cookie = cname + "=;Thu, 01 Jan 1970 00:00:00 UTC;path=/";
+	}
+
 	jQuery(document).ready(function($){
 		$('.rezgo-pax-edit-btn').each(function() {
 			var order_com = $(this).attr('data-order-com'); 
@@ -419,7 +558,7 @@ if ($_SESSION['rezgo_promo']) {
 					method += '&date='			 + book_date;
 					method += '&parent_url=<?php echo $site->base; ?>';
 
-			$.ajax({
+			jQuery.ajax({
 				url: '<?php echo admin_url('admin-ajax.php'); ?>',
 				data: {
 					action: 'rezgo',
@@ -452,5 +591,22 @@ if ($_SESSION['rezgo_promo']) {
 		});
 
 		$('.rezgo-order-unavailable span').tooltip();
+
+		$('.rezgo-btn-remove').click(function() {
+			
+			var com = $(this).data('com');
+			var url = $(this).data('url');
+			
+			if ( getCookie('cross_' + com ) != '') {
+				deleteCookie( 'cross_' + com );
+			}
+			top.location.href=url;
+			
+		});
+
+		$('#rezgo-cross-dismiss', parent.document).click(function() {
+			var com = $(this).attr('rel');
+			setCookie('cross_' + com, 'shown', 2); 
+		});
 	});
 </script>

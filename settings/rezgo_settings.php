@@ -112,11 +112,13 @@ function rezgo_plugin_scripts_and_styles() {
 	$cssChosen = $path.'css/chosen.min.css';
 
 	// ENQUEUES
-	wp_enqueue_style( 'css-modal', $cssModal);
 	wp_enqueue_style( 'css-bootmodal', $cssBootModal);
-		
-	wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
-	wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
+	wp_enqueue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
+	
+	//if(!isset($_REQUEST['headless'])) {
+		wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
+		wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
+	//}
 
 	if (isset($_REQUEST['rezgo'])) {
 		wp_enqueue_style( 'css-bootstrap', $cssBootstrap, array(), '3.3.5' );

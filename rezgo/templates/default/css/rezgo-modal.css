@@ -31,6 +31,17 @@
 	height: 44px;
 	width: 44px;
 }
+#rezgo-modal #rezgo-cross-dismiss {
+	font-size: 16px;
+	position: absolute;
+	right: 10px;
+	top: 10px;
+	padding: 4px 12px;
+	border-color: #2a6495;
+	/*background-color: #ffffff;
+    color: #000000;
+    border-radius: 4px;*/
+}
 #rezgo-modal-loader {
 	position: absolute;
 	top: 0;
@@ -55,3 +66,93 @@
 	background-size: 30px 30px;
 	transition: width 0.6s ease 0s;
 }
+
+@media (max-width: 2000px) {
+.modal-xl {
+    width: 1080px !important;
+  }
+}
+
+@media (min-width: 1080px) {
+  .modal-xl {
+    width: 1100px;
+  }
+	.modal-xl.modal-dialog {
+		height: 90%;
+	}
+	.modal-xl .modal-content {
+		height: 90%;
+	}		
+}
+
+
+@media (max-width: 1099px) {
+  .modal-xl {
+    width: 95% !important;
+  }
+	.modal-xl.modal-dialog {
+		height: 98%;
+	}
+	.modal-xl .modal-content {
+		height: 98%;
+	}		
+}
+
+@media (min-width: 992px) {
+  .modal-xl {
+    width: 1100px;
+  }
+	.modal-xl.modal-dialog {
+		height: 90%;
+	}
+	.modal-xl .modal-content {
+		height: 90%;
+	}		
+} 
+
+/* ----------------------------------- cross-sell model ----------------------------------- */
+
+/* Portrait and Landscape iPad  */
+@media only screen 
+  and (min-device-width: 768px) 
+  and (max-device-width: 1024px) 
+  and (-webkit-min-device-pixel-ratio: 1) {
+	#rezgo-return-wrp.rezgo-modal-wrp .tab-text .rezgo-return-body {
+		height: 950px;
+		padding: 15px;
+		overflow-y: scroll;
+		position: relative;
+	}
+}
+
+/* ipnone X / Mobile  */
+@media only screen 
+    and (device-width : 375px) 
+    and (device-height : 812px) 
+    and (-webkit-device-pixel-ratio : 3) {
+    #rezgo-return-wrp.rezgo-modal-wrp .tab-text .rezgo-return-body {
+		height: 700px;
+		padding: 15px;
+		overflow-y: scroll;
+		position: relative;
+	}
+}
+
+#rezgo-modal-title{
+	font-size: 22px;
+	font-weight: bold;
+	margin: 0px;
+}
+
+@media screen and (min-width: 992px) {
+	#rezgo-return-wrp.rezgo-modal-wrp .tab-text .rezgo-return-body {
+		height: 600px;
+		padding: 15px;
+		overflow-y: scroll;
+		position: relative;
+	}
+}
+
+
+
+

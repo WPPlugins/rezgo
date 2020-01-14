@@ -1764,8 +1764,8 @@
 		function getTourRelated(&$obj=null) {
 			if(!$obj) $obj = $this->getItem();
 			$c = 0;
-			if($obj->related->item) {
-				foreach($obj->related->item as $v) {
+			if($obj->related->items) {
+				foreach($obj->related->items->item as $v) {
 					$ret[$c] = new stdClass();
 
 					$ret[$c]->com = $v->com;
@@ -1777,6 +1777,38 @@
 				return (array) $ret;
 			} else { return false; }
 		}
+
+		function getCrossSell(&$obj=null) {
+			if(!$obj) $obj = $this->getItem();			
+			$c = 0;
+			if($obj->cross->items) {
+				foreach($obj->cross->items->item as $v) {
+					$ret[$c] = new stdClass();
+					
+					$ret[$c]->com = $v->com;
+					$ret[$c]->image = $v->image;
+					$ret[$c]->starting = $v->starting;
+					$ret[$c]->overview = $v->overview;
+					$ret[$c++]->name = $v->name;
+				}
+				return (array) $ret;
+			} else { return false; }
+		}
+		
+		function getCrossSellText(&$obj=null) {
+			if(!$obj) $obj = $this->getItem();			
+			
+			if($obj->cross) {
+				
+				$ret = new stdClass();
+				
+				$ret->title = $obj->cross->title;
+				$ret->desc = $obj->cross->desc;
+				
+				return $ret;
+			} else { return false; }
+		}
+		
 
 		function getTourLineItems(&$obj=null) {
 			if(!$obj) $obj = $this->getItem();

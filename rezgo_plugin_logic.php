@@ -155,6 +155,12 @@ function rezgo_add_rewrite_rules($wp_rewrite) {
 		'(.+?)/modal/?$'
 		=> 'index.php?mode=modal',
 
+		// '(.+?)/return_trip/?$'
+		// => 'index.php?mode=return_trip&com=$matches[1]',
+
+		'(.+?)/return_trip/?$'
+		=> 'index.php?pagename=$matches[1]&mode=return_trip&com=$matches[2]',
+
 		'(.+?)/privacy/?$'
 		=> 'index.php?pagename=$matches[1]&mode=page_privacy',
 

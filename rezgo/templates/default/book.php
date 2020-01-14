@@ -590,7 +590,7 @@
 							<?php } ?>
 							<?php   // end cart loop for each tour in the order ?>
 
-							<div class="clearfix rezgo-booking-cta">
+							<div class="clearfix rezgo-booking-nav">
 								<div class="row" id="rezgo-booking-btn">
 									<div class="col-sm-6 col-xs-3 rezgo-btn-wrp rezgo-chevron-left">
 										<?php if($site->getCartState()) { ?>
@@ -1251,7 +1251,7 @@
 								</div>
 							</div>
 
-							<div id="rezgo-book-step-two-cta-wrp" class="rezgo-booking-cta">
+							<div id="rezgo-book-step-two-nav" class="rezgo-booking-nav">
 								<div class="row">
 									<div class="col-sm-6 col-xs-3 rezgo-btn-wrp rezgo-chevron-left">
 										<button type="button" id="btn-step-back" class="btn rezgo-btn-default btn-lg btn-block" >

@@ -93,8 +93,8 @@
 			if ($item_count == 1) { // we only need to grab it for the first item
 				$media_count = $item->media->attributes()->value;
 				$item_cutoff = $item->cutoff;
-				$media_items = '';
-				$indicators = '';
+				// $media_items = '';
+				// $indicators = '';
 
 				if ($media_count > 0) {
 					$m = 0;
@@ -128,8 +128,10 @@
 		// setup calendar start days
 		$company = $site->getCompanyDetails();		
 		// set defaults for start of availability
-		$start_day = date('j', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
-		$open_cal_day = date('Y-m-d', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
+		// $start_day = date('j', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
+		// $open_cal_day = date('Y-m-d', strtotime('+'.$item_cutoff.' days '.$company->time_format.' hours'));
+		$start_day = date('j', strtotime('+'.($item_cutoff + $company->time_format).' hours'));
+		$open_cal_day = date('Y-m-d', strtotime('+'.($item_cutoff + $company->time_format).' hours'));
 
 		// get the available dates
 		$site->getCalendar($item->uid, sanitize_text_field($_REQUEST['date'])); 
@@ -285,7 +287,7 @@
 
 								<script type="text/javascript">
 								jQuery(document).ready(function($){
-									$.ajax({
+									jQuery.ajax({
 										url: '<?php echo admin_url('admin-ajax.php'); ?>',
 										data: {
 											action: 'rezgo',
@@ -395,7 +397,7 @@
 
 								<script type="text/javascript">
 									jQuery(document).ready(function($){
-										$.ajax({
+										jQuery.ajax({
 											url: '<?php echo admin_url('admin-ajax.php'); ?>',
 											data: {
 												action: 'rezgo',
@@ -925,38 +927,38 @@
 				allRows: false,
 				monthChangeAnimation: monthAnimate,
 				onDayClick: function(events) {
-					if ($(this).parent().hasClass('active')) {
-						$('.days .day').each(function () {
-								$(this).removeClass('select');
+					if (jQuery(this).parent().hasClass('active')) {
+						jQuery('.days .day').each(function () {
+								jQuery(this).removeClass('select');
 						});
 
-						$(this).parent().addClass('select');
+						jQuery(this).parent().addClass('select');
 					}
 
 					var this_date, this_class;
 
-					this_date = $(this).data('year')+'-'+ addLeadingZero($(this).data('month')) +'-'+ addLeadingZero($(this).data('day'));
+					this_date = jQuery(this).data('year')+'-'+ addLeadingZero(jQuery(this).data('month')) +'-'+ addLeadingZero(jQuery(this).data('day'));
 
 					this_class = events[this_date].class;
 
 					if (this_class == 'passed') {
-						//$('.rezgo-date-selector').html('<p class="lead">This day has passed.</p>').show();
+						//jQuery('.rezgo-date-selector').html('<p class="lead">This day has passed.</p>').show();
 					} else if (this_class == 'cutoff') {
-						//$('.rezgo-date-selector').html('<p class="lead">Inside the cut-off.</p>').show();
+						//jQuery('.rezgo-date-selector').html('<p class="lead">Inside the cut-off.</p>').show();
 					} else if (this_class == 'unavailable') {
-						//$('.rezgo-date-selector').html('<p class="lead">No tours available on this day.</p>').show();
+						//jQuery('.rezgo-date-selector').html('<p class="lead">No tours available on this day.</p>').show();
 					} else if (this_class == 'full') {
-						//$('.rezgo-date-selector').html('<p class="lead">This day is fully booked.</p>').show();
+						//jQuery('.rezgo-date-selector').html('<p class="lead">This day is fully booked.</p>').show();
 					} else {
-						$('.rezgo-date-options').html('<div class="rezgo-date-loading"></div>');
+						jQuery('.rezgo-date-options').html('<div class="rezgo-date-loading"></div>');
 
-						if ($('.rezgo-date-selector').css('display') == 'none') {
-							$('.rezgo-date-selector').slideDown('fast');
+						if (jQuery('.rezgo-date-selector').css('display') == 'none') {
+							jQuery('.rezgo-date-selector').slideDown('fast');
 						}
 
-						$('.rezgo-date-selector').css('opacity', '0.4');
+						jQuery('.rezgo-date-selector').css('opacity', '0.4');
 
-						$.ajax({
+						jQuery.ajax({
 							url: '<?php echo admin_url('admin-ajax.php'); ?>',
 							data: {
 								action: 'rezgo',
@@ -970,9 +972,9 @@
 							},
 							context: document.body,
 							success: function(data) {
-								$('.rezgo-date-selector').html(data).css('opacity', '1');
+								jQuery('.rezgo-date-selector').html(data).css('opacity', '1');
 
-								$('.rezgo-date-options').fadeIn('slow');
+								jQuery('.rezgo-date-options').fadeIn('slow');
 
 								var opt_position = $('#rezgo-scrollto-options').offset();
 
@@ -989,13 +991,13 @@
 				},
 				onMonthChange: function(events) { 
 					// first hide any options below
-					$('.rezgo-date-selector').slideUp('slow');
+					jQuery('.rezgo-date-selector').slideUp('slow');
 
 					rezDate.setMonth(rezDate.getMonth() + 1);
 
 					var rezNewMonth = rezDate.toYMD();
 
-					$.ajax({
+					jQuery.ajax({
 						url: '<?php echo admin_url('admin-ajax.php'); ?>',
 						data: {
 							action: 'rezgo',
@@ -1018,13 +1020,13 @@
 
 			<?php if (($calendar_dates > 0 || $single_dates > 10) && $cal_day_set === TRUE) { ?>
 				// open the first available day
-				$('.rezgo-date-options').html('<div class="rezgo-date-loading"></div>');
+				jQuery('.rezgo-date-options').html('<div class="rezgo-date-loading"></div>');
 
-				if ($('.rezgo-date-selector').css('display') == 'none') {
-					$('.rezgo-date-selector').slideDown('fast');
+				if (jQuery('.rezgo-date-selector').css('display') == 'none') {
+					jQuery('.rezgo-date-selector').slideDown('fast');
 				}
 
-				$.ajax({
+				jQuery.ajax({
 					url: '<?php echo admin_url('admin-ajax.php'); ?>',
 					data: {
 						action: 'rezgo',
@@ -1039,11 +1041,11 @@
 					},
 					context: document.body,
 					success: function(data) {
-						$('.rezgo-date-selector').html(data).css('opacity', '1');
+						jQuery('.rezgo-date-selector').html(data).css('opacity', '1');
 
-						$('.rezgo-date-options').fadeIn('slow');
+						jQuery('.rezgo-date-options').fadeIn('slow');
 
-						$('.active [data-day="<?php echo $start_day; ?>"]').parent().addClass('select');
+						jQuery('.active [data-day="<?php echo $start_day; ?>"]').parent().addClass('select');
 					}
 				});
 				// end open first day
@@ -1115,7 +1117,7 @@
 			
 				e.preventDefault();
 				
-				$.ajax({
+				jQuery.ajax({
 					url: '<?php echo admin_url('admin-ajax.php'); ?>',
 				    data: {
 				          action: 'rezgo',
@@ -1157,7 +1159,7 @@
 				window.location.href="#rezgo-panel-reviews";
 				
 
-				$.ajax({
+				jQuery.ajax({
 					url: '<?php echo admin_url('admin-ajax.php'); ?>',
 				    data: {
 				          action: 'rezgo',

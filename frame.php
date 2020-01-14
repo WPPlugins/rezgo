@@ -88,6 +88,13 @@
 	}
 </script>
 
+<?php
+if ($_REQUEST['mode'] == 'return_trip') { // return_trip
+	$iframe_height = '600px';
+} else {
+	$iframe_height = '900px';
+}
+?>
 <div id="rezgo_content_container" style="width:100%;">
 	<?php
 	$src	= home_url();
@@ -113,7 +120,8 @@
 	$src .= '&ids='.sanitize_text_field($_REQUEST['ids']);
 	?>
 
-	<iframe id="rezgo_content_frame" name="rezgo_content_frame" src="<?php echo $src; ?>" style="width:100%; height:1200px; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>
+	<iframe id="rezgo_content_frame" name="rezgo_content_frame" src="<?php echo $src; ?>" style="width:100%; 
+	height:<?php echo $iframe_height; ?>; padding:0px; margin:0px;" frameBorder="0" scrolling="no"></iframe>
 </div>
 
 <script type="text/javascript">
@@ -123,19 +131,36 @@
 	});
 </script>
 
-<?php if($_REQUEST['mode'] == 'page_book') { ?>
+<?php if($_REQUEST['mode'] == 'page_order' || $_REQUEST['mode'] == 'page_book') { 
+
+	   if($_REQUEST['mode'] == 'page_order') { 
+			$modal_size = 'modal-xl';
+			$modal_scroll = 'no';
+		} else {
+			$modal_size = '';
+			$modal_scroll = 'no';
+		}
+?>
+<style type="text/css">
+	#rezgo-modal-iframe {
+		width: 100% !important;
+	}
+</style>
 
   <!-- waiver modal -->
   <div id="rezgo-modal" class="modal fade" role="dialog">
-    <div class="modal-dialog">
+    <div class="modal-dialog <?php echo $modal_size; ?>">
       <div class="modal-content">
         <div class="modal-header">
-          <button type="button" class="close" data-dismiss="modal">&times;</button>
-  
-          <h4 id="rezgo-modal-title" class="modal-title"></h4>
+          <?php if($_REQUEST['mode'] == 'page_order') {  ?>
+          	<button type="button" class="btn btn-default" rel="" data-dismiss="modal" id="rezgo-cross-dismiss"><span>No Thank You</span></button>
+        	<?php } else { ?>
+          	<button type="button" class="close" data-dismiss="modal">&times;</button>
+        	<?php } ?>
+           	<h4 id="rezgo-modal-title" class="modal-title"></h4>
         </div>
   
-        <iframe id="rezgo-modal-iframe" frameborder="0" scrolling="no" style="width:100%; padding:0px; margin:0px;"></iframe>
+        <iframe id="rezgo-modal-iframe" frameborder="0" scrolling="<?php echo $modal_scroll; ?>" style="width:100%; padding:0px; margin:0px;"></iframe>
   
         <div id="rezgo-modal-loader" style="display:none">
           <div class="modal-loader"></div>
