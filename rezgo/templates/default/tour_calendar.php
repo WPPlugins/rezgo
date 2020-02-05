@@ -208,7 +208,9 @@ if(!$items) { ?>
 											com: '<?php echo $item->com; ?>',
 											date: '<?php echo $open_date; ?>',
 											type: 'open',
-											cross_sell: '1',
+											<?php if ($_REQUEST['view'] != 'calendar') { ?>
+											cross_sell: 1,
+											<?php } ?>
 											wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>',
 											security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 										},
@@ -305,7 +307,6 @@ if(!$items) { ?>
 						  <script type="text/javascript">
 							jQuery(document).ready(function(){
 								jQuery.ajax({
-									//url: '<?php echo $site->base?>/calendar_day.php?com=<?php echo $item->com?>&date=<?php echo date('Y-m-d', $option['start_date'])?>&option_num=<?php echo $opt?>&type=single&cross_sell=1',
 									url: '<?php echo admin_url('admin-ajax.php'); ?>',
 										data: {
 											action: 'rezgo',
@@ -315,7 +316,9 @@ if(!$items) { ?>
 											date: '<?php echo date('Y-m-d', $option['start_date']); ?>',
 											option_num: '<?php echo $opt; ?>',
 											type: 'single',
+											<?php if ($_REQUEST['view'] != 'calendar') { ?>
 											cross_sell: 1,
+											<?php } ?>
 											wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>',
 											security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 										},
@@ -424,7 +427,6 @@ if(!$items) { ?>
 						jQuery('.rezgo-date-selector').css('opacity', '0.4');
 						
 						jQuery.ajax({
-							// url: '<?php echo $site->base?>/calendar_day.php?com=<?php echo $item->com?>&date=' + this_date + '&type=calendar&js_timestamp=' + js_timestamp + '&cross_sell=1',
 							url: '<?php echo admin_url('admin-ajax.php'); ?>',
 							data: {
 								action: 'rezgo',
@@ -434,7 +436,9 @@ if(!$items) { ?>
 								date: this_date,
 								type: 'calendar',
 								js_timestamp: js_timestamp,
+								<?php if ($_REQUEST['view'] != 'calendar') { ?>
 								cross_sell: 1,
+								<?php } ?>
 								wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>', 
 								security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 							},
@@ -509,7 +513,6 @@ if(!$items) { ?>
 			}
 			
 			jQuery.ajax({
-				// url: '<?php echo $site->base?>/calendar_day.php?com=<?php echo $item->com?>&date=<?php echo $open_cal_day?>&id=<?php echo $_REQUEST['option']?>&type=calendar&js_timestamp=' + js_timestamp + '&cross_sell=1',
 				url: '<?php echo admin_url('admin-ajax.php'); ?>',
 					data: {
 						action: 'rezgo',
@@ -520,7 +523,9 @@ if(!$items) { ?>
 						id: '<?php echo sanitize_text_field($_REQUEST['option']); ?>',
 						type: 'calendar',
 						js_timestamp: js_timestamp,
+						<?php if ($_REQUEST['view'] != 'calendar') { ?>
 						cross_sell: 1,
+						<?php } ?>
 						wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>',
 						security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 					},
