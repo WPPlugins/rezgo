@@ -12,12 +12,11 @@
 		- Finding your Rezgo CID and API KEY
 				https://www.rezgo.com/support-article/create-api-keys
 		
-		AUTHOR:
+		AUTHORS:
 				Kevin Campbell
 				John McDonald
-				Charles Olivier
 		
-		Copyright (c) 2012-2018, Rezgo (A Division of Sentias Software Corp.)
+		Copyright (c) 2012-2020, Rezgo (A Division of Sentias Software Corp.)
 		All rights reserved.
 		
 		Redistribution and use in source form, with or without modification,
@@ -2629,7 +2628,12 @@
 			
 				// update cart
 				$ttl = (REZGO_CART_TTL > 0 || REZGO_CART_TTL === 0) ? REZGO_CART_TTL : 86400;
-				setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['SERVER_NAME']);
+
+					if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
+						setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['SERVER_NAME']);
+					} else {
+						setcookie("rezgo_cart_".REZGO_CID, serialize($cart), time() + $ttl, '/', $_SERVER['SERVER_NAME']);
+					}
 				
 				$this->setShoppingCart(serialize($cart));
 			
@@ -2637,11 +2641,18 @@
 			
 			return $cart;
 		}
-
+		
+		// clear the cart cookie
 		function clearCart() {
 			unset($_SESSION['rezgo_cart_'.REZGO_CID]);
 			unset($_COOKIE['rezgo_cart_'.REZGO_CID]);
-			setcookie("rezgo_cart_".REZGO_CID, '', time() + $ttl, '/', $_SERVER['HTTP_HOST']);
+			
+			if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
+				setcookie("rezgo_cart_".REZGO_CID, '', 1, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['SERVER_NAME']);
+			} else {
+				setcookie("rezgo_cart_".REZGO_CID, '', 1, '/', $_SERVER['HTTP_HOST']);
+			}
+			
 		}
 
 		// get a list of all the item IDs that are currently in the cart (used for search queries)
@@ -2759,9 +2770,9 @@
 			unset($_SESSION['rezgo_promo']);
 			
 			if (is_multisite() && !SUBDOMAIN_INSTALL && ( DOMAIN_CURRENT_SITE != REZGO_WP_DIR )) {
-				setcookie('rezgo_promo', '', time() - 3600, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['SERVER_NAME']);
+				setcookie('rezgo_promo', '', 1, str_replace( DOMAIN_CURRENT_SITE, '', REZGO_WP_DIR ), $_SERVER['SERVER_NAME']);
 			} else {
-				setcookie('rezgo_promo', '', time() - 3600, '/', $_SERVER['SERVER_NAME']);
+				setcookie('rezgo_promo', '', 1, '/', $_SERVER['SERVER_NAME']);
 			}
 			
 		}
