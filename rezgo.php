@@ -20,7 +20,7 @@
     AUTHOR:
             Kevin Campbell, John McDonald, Drishti Trivedi, Joshua Loo
 
-    Copyright (c) 2011-2019, Rezgo (A Division of Sentias Software Corp.)
+    Copyright (c) 2011-2020, Rezgo (A Division of Sentias Software Corp.)
     All rights reserved.
 
     Redistribution and use in source form, with or without modification,
@@ -55,7 +55,7 @@ ob_start();
 
 define('REZGO_PLUGIN_NAME', 'rezgo');
 define('REZGO_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('REZGO_PLUGIN_VERSION', '3.5.2');
+define('REZGO_PLUGIN_VERSION', '3.5.3');
 
 require_once('rezgo/include/page_header.php');
 require_once('rezgo_service_functions.php');
