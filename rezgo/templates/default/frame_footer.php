@@ -71,8 +71,20 @@
 
       	</div>	
 <?php } ?>
-</div>	
+</div>
 
+<script>
+    // debug if set in config
+    <?
+    if ($_SESSION['debug']) {
+        echo '// output debug to console'."\n\n";
+        foreach ($_SESSION['debug'] as $debug) {
+            echo "window.console.log('".$debug."'); \n";
+        }
+        unset($_SESSION['debug']);
+    }
+    ?>
+</script>
 </body>
 
 </html>

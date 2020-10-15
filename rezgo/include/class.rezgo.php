@@ -372,16 +372,26 @@
 		function debug($message, $i=null) {
 			$stack = debug_backtrace();
 			$stack = $stack[count($stack)-1]; // get the origin point
-			
-			$message = '['.urldecode($message).' for '.$stack['class'].'::'.$stack['function'].' in '.$stack['file'].' on line '.$stack['line'].']';
-			if($this->config('REZGO_FIREBUG_XML')) {
-				if(($i == 'commit' || $i == 'commitOrder') && $this->config('REZGO_SWITCH_COMMIT')) { if($this->config('REZGO_STOP_COMMIT')) { echo $_SESSION['error_catch'] = 'STOP::'.$message.'<br><br>'; } }
-				else { echo '<script>if(window.console != undefined) { console.info("'.addslashes($message).'"); }</script>'; }
-			}
-			if($this->config('REZGO_DISPLAY_XML'))	{
-				if(($i == 'commit' || $i == 'commitOrder') && $this->config('REZGO_SWITCH_COMMIT')) { die('STOP::'.$message); }
-				else { echo '<textarea rows="2" cols="25">'.$message.'</textarea>'; }
-			}
+
+            $message = urldecode($message);
+
+            if($this->config('REZGO_FIREBUG_XML')) {
+                if(($i == 'commit' || $i == 'commitOrder' || $i == 'add_transaction') && $this->config('REZGO_SWITCH_COMMIT')) {
+                    if($this->config('REZGO_STOP_COMMIT')) {
+                        echo $_SESSION['error_catch'] = 'STOP::'.$message.'<br><br>';
+                    }
+                } else {
+                    $_SESSION['debug'][] = addslashes($message);
+                }
+            }
+
+            if($this->config('REZGO_DISPLAY_XML'))	{
+                if(($i == 'commit' || $i == 'commitOrder' || $i == 'add_transaction') && $this->config('REZGO_SWITCH_COMMIT')) {
+                    die('STOP::'.$message);
+                } else {
+                    echo '<textarea rows="2" cols="25">'.$message.'</textarea>';
+                }
+            }
 		}
 		
 		function setRequestID() {
@@ -491,7 +501,7 @@
 		// Direct a user to a different page
 		// ------------------------------------------------------------------------------
 		function sendTo($path) {
-			$this->debug('PAGE FORWARDING ('.$path.')');
+			$this->debug('PAGE FORWARDING ( '.$path.' )');
 			echo '<script>'.REZGO_FRAME_TARGET.'.location.href = "'.$path.'";</script>';
 			exit;
 		}
@@ -1030,7 +1040,7 @@
 			if (REZGO_TRACE_XML) {
 				if(!$query && REZGO_INCLUDE_CACHE_XML) $query = 'called cached response';
 				if($query) {
-					$message = $i.' ('.$query.(($post) ? '&'.$post : '').')';
+					$message = $i.' ( '.$query.(($post) ? '&'.$post : '').' )';
 					$this->debug('XML REQUEST: '.$message, $i); // pass the $i as well so we can freeze on commit
 				}
 			}
@@ -1261,7 +1271,7 @@
 			
 			if(REZGO_TRACE_XML) {
 				if($query) {
-					$message = 'month'.' ('.$query.')';
+					$message = 'month'.' ( '.$query.' )';
 					$this->debug('XML REQUEST: '.$message, 'month'); 
 				}
 			}
