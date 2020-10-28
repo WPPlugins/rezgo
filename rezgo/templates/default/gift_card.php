@@ -9,6 +9,8 @@ $card_fa_logos = array(
 	'discover' => 'fa-cc-discover'
 );
 ?>
+<script src="//code.jquery.com/ui/1.12.0/jquery-ui.min.js"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 <div class="container-fluid rezgo-container">
 	<div class="row">
@@ -94,6 +96,11 @@ $card_fa_logos = array(
 										<input class="form-control required" name="recipient_email" type="email" placeholder="Email Address" />
 									</div>
 								</div>
+								<label for="rezgo_confirm_id" id="rezgo_confirm_label">
+                                    <span>Confirm ID</span>
+								</label>
+
+   								<input name="rezgo_confirm_id" id="rezgo_confirm_id" type="text" value="" />
 							</div>
 
 							<div class="row">
@@ -290,6 +297,17 @@ $card_fa_logos = array(
 									
 										<hr>
 
+										<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
+											<div class="form-group">
+												<div class="captcha-wrp">
+													<div class="g-recaptcha" data-sitekey="<?php echo REZGO_CAPTCHA_PUB_KEY?>"></div>
+													<input type="text" class="hiddenRecaptcha" name="hiddenRecaptcha" id="hiddenRecaptcha" required>
+												</div>
+											</div>
+										<?php } ?>
+
+										<hr>
+
 										<p>
 											<span>Please note that your credit card will be charged.</span>
 											<br>
@@ -300,8 +318,9 @@ $card_fa_logos = array(
 							</div>
 						</div>
 
-						<div id="rezgo-gift-message" style="display:none;">
-							<div id="rezgo-gift-message-body"></div>
+						<div id="rezgo-gift-message" class="row" style="display:none;">
+							<div id="rezgo-gift-message-body" class="col-sm-8 col-sm-offset-2"></div>
+                          	<div id="rezgo-gift-message-wait" class="col-sm-2"><i class="fa fa-refresh fa-spin fa-3x fa-fw"></i></div>
 						</div>
 
 						<div id="rezgo-gift-errors" style="display:none;">
@@ -315,6 +334,8 @@ $card_fa_logos = array(
 								</div>
 							</div>
 						</div>
+
+						
 					</form>
 				</div>
 			<?php } ?>
@@ -356,6 +377,19 @@ jQuery(document).ready(function($){
 
 		// FORM VALIDATE
 		$purchaseForm.validate({
+			rules: {
+			<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
+				hiddenRecaptcha: {
+					required: function() {
+						if(grecaptcha.getResponse() == '') {
+							return true;
+						} else {
+							return false;
+						}
+					}
+				}
+			<?php } ?>
+			},
 			messages: {
 				recipient_first_name: {
 					required: "Enter recipient first name"
@@ -410,7 +444,12 @@ jQuery(document).ready(function($){
 				},
 				terms_agree: {
 					required: "You must agree to our terms &amp; conditions"
-				}
+				},
+				<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
+					hiddenRecaptcha: {
+						required: "Your Captcha response was incorrect."
+					}
+				<?php } ?>
 			},
 			errorPlacement: function(error, element) {
 				if (element.attr("name") == "terms_agree" ) {
@@ -523,17 +562,19 @@ jQuery(document).ready(function($){
 								var body = 'Sorry, you must have a credit card attached to your Rezgo Account in order to complete a booking.<br><br>Please go to "Settings &gt; Rezgo Account" to attach a credit card.';
 							}
 							else {
-								var body = 'Sorry, an unknown error has occurred. If this keep happening, please contact Rezgo.';
+								var body = 'Sorry, an unknown error has occurred. If this keep happening, please contact <?php echo $company->company_name; ?>.';
 							}
+							// reset recaptcha v2
+							grecaptcha.reset();
 
 							$('#rezgo-credit-card-success').hide().empty();
 							$formMsgBody.addClass('alert alert-danger').html(body);
 							$formMessage.show();
 							$purchaseBtn.removeAttr('disabled');
-					
-							setTimeout(function(){
-								$formMessage.hide();
-							}, 8000);
+
+							giftcard_wait(false);
+							$('#rezgo-gift-message-body').html(body);
+							$('#rezgo-gift-message-body').addClass('alert alert-warning');
 						}
 					}, 
 					error: function() {
@@ -550,7 +591,6 @@ jQuery(document).ready(function($){
 
 			// MESSAGE TO CLIENT
 			$purchaseBtn.attr('disabled','disabled');
-			$formMsgBody.removeClass().html('');
 			$formMessage.hide();
 
 			// FORM VALIDATION
@@ -594,11 +634,11 @@ jQuery(document).ready(function($){
 			// 2) creditConfirm()
 			// 3) $purchaseForm.ajaxSubmit()
 			else {
-				$formMsgBody
-				.html('<center>Please wait a moment... <i class="fa fa-circle-o-notch fa-spin"></i></center>')
-				.addClass('alert alert-info')
-
-				$formMessage.show();
+				$("#rezgo-gift-message-body").removeClass();
+				$("#rezgo-gift-message-body").addClass('col-sm-8 col-sm-offset-2');
+				$('#rezgo-gift-message-body').html('Please wait one moment ...');
+				giftcard_wait(true);
+				$('#rezgo-gift-message').fadeIn();
 
 				if (payment_method == 'Credit Cards') {
 					// Clear the existing credit card token, just in case one has been set from a previous attempt
@@ -612,6 +652,71 @@ jQuery(document).ready(function($){
 				}
 			}
 		}
+
+	// Gift card wait time
+  	var seconds = 0;
+
+	function giftcard_wait(wait) { 
+    
+    	if (wait) {   
+			
+			$('#rezgo-gift-message-wait').show();
+      
+      		timex = setTimeout(function(){ 
+        	seconds++;
+        
+	        if (seconds == 10) {
+	          
+	          $("#rezgo-gift-message-body").fadeOut(function() {
+	            $(this).html('We are still working on your request. <br class="hidden-md hidden-lg" />Thank you for your patience.').fadeIn();
+	          });																
+	          $("#rezgo-gift-message-body").effect("highlight", {color: '#FCF6B0'}, 1500);
+	          
+	        } else if (seconds == 25) {
+	          
+	          $("#rezgo-gift-message-body").fadeOut(function() {
+	            $(this).html('Your request is taking longer than expected. <br class="hidden-md hidden-lg" />Please hold on ...').fadeIn();
+	          });	
+	          $('#rezgo-gift-message-body').effect("highlight", {color: '#F9F6AF'}, 2000);
+	          
+	        } else if (seconds == 40) {
+	          
+	          $("#rezgo-gift-message-body").fadeOut(function() {
+	            $(this).html('Working on payment processing. <br class="hidden-md hidden-lg" />Your order should be completed soon.').fadeIn();
+	          });	
+	          $('#rezgo-gift-message-body').effect("highlight", {color: '#F6F5AE'}, 2500);
+	          
+	        } else if (seconds == 55) {
+	          
+	          $("#rezgo-gift-message-body").fadeOut(function() {
+	            $(this).html('So &hellip; do you have any plans for the weekend?').fadeIn();
+	          });	
+	          $('#rezgo-gift-message-body').effect("highlight", {color: '#ECF2AB'}, 2500);
+	          
+	        } else if (seconds == 70) {
+	          
+	          $("#rezgo-gift-message-body").fadeOut(function() {
+	            $(this).html('We really had hoped to be done by now. <br class="hidden-md hidden-lg" />It shouldn\'t take much longer.').fadeIn();
+	          });	
+	          $('#rezgo-gift-message-body').effect("highlight", {color: '#E2EFA7'}, 2500);
+	          
+	        }
+        
+	        // console.log(seconds);
+	        giftcard_wait(true);
+	        
+	      }, 1000);
+	      
+	    } else {
+	      
+	      clearTimeout(timex);
+	      $('#rezgo-gift-message-body').html('');
+      	  $('#rezgo-gift-message-wait').hide();
+	      
+	    }
+	    
+	}
+
 		function showSuccessIcon(parent) {
 			parent.append('<div class="icon icon--order-success svg"><svg xmlns="http://www.w3.org/2000/svg" width="72px" height="72px"><g fill="none" stroke="#8EC343" stroke-width="2"><circle cx="36" cy="36" r="35" style="stroke-dasharray:240px, 240px; stroke-dashoffset: 480px;"></circle><path d="M17.417,37.778l9.93,9.909l25.444-25.393" style="stroke-dasharray:50px, 50px; stroke-dashoffset: 0px;"></path></g></svg></div>').show();
 		}
@@ -640,6 +745,7 @@ jQuery(document).ready(function($){
 		if(dec) out += decSeparator + dec;
 		return out;
 	};
+
 
 	/* FORM (#search) */
 	var $search = $('.search-section');

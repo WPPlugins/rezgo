@@ -1,10 +1,45 @@
-<?php 
-$res = $site->getGiftCard($_SESSION['GIFT_CARD_KEY']); 
-$card = $res->card;
-$billing = $card->billing;
+<?php
+
+if (in_array($_SESSION['GIFT_CARD_KEY'], FAKE_GIFT_CARDS)) {
+
+		// give a dummy response
+		$card = (object) array(
+			'first_name' => 'Info',
+			'email' => 'asd@gmail.com',
+			'created' => date("U"),
+			'sent' => (object) array(
+					'to' => 'qwe@gmail.com',
+					'message' => 'Lorem ipsum dolor!',
+					),
+			'amount' => 50,
+			'billing' => (object) array(
+					'first_name' => 'qwerty',
+					'last_name' => 'ptyuio',
+					'address_1' => '23 42nd Avenue',
+					'address_2' => '',
+					'city' => 'Brookfield',
+					'state' => 'Columbia',
+					'country' => 'ca',
+					'postal' => '43212',
+					'email' => 'asd@gmail.com',
+					'phone' => '604-884-4526',
+				),
+			);
+
+	$billing = $card->billing;
+
+} else {
+	// continue with a real success
+	$res = $site->getGiftCard($_SESSION['GIFT_CARD_KEY']); 
+	$card = $res->card;
+	$billing = $card->billing;
+}
+
+// continue with response
 $company = $site->getCompanyDetails();
 $site->readItem($company);
 $debug = 0;
+
 ?>
 
 <div class="container-fluid rezgo-container">
@@ -58,7 +93,7 @@ $debug = 0;
 					<table class="table table-bordered table-striped">
 						<?php if ($billing->first_name) { ?>
 							<tr>
-								<td>FirstName</td>
+								<td>First Name</td>
 								<td><?php echo $billing->first_name; ?></td>
 							</tr>
 						<?php } ?>
@@ -170,4 +205,4 @@ $debug = 0;
 	</div>	
 </div>
 
-<?php unset($_SESSION['GIFT_CARD_KEY']); ?>
+<?php //unset($_SESSION['GIFT_CARD_KEY']); ?>

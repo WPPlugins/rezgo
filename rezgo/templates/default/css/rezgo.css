@@ -2131,10 +2131,28 @@ td.rezgo-td-data p {
 #rezgo-billing-amount {
 	cursor: pointer;
 }
-#rezgo-gift-errors,
-#rezgo-gift-message {
+#rezgo-gift-errors {
 	margin-top: 20px;
 }
+
+#rezgo-gift-message {
+	min-height:50px;
+	margin-top: 25px;
+	padding-top: 20px;
+	border-top: 1px solid #EEE;
+}
+#rezgo-gift-message-body {
+	color:#333;
+	font-size:18px;
+	text-align:center;
+	padding:8px;
+	border:1px solid transparent;
+	border-radius:8px;
+}
+#rezgo-gift-message-wait {
+	text-align:center;
+}
+
 #rezgo-custom-billing-amount-wrp {
 	position: relative;
 	display: block;
@@ -2449,6 +2467,19 @@ td.rezgo-td-data p {
 		max-width: 768px;
 		margin: 0 auto;
 	}
+}
+
+/* REZGO GIFT CARD HONEYPOT */
+#rezgo_confirm_id,
+#rezgo_confirm_label {
+	position: absolute;
+	overflow: hidden;
+	clip: rect(0px, 0px, 0px, 0px);
+	height: 1px;
+	width: 1px;
+	margin: -1px;
+	border: 0px none;
+	padding: 0px;
 }
 
 /* REZGO WAIVER */

@@ -53,6 +53,16 @@ define("REZGO_FATAL_ERROR_PAGE", 0);
 // The number of results per search page, this is used exclusively by the templates
 define("REZGO_RESULTS_PER_PAGE", get_option('rezgo_result_num'));
 
+// gift cards to use for honeypot 
+define("FAKE_GIFT_CARDS",  array (
+				'0468-6110-1652-9220-5593',
+				'1828-1441-2868-1830-7752',
+				'6997-1671-5285-8483-9559',
+				'4582-6992-0230-1529-7707',
+				'9493-0900-5632-3479-1982',
+				'9318-3087-5270-7186-4247'
+		));
+
 /* 
 	---------------------------------------------------------------------------
 	Advanced configuration options 
@@ -111,7 +121,7 @@ define("REZGO_DIE_ON_ERROR", 0);
 define("DEBUG", 0);
 
 // Output all XML transactions. THIS MUST BE SET TO 1 TO USE THE SETTINGS BELOW
-define("REZGO_TRACE_XML", 0);
+define("REZGO_TRACE_XML", 1);
 
 // Include calls to the XML Cache (repeat queries) in the XML output
 define("REZGO_INCLUDE_CACHE_XML", 0);

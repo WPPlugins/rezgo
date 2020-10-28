@@ -75,7 +75,7 @@
 
 <script>
     // debug if set in config
-    <?
+    <?php
     if ($_SESSION['debug']) {
         echo '// output debug to console'."\n\n";
         foreach ($_SESSION['debug'] as $debug) {

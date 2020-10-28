@@ -30,7 +30,8 @@ function rezgo_register_settings() {
 }
 
 function rezgo_plugin_menu() {
-	$icon = rezgo_embed_settings_image('icon.png');
+	//$icon = rezgo_embed_settings_image('icon.png');
+    $icon = rezgo_base64_svg();
 	$menu_page = add_menu_page('Rezgo Settings', 'Rezgo', 'manage_options', 'rezgo-settings', 'rezgo_plugin_settings', $icon);
 	add_action('admin_print_styles-' . $menu_page, 'rezgo_plugin_admin_styles');
 }
