@@ -557,7 +557,7 @@
 			$this->setSecureXML($set);
 			
 			if($set) { 
-				if(!$this->checkSecure()) {
+				if(!$this->checkSecure() || $this->config('REZGO_FORWARD_SECURE')) {
 					if($this->config('REZGO_FORWARD_SECURE')) {
 						// since we are directing to a white label address, clean the request up
 						if ($_REQUEST['mode'] == 'page_book') {
