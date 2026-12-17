@@ -1,13 +1,5 @@
-<?php
-	$company = $site->getCompanyDetails();	
-?>
+<?php $company = $site->getCompanyDetails(); ?>
 <a name="waiver-top"></a>
-
-<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.form.js"></script>
-<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.validate.min.js"></script>
-<script type="text/javascript" src="<?php echo $site->path; ?>/js/bootstrap-select.min.js"></script>
-
-<link href="<?php echo $site->path; ?>/css/bootstrap-select.min.css" rel="stylesheet" />
 
 <style media="print">
 	#waiver_complete, 
@@ -79,8 +71,6 @@
 	}
 </style>
 
-<link rel="stylesheet" href="<?php echo $site->path; ?>/css/signature-pad.css" />
-
 <?php 
 	
 	$item_id = '';
@@ -91,10 +81,11 @@
 	$hide_sign_btn = false;
 	
 	$waiver_type = 'general';
+	$trans_num = sanitize_text_field($_REQUEST['trans_num']);
 	
 	if ($_REQUEST['trans_num'] && strlen($_REQUEST['trans_num']) >= 10) {
 		
-		$request_trans = $site->waiver_decode($_REQUEST['trans_num']);
+		$request_trans = $site->waiver_decode($trans_num);
 		
 		$show_booking_data = true;
 		
@@ -139,7 +130,7 @@
 	} else {
 		
 		if ($_REQUEST['trans_num'] && strlen($_REQUEST['trans_num']) < 10) {
-			$item_id = $_REQUEST['trans_num'];
+			$item_id = $trans_num;
 		}
 		
 		$show_option_list = true;
@@ -154,8 +145,8 @@
 			if ($item->waiver == 1 && (int) $item->waiver['type'] === 1) {
 				
 				if($last != (string) $item->item) {
-					$option_list .= '<option value="'.$item->com.'"'.($item_id == $item->com ? ' selected' : '').'>'.$item->item.'</option>'."\n";
-					$last = (string) $item->item;
+					$option_list .= '<option value="'.esc_attr($item->com).'"'.($item_id == $item->com ? ' selected' : '').'>'.esc_attr($item->item).'</option>'."\n";
+					$last = (string) esc_attr($item->item);
 				}
 				
 			}
@@ -247,13 +238,13 @@
       
       <?php if ($show_booking_data) { ?>
       
-        <div class="col-sm-10" id="rezgo-waiver-heading"><h3>Waiver for <?php echo $booking->tour_name?>&nbsp;(<?php echo $booking->option_name?>)</h3></div>
+        <div class="col-sm-10" id="rezgo-waiver-heading"><h3>Waiver for <?php echo esc_attr($booking->tour_name)?>&nbsp;(<?php echo esc_attr($booking->option_name)?>)</h3></div>
         
         <?php if(!REZGO_LITE_CONTAINER) { ?>
         <div class="col-sm-2">
         	<?php if ($waiver_type == 'booking') { ?>
           <span id="rezgo-waiver-share">
-            <a href="javascript:void(0);" id="social_url" data-toggle="popover" data-ajaxload="<?php echo $site->base?>/shorturl_ajax.php?url=<?php echo  urlencode('https://'.$_SERVER['HTTP_HOST'].$site->base.'/waiver/'.$_REQUEST['trans_num']) ?>&page=waiver">
+            <a href="javascript:void(0);" id="social_url" data-toggle="popover" data-ajaxload="<?php echo esc_attr($site->base); ?>/shorturl_ajax.php?url=<?php echo  urlencode('https://'.$_SERVER['HTTP_HOST'].$site->base.'/waiver/'.$_REQUEST['trans_num']) ?>&page=waiver">
               <i class="fa fa-share-alt-square" id="social_url_icon">&nbsp;</i>
             </a>
           </span>
@@ -263,22 +254,22 @@
         
         <table border="0" cellspacing="0" cellpadding="2">
           <tr>
-            <td class="rezgo-td-label">Transaction&nbsp;#:</td>
-            <td class="rezgo-td-data"><?php echo $booking->trans_num?></td>
+            <td class="rezgo-td-label">Booking&nbsp;#:</td>
+            <td class="rezgo-td-data"><?php echo esc_attr($booking->trans_num); ?></td>
           </tr>
         
           <?php if((string) $booking->date != 'open') { ?>
             <tr>
               <td class="rezgo-td-label">Date:</td>
               <td class="rezgo-td-data"><?php echo date((string) $company->date_format, (int) $booking->date)?>
-              <?php if($booking->time != '') { ?> at <?php echo $booking->time?><?php } ?>
+              <?php if($booking->time != '') { ?> at <?php echo esc_html($booking->time); ?><?php } ?>
               </td>
             </tr>
             <?php } else { ?>
             <?php if ($booking->time) { ?>
               <tr id="rezgo-receipt-booked-for">
                 <td class="rezgo-td-label"><span>Time:</span></td>
-                <td class="rezgo-td-data"><span><?php echo $booking->time?></span></td>
+                <td class="rezgo-td-data"><span><?php echo esc_html($booking->time); ?></span></td>
               </tr>
             <?php } ?>
           <?php } ?>	
@@ -294,7 +285,7 @@
 						
 					foreach ($booking_passengers as $booking_pax) {
 						
-						$booking_pax_list .= '<a href="javascript:void(0);" class="list-group-item booking_pax_sign '.( $booking_pax->signed ? 'disabled' : '').'" data-id="'.$booking_pax->id.'" id="pax-id-'.$booking_pax->id.'"> ';
+						$booking_pax_list .= '<a href="javascript:void(0);" class="list-group-item booking_pax_sign '.( $booking_pax->signed ? 'disabled' : '').'" data-id="'.esc_attr($booking_pax->id).'" id="pax-id-'.esc_attr($booking_pax->id).'"> ';
 						
 						$booking_pax_list .= $booking_pax->label .' '. $booking_pax->num .' - '. $booking_pax->first_name .' '. $booking_pax->last_name;
 						
@@ -306,7 +297,7 @@
 						}
 						
 						$booking_pax_list .= '</a>';
-						$booking_pax_list .= '<input type="hidden" id="rezgo-sign-count-'.$booking_pax->id.'" class="rezgo-sign-count" value="'.(($booking_pax->signed) ? '1' : '0').'" />';
+						$booking_pax_list .= '<input type="hidden" id="rezgo-sign-count-'.esc_attr($booking_pax->id).'" class="rezgo-sign-count" value="'.(($booking_pax->signed) ? '1' : '0').'" />';
 						
 						$total_pax++;
 						
@@ -321,7 +312,8 @@
             <div class="rezgo-waiver-instructions">Please select a passenger, then read and sign your waiver.</div>
             <?php } ?>
             <div class="list-group" id="booking_pax_list">
-            <?php echo $booking_pax_list; ?>
+
+			<?php echo wp_kses($booking_pax_list, ALLOWED_HTML); ?>
             <input type="hidden" id="active-pax-id" value="" />
             </div>
           </div>
@@ -342,7 +334,7 @@
           <div class="col-xs-10 rezgo-form-input">
             <select name="pax_option" id="pax_option" class="form-control required selectpicker show-tick">
               <option value="">General Waiver</option>
-              <?php echo $option_list?>
+              <?php echo esc_html($option_list); ?>
             </select>                        
           </div>
         </div>
@@ -350,7 +342,7 @@
       <?php } ?>
         
         <div id="pax_waiver_content"<?php echo (($waiver_type == 'booking') ? ' style="display:none"' : '')?>>
-        	<?php echo $waiver_content?>
+        	<?php echo wp_kses($waiver_content, ALLOWED_HTML); ?>
         </div>
       
       </div>
@@ -370,64 +362,65 @@
                     <form name="pax_waiver_form" id="pax_waiver_form" method="post">
                       
                       <?php if ($waiver_type != 'booking') { ?>
-                      <div class="rezgo-waiver-child">
+                    <div class="rezgo-waiver-child" style="background-color:#d9edf7; padding:8px 10px 10px 10px; border:1px solid #bce8f1;">
                         <input type="checkbox" id="child" name="child" />  &nbsp;
                         <strong>I am signing this waiver on behalf of a child.</strong>
-                        <div id="rezgo-waiver-child-text" style="display:none;">Please enter the child's name and birthdate and sign on their behalf.</div>
-                      </div>  
+                      	<div id="rezgo-waiver-child-text" style="display:none;"><span>Please enter the child's name and birthdate and sign on their behalf.</span></div>
                       <?php } ?>
                     
                       <div class="row rezgo-form-group rezgo-additional-info">
                     
-                      <input type="hidden" name="trans_num" id="trans_num" value="<?php echo $trans_num?>" />
+                      <input type="hidden" name="trans_num" id="trans_num" value="<?php echo esc_attr($trans_num); ?>" />
                       <input type="hidden" name="pax_item" id="pax_item" value="<?php echo ($item_id == '' ? $booking->item_id : $item_id)?>" />
                       <input type="hidden" name="pax_signature" id="pax_signature" value="" />
                       <textarea name="pax_waiver_text" id="pax_waiver_text" style="display:none; visibility:hidden; height:0;"><?php echo ($trans_num == '' ? $site->getWaiverContent() : $site->getWaiverContent($trans_num));?></textarea>
                       
                       <?php if ($waiver_type == 'pax' || $waiver_type == 'general') { ?>
                       
-                      <div class="rezgo-waiver-instructions">Please complete the following required fields.</div>
+ 					<div id="rezgo-waiver-please-complete" class="rezgo-waiver-instructions"><span>Please complete the following required fields.</span></div>
                       
-                      <input type="hidden" name="pax_id" id="pax_id" value="<?php echo $pax_data->id?>" />
+                      <input type="hidden" name="pax_id" id="pax_id" value="<?php echo esc_attr($pax_data->id); ?>" />
                       <input type="hidden" name="pax_type" id="pax_type" value="<?php echo ($pax_data ? $pax_data->type : 'general')?>" />
-                      <input type="hidden" name="pax_type_num" id="pax_type_num" value="<?php echo $pax_data->num?>" />
+                      <input type="hidden" name="pax_type_num" id="pax_type_num" value="<?php echo esc_attr($pax_data->num); ?>" />
           
-                        <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-first-last">
-                          <label for="pax_first_name" class="col-xs-2 control-label rezgo-label-right">First <span class="hidden-xs">Name</span></label>
-                          <div class="col-xs-4 rezgo-form-input">
-                            <input type="text" class="form-control required" id="pax_first_name" name="pax_first_name" value="<?php echo $pax_data->first_name?>" autocomplete="off" /> 
+                        <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-first-last row">
+                          <label id="rezgo-waiver-first-name" for="pax_first_name" class="col-xs-5 col-sm-2 control-label rezgo-label-right"><span>First Name</span></label>
+                        <div class="col-xs-7 col-sm-4 rezgo-form-input">
+                            <input type="text" class="form-control required" id="pax_first_name" name="pax_first_name" value="<?php echo esc_attr($pax_data->first_name); ?>" autocomplete="off" /> 
                           </div>
-                          <label for="pax_last_name" class="col-xs-2 control-label rezgo-label-right">Last <span class="hidden-xs">Name</span></label>
-                          <div class="col-xs-4 rezgo-form-input">
-                            <input type="text" class="form-control required" id="pax_last_name" name="pax_last_name" value="<?php echo $pax_data->last_name?>" autocomplete="off" />
+
+                          <label id="rezgo-waiver-last-name" for="pax_last_name" class="col-xs-5 col-sm-2 control-label rezgo-label-right"><span>Last Name</span></label>
+						  <div class="col-xs-7 col-sm-4 rezgo-form-input">
+                            <input type="text" class="form-control required" id="pax_last_name" name="pax_last_name" value="<?php echo esc_attr($pax_data->last_name); ?>" autocomplete="off" />
                           </div>
                         </div>
           
-                        <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-phone-email">
-                          <label for="pax_phone" class="col-xs-2 control-label rezgo-label-right">Phone</label>
-                          <div class="col-xs-4 rezgo-form-input">
-                            <input type="text" class="form-control required" id="pax_phone" name="pax_phone" value="<?php echo $pax_data->phone_number?>" autocomplete="off" />
+                        <div class="rezgo-form-row rezgo-form-one form-group rezgo-pax-phone-email row">
+						<label id="rezgo-waiver-phone" for="pax_phone" class="col-xs-5 col-sm-2 control-label rezgo-label-right"><span>Phone</span></label>
+						  <div class="col-xs-7 col-sm-4 rezgo-form-input">
+                            <input type="tel" class="form-control required" id="pax_phone" name="pax_phone" value="<?php echo esc_attr($pax_data->phone_number); ?>" autocomplete="off" />
                           </div>
-                          <label for="pax_email" class="col-xs-2 control-label rezgo-label-right">Email</label>
-                          <div class="col-xs-4 rezgo-form-input">
-                          <input type="email" class="form-control required" id="pax_email" name="pax_email" value="<?php echo $pax_data->email_address?>" autocomplete="off" />
+                          <label id="rezgo-waiver-email" for="pax_email" class="col-xs-5 col-sm-2 control-label rezgo-label-right"><span>Email</span></label>
+                          <div class="col-xs-7 col-sm-4 rezgo-form-input">
+                          <input type="email" class="form-control required" id="pax_email" name="pax_email" value="<?php echo esc_attr($pax_data->email_address); ?>" autocomplete="off" />
                           </div>
                         </div>
           
                         <div class="rezgo-form-row rezgo-form-one form-group" id="pax-birth-wrp">
-                          <label for="pax_birthdate" class="col-xs-2 control-label rezgo-label-right">Birth <span class="hidden-xs">Date</span></label>
-                          <div class="col-xs-10 rezgo-form-input" id="pax-birth-input">
-                            <div class="col-xs-4 rezgo-form-input pax_year">
+                          <label id="rezgo-waiver-birthdate" for="pax_birthdate" class="col-xs-5 col-sm-2 control-label rezgo-label-right"><span>Birth Date</span></label>
+                          <div class="col-xs-7 col-sm-10" id="pax-birth-input">
+                            <div class="row">
+                            <div class="col-xs-12 col-sm-4 rezgo-form-input pax_year">
                               <select name="pax_birthdate[year]" id="pax_birthdate_year" class="form-control required">
                               	<option value=""></option>
                               </select>
                             </div>
-                            <div class="col-xs-4 rezgo-form-input pax_month">
+                            <div class="col-xs-12 col-sm-4 rezgo-form-input pax_month">
                               <select name="pax_birthdate[month]" id="pax_birthdate_month" class="form-control required">
                               	<option value=""></option>
                               </select>
                             </div>
-                            <div class="col-xs-4 rezgo-form-input pax_day">
+                            <div class="col-xs-12 col-sm-4 rezgo-form-input pax_day">
                               <select name="pax_birthdate[day]" id="pax_birthdate_day" class="form-control required">
                               	<option value=""></option>
                               </select>
@@ -451,33 +444,33 @@
                             
                             <?php if($form->type == 'text') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>  
-                                <input type="text" class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[<?php echo $pax_data->type?>][<?php echo $pax_data->num?>][forms][<?php echo $form->id?>]" value="<?php echo $form->answer?>" />
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>  
+                                <input type="text" class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[<?php echo esc_attr($pax_data->type); ?> ][<?php echo esc_attr($pax_data->num); ?> ][forms][<?php echo esc_attr($form->id); ?>]" value="<?php echo esc_attr($form->answer); ?>" />
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
     
                             <?php if($form->type == 'select') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
-                                <select class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[<?php echo $pax_data->type?>][<?php echo $pax_data->num?>][forms][<?php echo $form->id?>]">
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
+                                <select class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[<?php echo esc_attr($pax_data->type); ?>][<?php echo esc_attr($pax_data->num); ?>][forms][<?php echo esc_attr($form->id); ?>]">
                                   <?php 
                                   if((string) $form->options) {
                                     $opt = explode(',', (string)$form->options);
                                     foreach((array)$opt as $v) {																		
-                                      echo '<option'.(((string) $form->answer == $v) ? ' selected' : '').'>' . $v . '</option>';
+                                      echo '<option'.(((string) $form->answer == $v) ? ' selected' : '').'>' . esc_attr($v) . '</option>';
                                     }
                                   }
                                   ?>                                
                                 </select>
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
     
                             <?php if($form->type == 'multiselect') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
-                                <select class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" multiple="multiple" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[<?php echo $pax_data->type?>][<?php echo $pax_data->num?>][forms][<?php echo $form->id?>][]">
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
+                                <select class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" multiple="multiple" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[<?php echo esc_attr($pax_data->type); ?>][<?php echo esc_attr($pax_data->num); ?>][forms][<?php echo esc_attr($form->id); ?>][]">
                                   <?php 
                                     if((string) $form->options) {
                                       $opt = explode(',', (string)$form->options);
@@ -492,15 +485,15 @@
                                     }
                                   ?>     
                                 </select>
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
     
                             <?php if($form->type == 'textarea') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
-                                <textarea class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[<?php echo $pax_data->type?>][<?php echo $pax_data->num?>][forms][<?php echo $form->id?>]" cols="40" rows="4"><?php echo $form->answer?></textarea>
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
+                                <textarea class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[<?php echo esc_attr($pax_data->type); ?>][<?php echo esc_attr($pax_data->num); ?>][forms][<?php echo esc_attr($form->id); ?> ]" cols="40" rows="4"><?php echo esc_attr($form->answer); ?></textarea>
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
     
@@ -508,10 +501,10 @@
                               <div class="form-group rezgo-custom-form rezgo-form-input">
                                 <div class="checkbox rezgo-form-checkbox">
                                   <label>
-                                    <input type="checkbox" class="custom-form-input<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[<?php echo $pax_data->type?>][<?php echo $pax_data->num?>][forms][<?php echo $form->id?>]" <?php echo (((string) $form->answer == 'on') ? ' checked' : '')?> />
-                                    <span><?php echo $form->title?></span>
+                                    <input type="checkbox" class="custom-form-input<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[<?php echo esc_attr($pax_data->type); ?>][<?php echo esc_attr($pax_data->num); ?>][forms][<?php echo esc_attr($form->id); ?>]" <?php echo (((string) $form->answer == 'on') ? ' checked' : '')?> />
+                                    <span><?php echo esc_html($form->title); ?></span>
                                     <?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?>
-                                    <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                    <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                                   </label>
                                 </div>
                               </div>
@@ -533,27 +526,27 @@
                         
 													<?php foreach ( $waiver_forms as $form ) { ?>
                           
-                            <input type="hidden" name="pax_group[forms][<?php echo $f?>][id]" value="<?php echo $form->id?>" />
-                            <input type="hidden" name="pax_group[forms][<?php echo $f?>][type]" value="<?php echo $form->type?>" />
-                            <input type="hidden" name="pax_group[forms][<?php echo $f?>][title]" value="<?php echo $form->title?>" />
-                            <input type="hidden" name="pax_group[forms][<?php echo $f?>][instructions]" value="<?php echo $form->instructions?>" />
-                            <input type="hidden" name="pax_group[forms][<?php echo $f?>][require]" value="<?php echo $form->require?>" />
-                            <input type="hidden" name="pax_group[forms][<?php echo $f?>][options]" value="<?php echo $form->options?>" />
+                            <input type="hidden" name="pax_group[forms][<?php echo esc_attr($f); ?>][id]" value="<?php echo esc_attr($form->id); ?>" />
+                            <input type="hidden" name="pax_group[forms][<?php echo esc_attr($f); ?>][type]" value="<?php echo esc_attr($form->type); ?>" />
+                            <input type="hidden" name="pax_group[forms][<?php echo esc_attr($f); ?>][title]" value="<?php echo esc_attr($form->title); ?>" />
+                            <input type="hidden" name="pax_group[forms][<?php echo esc_attr($f); ?>][instructions]" value="<?php echo esc_attr($form->instructions); ?>" />
+                            <input type="hidden" name="pax_group[forms][<?php echo esc_attr($f); ?>][require]" value="<?php echo esc_attr($form->require); ?>" />
+                            <input type="hidden" name="pax_group[forms][<?php echo esc_attr($f); ?>][options]" value="<?php echo esc_attr($form->options); ?>" />
                               
                             <?php if($form->type != 'checkbox_price') { $group_forms[(int) $form->id] = $form->title; } ?>
                             
                             <?php if($form->type == 'text') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>  
-                                <input type="text" class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[forms][<?php echo $f?>][answer]" value="<?php echo $form->answer?>" />
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>  
+                                <input type="text" class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[forms][<?php echo esc_attr($f); ?>][answer]" value="<?php echo esc_attr($form->answer); ?>" />
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
     
                             <?php if($form->type == 'select') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
-                                <select class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[forms][<?php echo $f?>][answer]">
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
+                                <select class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[forms][<?php echo esc_attr($f); ?>][answer]">
                                   <?php 
                                   if((string) $form->options) {
                                     $opt = explode(',', (string)$form->options);
@@ -563,15 +556,15 @@
                                   }
                                   ?>                                
                                 </select>
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
     
                             <?php if($form->type == 'textarea') { ?>
                               <div class="form-group rezgo-custom-form rezgo-form-input">
-                                <label><span><?php echo $form->title?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
-                                <textarea class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo $form->id?>" id="rezgo-waiver-form-<?php echo $form->id?>" name="pax_group[forms][<?php echo $f?>][answer]" cols="40" rows="4"><?php echo $form->answer?></textarea>
-                                <p class="rezgo-form-comment"><span><?php echo $form->instructions?></span></p>
+                                <label><span><?php echo esc_attr($form->title); ?><?php if((string) $form->require == '1') { ?> <em class="fa fa-asterisk"></em><?php } ?></span></label>
+                                <textarea class="custom-form-input form-control<?php echo ((string) $form->require == '1') ? ' required' : ''; ?>" data-answer="rezgo-waiver-answer-<?php echo esc_attr($form->id); ?>" id="rezgo-waiver-form-<?php echo esc_attr($form->id); ?>" name="pax_group[forms][<?php echo esc_attr($f); ?>][answer]" cols="40" rows="4"><?php echo esc_attr($form->answer); ?></textarea>
+                                <p class="rezgo-form-comment"><span><?php echo esc_html($form->instructions); ?></span></p>
                               </div>
                             <?php } ?>
                             
@@ -662,15 +655,15 @@
           <table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
             <tr>
               <td class="rezgo-td-label">Name</td>
-              <td class="rezgo-td-data" id="rezgo-waiver-name"><span><?php echo $pax_data->first_name?>&nbsp;<?php echo $pax_data->last_name?></span></td>
+              <td class="rezgo-td-data" id="rezgo-waiver-name"><span><?php echo esc_html($pax_data->first_name); ?>&nbsp;<?php echo esc_html($pax_data->last_name); ?></span></td>
             </tr>
             <tr>
               <td class="rezgo-td-label">Phone</td>
-              <td class="rezgo-td-data" id="rezgo-waiver-phone"><span><?php echo $pax_data->phone_number?></span></td>
+              <td class="rezgo-td-data" id="rezgo-waiver-phone"><span><?php echo esc_html($pax_data->phone_number); ?></span></td>
             </tr>
             <tr>
               <td class="rezgo-td-label">Email</td>
-              <td class="rezgo-td-data" id="rezgo-waiver-email"><span><?php echo $pax_data->email_address?></span></td>
+              <td class="rezgo-td-data" id="rezgo-waiver-email"><span><?php echo esc_html($pax_data->email_address); ?></span></td>
             </tr>
             <tr style="display:none;" id="rezgo-waiver-birthdate-row">
               <td class="rezgo-td-label">Birth Date</td>
@@ -685,7 +678,7 @@
 							echo '
 							<tr class="rezgo-waiver-group-form">
 								<td class="rezgo-td-label">'.$gv.'</td>
-								<td class="rezgo-td-data" id="rezgo-waiver-answer-'.$gk.'"><span></span></td>
+								<td class="rezgo-td-data" id="rezgo-waiver-answer-'.esc_html($gk).'"><span></span></td>
 							</tr>
 							';
 						}
@@ -723,10 +716,6 @@
 <?php } // end hide outer ?>
   
 </div><!-- //	.rezgo-container --> 
-
-
-<script src="<?php echo $site->path; ?>/js/signature_pad.min.js"></script>
-<script src="<?php echo $site->path; ?>/js/signature_pad_remove_blank.js"></script>
 
 <script>
 	var 
@@ -792,7 +781,6 @@
 			
 			// the field is present? submit normally
 			jQuery('#pax_waiver_form').ajaxSubmit({
-				//url: '<?php echo $site->base?>/waiver_ajax.php', 
 				url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=waiver_ajax',
 				data: { waiver_action: 'sign' },
 				success: function(response) { 
@@ -1107,7 +1095,7 @@
 			jQuery('#active-pax-id').val(pax_id);
 			
 			$.ajax({
-				url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=waiver_ajax&trans_num=<?php echo $trans_num?>&pax_id=' + pax_id,
+				url: "<?php echo admin_url('admin-ajax.php'); ?>" + '?action=rezgo&method=waiver_ajax&trans_num=<?php echo esc_html($trans_num); ?>&pax_id=' + pax_id,
 				data: { waiver_action: 'get_forms',
 				 }, 
 				context: document.body,

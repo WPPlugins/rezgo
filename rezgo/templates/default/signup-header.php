@@ -8,4 +8,4 @@
 	<?php echo $site->getHeader(); ?>
 <?php } ?>
 
-<!--[if lte IE 6]><script src="<?php echo $this->path; ?>/js/ie6/warning.js"></script><script>window.onload=function(){e("<?php echo $this->path; ?>/js/ie6/")}</script><![endif]-->
+<!--[if lte IE 6]><script src="<?php echo esc_url($this->path); ?>/js/ie6/warning.js"></script><script>window.onload=function(){e("<?php echo esc_html($this->path); ?>/js/ie6/")}</script><![endif]-->

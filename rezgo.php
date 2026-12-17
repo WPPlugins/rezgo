@@ -4,10 +4,10 @@
     Plugin Name: Rezgo Online Booking
     Plugin URI: https://wordpress.org/plugins/rezgo/
     Description: Connect WordPress to your Rezgo account and accept online bookings directly on your website.
-    Version: 3.5.6
+    Version: 4.26.3
     Author: Rezgo
-    Author URI: http://www.rezgo.com
-    License: Modified BSD
+    Author URI: https://www.rezgo.com
+    License: GPLv2 or later
 */
 
 /*
@@ -49,13 +49,9 @@
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-error_reporting(0);
-
-ob_start();
-
 define('REZGO_PLUGIN_NAME', 'rezgo');
 define('REZGO_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('REZGO_PLUGIN_VERSION', '3.5.6');
+define('REZGO_PLUGIN_VERSION', '4.26.3');
 
 require_once('rezgo/include/page_header.php');
 require_once('rezgo_service_functions.php');
@@ -63,11 +59,27 @@ require_once('rezgo_service_functions.php');
 rezgo_include_file('/settings/rezgo_settings.php');
 
 if ( REZGO_CID && REZGO_API_KEY ) {
-	require_once('rezgo_plugin_logic.php');
+    require_once('rezgo_plugin_logic.php');
 
-	register_activation_hook(__FILE__, 'flush_rewrite_rules');
-	add_action('generate_rewrite_rules', 'rezgo_add_rewrite_rules');
+    // create rewrite rules on activation
+    register_activation_hook(__FILE__, 'flush_rewrite_rules');
+    add_action('generate_rewrite_rules', 'rezgo_add_rewrite_rules');
 
-	add_shortcode('rezgo_shortcode', 'rezgo_iframe');
-	add_action('rezgo_tpl_display', 'rezgo_iframe');
+    // flush_rules() if v4 rules are not yet included
+    $rewrite_rules = get_option( 'rewrite_rules' );
+	if ((int) REZGO_PLUGIN_VERSION >= 4) { 
+		if ( 
+			!isset($rewrite_rules['[(.+?)/checkout/order/?$] => index.php?pagename=$matches[1]&mode=page_order']) || 
+			!isset($rewrite_rules['[(.+?)/checkout/details/?] => index.php?pagename=$matches[1]&mode=page_book&sec=1&step=1']) || 
+			!isset($rewrite_rules['[(.+?)/checkout/sign_waiver/?$] => index.php?pagename=$matches[1]&mode=checkout_waiver']) || 
+			!isset($rewrite_rules['[(.+?)/checkout/billing/?$] => index.php?pagename=$matches[1]&mode=checkout_billing']) || 
+			!isset($rewrite_rules['[(.+?)/checkout/payment/?$] => index.php?pagename=$matches[1]&mode=page_book&sec=1&step=2']) 
+		) {
+			add_action('wp_loaded', 'flush_rewrite_rules');
+			add_action('generate_rewrite_rules', 'rezgo_add_rewrite_rules');
+		}
+	}
+
+    add_shortcode('rezgo_shortcode', 'rezgo_iframe');
+    add_action('rezgo_tpl_display', 'rezgo_iframe');
 }

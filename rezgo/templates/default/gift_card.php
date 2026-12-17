@@ -1,614 +1,487 @@
-<?php
-$company = $site->getCompanyDetails();
-$companyCountry = $site->getCompanyCountry();
-$site->readItem($company);
-$card_fa_logos = array(
-	'visa' => 'fa-cc-visa',
-	'mastercard' => 'fa-cc-mastercard',
-	'american express' => 'fa-cc-amex',
-	'discover' => 'fa-cc-discover'
-);
+<?php 
+	$company = $site->getCompanyDetails();
+	$companyCountry = $company->country;
+	$companyCurrency = $company->currency_symbol;
+
+	$gc_settings = $company->gift_cards;
+	$gc_amounts = explode(',', $gc_settings->amounts);
+	$gc_custom_amount = $gc_settings->custom;
+	$gc_min = $gc_settings->min;
+	$total_pax_price = 0;
+	$pax = [];
+
+	$site->readItem($company);
+	$site->setCookie('rezgo_gift_card_'.REZGO_CID, REZGO_CID);
+	$gc_details_array = isset($_COOKIE['rezgo_gc_details_'.REZGO_CID]) ? json_decode(stripslashes($_COOKIE['rezgo_gc_details_'.REZGO_CID]), true) : '';
+	$gc_option = $gc_details_array['option'] ?? '';
+
+	if (!$_REQUEST['option']){
+		$site->setCookie('rezgo_gc_details_'.REZGO_CID, '');
+		$gc_details_array = '';
+	}
+
+	$buy_as_gift = $_REQUEST['option'] && $_REQUEST['date'] ? 1 : 0;
+
+	if ($buy_as_gift) {
+		if ($gc_details_array) {
+			foreach ($gc_details_array as $k => $v) {
+				if (strpos($k, '_num')){
+					$filtered_k = str_replace("_num", '', $k);
+					$pax[$filtered_k] = $v;
+				}
+			}
+			// reset pax selections if option ID is different or starting from details page
+			if ($gc_option != $_REQUEST['option'] || !$_REQUEST['option']){
+				$site->setCookie('rezgo_gc_details_'.REZGO_CID, '');
+			}
+		}
+	}
+	$show_gc = $site->showGiftCardPurchase();
 ?>
-<script src="//code.jquery.com/ui/1.12.0/jquery-ui.min.js"></script>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
-<div class="container-fluid rezgo-container">
+<script>
+	let debug = <?php echo DEBUG; ?>;
+	const currency = "<?php echo esc_html($companyCurrency); ?>";
+</script> 
+
+<div class="rezgo-container rezgo-gift-card-outer-container" role="main">
+	<h1 class="visually-hidden">Gift Card</h1>
+	
 	<div class="row">
-		<div class="col-xs-12">
-			<div id="rezgo-gift-card-search" class="rezgo-gift-card-container clearfix">
-				<div class="rezgo-gift-card-group search-section clearfix">
-					<h3><span class="text-info">Check Your Balance</span></h3>
+		<div class="rezgo-gift-card-inner-col">
 
-					<form id="search" role="form" method="post">
-						<div class="input-group">
-							<input type="text" class="form-control" id="search-card-number" placeholder="Gift Card Number" />
+			<?php if (!$buy_as_gift) { ?>
+				<div id="rezgo-gift-card-search" class="clearfix">
+					<div class="search-section rezgo-gift-card-group clearfix">
+						<h3 class="gc-page-header"><span class="">Check Gift Card Balance</span></h3>
+						<form id="search" role="form" method="post" target="rezgo_content_frame">
+							<div class="input-group rezgo-gift-input-group">
+								<input type="text" class="form-control" id="search-card-number" placeholder="Gift Card Number" />
+								<span class="btn-check"></span>
+								<button class="btn btn-primary rezgo-check-balance rezgo-btn-default" type="submit" form="search"><span>Check Balance</span></button>
+							</div>
+						</form>
 
-							<span class="input-group-btn">
-									<button class="btn btn-primary" type="submit">Go!</button>
-							</span>
+						<div class='rezgo-gift-search-response' style='display:none'>
+							<span class='msg'></span>
 						</div>
-					</form>
-
-					<div class='alert alert-info' style='display:none'>
-						<span class='msg'></span>
+						<div id="rezgo-gift-card-memo-check"><span></span></div>
+					</div>
+					<div id="gift-icon-container">
+						<img id="gift-card-img" src="<?php echo $site->path; ?>/img/gift.svg" alt="Search Gift Card">
 					</div>
 				</div>
-			</div>
+			<?php } ?>
 
-			<?php if (!$site->isVendor() && $site->getGateway()) { ?>
+			<?php if ($show_gc) { ?>
 				<div class="rezgo-gift-card-container clearfix">
-					<form id="purchase" class="gift-card-purchase" role="form" method="post">
-						<div class="rezgo-gift-card-group clearfix">
-							<div class="heading">
-								<h3><span class="text-info">Buy a Gift Card</span></h3>
-								<p class="rezgo-gift-card-desc">
-									<span>Would you like to purchase a gift card? Choose the value you would like to purchase and enter your payment details, it&rsquo;s that simple!</span>
-								</p>
+					<?php 
+						$form_target = !REZGO_WORDPRESS ? 'rezgo_content_frame' : '';
+						$form_action = !REZGO_WORDPRESS ? $site->base.'/gift_card?step=2' : ''; 
+					?>
+					<form id="purchase" class="gift-card-purchase rezgo-order-form" role="form" method="post" target="<?php echo $form_target; ?>" action="<?php echo $form_action; ?>">
+					<?php if (!$buy_as_gift) { ?>
+						<div id="gift_amount_selector" class="rezgo-gift-card-group clearfix">
+							<div class="rezgo-gift-card-head">
+								<h3 class="rezgo-gift-card-heading gc-page-header"><span>Select a Gift Card Value</span></h3>
+								<p class="rezgo-gift-card-desc"><span>*All Values are in <?php echo $companyCurrency; ?></span></p>
+								<i class="far fa-gift-card gift-icon"></i>
 							</div>
 
 							<div class="row">
-								<div class="col-xs-12">
+								<div class="col-12">
 									<div class="form-group">
-										<label for="billing_amount" class="control-label">
-											<span>Gift Card Value in <?php echo $company->currency_symbol; ?></span>
-										</label>
 
-										<select id="rezgo-billing-amount" class="form-control" name="billing_amount">
-											<option value="50" selected><?php echo $site->formatCurrency(50); ?></option>
-											<option value="100"><?php echo $site->formatCurrency(100); ?></option>
-											<option value="150"><?php echo $site->formatCurrency(150); ?></option>
-											<option value="250"><?php echo $site->formatCurrency(250); ?></option>
-											<option value="custom">Other Amount...</option>
-										</select>
-
-										<div id="rezgo-custom-billing-amount-wrp" style="display:none;">
-											<input type="number" min="1" name="custom_billing_amount" id="rezgo-custom-billing-amount" class="form-control" placeholder="Enter a custom gift card amount here" />
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<hr>
-
-						<div class="rezgo-gift-card-group clearfix">
-							<div class="heading">
-								<h3><span class="text-info">Send it to...</span></h3>
-							</div>
-
-							<div class="row">
-								<div class="col-xs-12 col-sm-6">
-									<div class="form-group">
-										<label for="recipient_name" class="control-label">
-											<span>Name</span>
-										</label>
-
-										<input class="form-control required" name="recipient_name" type="text" placeholder="Full Name" />
-									</div>
-								</div>
-
-								<div class="col-xs-12 col-sm-6">
-									<div class="form-group">
-										<label for="recipient_email" class="control-label">
-											<span>Email Address</span>
-										</label>
-
-										<input class="form-control required" name="recipient_email" type="email" placeholder="Email Address" />
-									</div>
-								</div>
-								<label for="rezgo_confirm_id" id="rezgo_confirm_label">
-                                    <span>Confirm ID</span>
-								</label>
-
-   								<input name="rezgo_confirm_id" id="rezgo_confirm_id" type="text" value="" />
-							</div>
-
-							<div class="row">
-								<div class="col-xs-12">
-									<div class="form-group">
-										<label for="recipient_message" class="control-label">Your Message (optional)</label>
-
-										<textarea class="form-control" name="recipient_message" rows="5" style="resize:none" placeholder="Your Message"></textarea>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<hr>
-
-						<div class="rezgo-gift-card-group clearfix">
-							<div class="heading">
-								<h3><span class="text-info">Billing Information</span></h3>
-							</div>
-
-							<div class="row">
-								<div class="form-group clearfix">
-									<div class="col-xs-12">
-										<label for="billing_first_name" class="control-label">
-											<span>Name</span>
-										</label>
-									</div>
-
-									<div class="col-xs-12 col-sm-6">
-										<input class="form-control required" name="billing_first_name" type="text" placeholder="First Name" />
-									</div>
-
-									<div class="col-xs-12 col-sm-6">
-										<input class="form-control required" name="billing_last_name" type="text" placeholder="Last Name" />
-									</div>
-								</div>
-							</div>
-						
-							<div class="row">
-								<div class="col-xs-12">
-									<div class="form-group">
-										<label for="billing_address_1" class="control-label">
-											<span>Address</span>
-										</label>
-
-										<input class="form-control required" name="billing_address_1" type="text" placeholder="Address 1" />
-
-										<input class="form-control" name="billing_address_2" type="text" placeholder="Address 2 (optional)" />
-									</div>
-								</div>
-							</div>
-
-							<div class="row">
-								<div class="col-xs-12 col-sm-8">
-									<div class="form-group">
-										<label for="billing_city" class="control-label">
-											<span>City</span>
-										</label>
-
-										<input class="form-control required" name="billing_city" type="text" placeholder="City" />
-									</div>
-								</div>
-
-								<div class="col-xs-12 col-sm-4">
-									<div class="form-group">
-										<label for="billing_postal_code" class="control-label">
-											<span>Zip/Postal</span>
-										</label>
-
-										<input 
-										class="form-control required" 
-										name="billing_postal_code" 
-										type="text" 
-										placeholder="Zip/Postal Code"
-										/>
-									</div>
-								</div>
-							</div>
-
-							<div class="row">
-								<div class="col-xs-12 col-sm-8">
-									<div class="form-group">
-										<label for="billing_country" class="control-label">
-											<span>Country</span>
-										</label>
-
-										<select id="billing_country" name="billing_country" class="form-control">
-											<?php foreach ($site->getRegionList() as $iso => $name) { ?>
-												<option value="<?php echo $iso; ?>" <?php echo (($iso == $companyCountry) ? 'selected' : ''); ?> ><?php echo ucwords($name); ?></option>
-											<?php } ?>
-										</select>
-									</div>
-								</div>
-
-								<div class="col-xs-12 col-sm-4">
-									<div class="form-group">
-										<label for="billing_stateprov" class="control-label">
-											<span>State/Prov</span>
-										</label>
-
-										<select id="billing_stateprov" class="form-control" style="<?php echo (($companyCountry != 'ca' && $companyCountry != 'us' && $companyCountry != 'au') ? 'display:none' : ''); ?>" ></select>
-
-										<input id="billing_stateprov_txt" class="form-control" name="billing_stateprov" type="text" value="" placeholder="State/Province" style="<?php echo (($companyCountry != 'ca' && $companyCountry != 'us' && $companyCountry != 'au') ? '' : 'display:none'); ?>" />
-									</div>
-								</div>
-							</div>
-
-							<div class="row">
-								<div class="col-xs-12 col-sm-6">
-									<div class="form-group">
-										<label for="billing_email" class="control-label">
-											<span>Email</span>
-										</label>
-
-										<input class="form-control required" name="billing_email" type="email" placeholder="Email Address" />
-									</div>
-								</div>
-
-								<div class="col-xs-12 col-sm-6">
-									<div class="form-group">
-										<label for="billing_phone" class="control-label">
-											<span>Phone</span>
-										</label>
-
-										<input class="form-control required" name="billing_phone" type="text" placeholder="Phone Number" />
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<hr>
-
-						<div class="rezgo-gift-card-group clearfix">
-							<div class="heading">
-								<h3><span class="text-info">Credit Card Information</span></h3>
-							</div>
-
-							<div class="row">
-								<div class="col-xs-12">
-									<div id="rezgo-credit-card-container">
-										<div id="payment_methods" class="thb-cards">
-											<?php foreach( $site->getPaymentCards() as $card ) { ?>
-												<img src="<?php echo $site->path; ?>/img/logos/<?php echo $card; ?>.png" class="hidden-xs" />
-												<span class="visible-xs-inline">
-													<i class="fa <?php echo $card_fa_logos[$card]; ?>"></i>
-												</span>
+										<div id="rezgo-gc-choose-container">
+											<?php $checked = 0;
+											foreach ($gc_amounts as $amount) { ?>
+												<div class="rezgo-gc-choose-radio">
+													<input id="gc_preset_<?php echo $amount; ?>" <?php echo $checked == 0 ? 'checked' : ''; ?> type="radio" name="billing_amount" class="rezgo-gc-preset-amount" value="<?php echo $amount; ?>" onclick="toggleAmount();">
+													<label for="gc_preset_<?php echo $amount; ?>" class="payment-label"><?php echo $site->formatCurrency($amount); ?></label>
+												</div>
+											<?php $checked = 1; } ?>
+										
+											<?php if ($gc_custom_amount != 0) { ?>
+												<div class="rezgo-gc-choose-radio rezgo-gc-custom">
+													<input id="gc_preset_custom" type="radio" name="billing_amount" class="rezgo-gc-preset-amount" value="custom" onclick="toggleAmount();">
+													<label for="gc_preset_custom" class="payment-label">Other Amount</label>
+												</div> 
 											<?php } ?>
 										</div>
 
-										<input type="hidden" name="gift_card_token" id="gift_card_token" value="" />
-
-										<script>jQuery(document).ready(function($){ $('#gift_card_token').val(""); });</script>
-
-										<iframe scrolling="no" frameborder="0" name="gift_payment" id="rezgo-gift-payment" src="<?php echo home_url(); ?>?rezgo=1&mode=booking_payment"></iframe>
-
-										<script type="text/javascript">iFrameResize ({
-												enablePublicMethods: true,
-												scrolling: false,
-												checkOrigin: false
-										});</script>
-
-										<div id='rezgo-credit-card-success' style='display:none;'></div>
-									</div>
-								</div>
-							</div>
-						
-							<div class="row">
-								<div class="col-sm-12">
-									<div class="form-group">
-										<input class="required" id="rezgo-terms-agree" name="terms_agree" type="checkbox" />
-
-										<label>
-											<span>I agree to the </span>
-
-											<a data-toggle="collapse" data-target="#rezgo-terms-panel" class="terms-conditions">Terms &amp; Conditions</a>
-									 &nbsp;and&nbsp;
-											<a data-toggle="collapse" data-target="#rezgo-privacy-panel" class="collapsed"><span>Privacy Policy</span></a>
-										</label>
-
-										<div id="rezgo-terms-panel" class="collapse">
-											<div class="collapse-wrapper">
-												<?php echo ($site->getPageContent('terms')) ? $site->getPageContent('terms') : 'Gift card terms goes here..' ; ?>
-												<?php if ( (string) $company->gateway_id == 'rezgo') { ?>
-                        <p>We have partnered with Trust My Travel Ltd. to provide global payment services for our business.  By using our services, you must read and agree to the following <a href="https://www.trustmytravel.com/terms/" target="_blank" title="TMTProtects.Me">Payment Services Agreement</a>.</p>
-                        <?php } ?>
-											</div>
-										</div>
-
-										<div id="rezgo-privacy-panel" class="collapse">
-											<div class="collapse-wrapper">
-												<?php echo $site->getPageContent('privacy')?>
-											</div>
-										</div>
-									
-										<hr>
-
-										<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
-											<div class="form-group">
-												<div class="captcha-wrp">
-													<div class="g-recaptcha" data-sitekey="<?php echo REZGO_CAPTCHA_PUB_KEY?>"></div>
-													<input type="text" class="hiddenRecaptcha" name="hiddenRecaptcha" id="hiddenRecaptcha" required>
+										<?php if ($gc_custom_amount != 0) { ?>
+											<div class="rezgo-custom-billing-amount-container" style="display:none;">
+												<div id="rezgo-custom-billing-amount-wrp">
+													<div class="input-wrapper">
+													<span id="custom-billing-currency-placeholder"><?php echo esc_html($companyCurrency); ?></span> 
+														<input type="number" min="<?php echo $gc_min > 1 ? $gc_min : 1; ?>" name="custom_billing_amount" id="rezgo-custom-billing-amount" class="form-control" placeholder="" oninput="two_decimal(this);">
+													</div>
+												
+												<a id="rezgo-custom-amount-cancel" class="underline-link"><span>Cancel</span></a>
 												</div>
 											</div>
 										<?php } ?>
-
-										<hr>
-
-										<p>
-											<span>Please note that your credit card will be charged.</span>
-											<br>
-											<span>If you are satisfied with your entries, please click the "Complete Purchase" button.</span>
-										</p>
 									</div>
 								</div>
 							</div>
+
+                            <div id="rezgo-gift-card-memo-buy"><span></span></div>
 						</div>
 
-						<div id="rezgo-gift-message" class="row" style="display:none;">
-							<div id="rezgo-gift-message-body" class="col-sm-8 col-sm-offset-2"></div>
-                          	<div id="rezgo-gift-message-wait" class="col-sm-2"><i class="fa fa-refresh fa-spin fa-3x fa-fw"></i></div>
+					<?php } else { ?> 
+
+						<?php 
+							$option = $site->getTours('t=uid&q='.$_REQUEST['option'].'&d='.$_REQUEST['date'].'&file=edit_pax'); 
+							$prices = isset($option[0]) ? $site->getTourPrices($option[0]) : ''; 
+						?>
+
+						<script>
+							let fields = new Array();
+							let required_num = 0;
+							let total_pax_price;
+							let running_pax_price = {
+								<?php foreach ($prices as $price) { 
+									$original_price = isset($price->base) ? $price->base : $price->price;
+									
+									if (array_key_exists($price->name, $_REQUEST)){
+										echo "'" .esc_html($price->name)."'" .':'.esc_html($_REQUEST[$price->name]*$original_price). ',';
+									} else {
+										echo "'" .esc_html($price->name)."'" .':'.'0'. ',';
+									}
+								} ?> 
+							};
+							// get initial pax numbers
+							let pax_obj = {
+								'adult_num': <?php echo isset($pax['adult']) ? esc_html((int)$pax['adult']) : (isset($_REQUEST['adult']) ? esc_html($_REQUEST['adult']) : 0); ?>,
+								'child_num': <?php echo isset($pax['child']) ? esc_html((int)$pax['child']) : (isset($_REQUEST['child']) ? esc_html($_REQUEST['child']) : 0); ?>,
+								'senior_num': <?php echo isset($pax['senior']) ? esc_html((int)$pax['senior']) : (isset($_REQUEST['senior']) ? esc_html($_REQUEST['senior']) : 0); ?>,
+								'price4_num': <?php echo isset($pax['price4']) ? esc_html((int)$pax['price4']) : (isset($_REQUEST['price4']) ? esc_html($_REQUEST['price4']) : 0); ?>,
+								'price5_num': <?php echo isset($pax['price5']) ? esc_html((int)$pax['price5']) : (isset($_REQUEST['price5']) ? esc_html($_REQUEST['price5']) : 0); ?>,
+								'price6_num': <?php echo isset($pax['price6']) ? esc_html((int)$pax['price6']) : (isset($_REQUEST['price6']) ? esc_html($_REQUEST['price6']) : 0); ?>,
+								'price7_num': <?php echo isset($pax['price7']) ? esc_html((int)$pax['price7']) : (isset($_REQUEST['price7']) ? esc_html($_REQUEST['price7']) : 0); ?>,
+								'price8_num': <?php echo isset($pax['price8']) ? esc_html((int)$pax['price8']) : (isset($_REQUEST['price8']) ? esc_html($_REQUEST['price8']) : 0); ?>,
+								'price9_num': <?php echo isset($pax['price9']) ? esc_html((int)$pax['price9']) : (isset($_REQUEST['price9']) ? esc_html($_REQUEST['price9']) : 0); ?>,
+							};
+							function isInt(n) {
+								return n % 1 === 0;
+							}
+							function getOverallTotal(total){
+								jQuery.ajax({
+									url: '<?php echo admin_url('admin-ajax.php'); ?>',
+									type: 'POST',
+									data: { 
+											action: 'rezgo',
+											method: 'gift_card_ajax',
+											rezgoAction: 'getOverallTotal',
+											pax_obj: pax_obj,
+											total: total,
+											option: '<?php echo $_REQUEST['option'] ?? ''; ?>',
+											date: '<?php echo $_REQUEST['date']; ?>',
+									},
+									success: function (result) {
+										result = parseFloat(result);
+										updateRunningTotal(result);
+									}
+								});
+							}
+							function updateRunningTotal(total){
+								jQuery('#gc_total_due_step1').html(currency + total.formatMoney());
+								jQuery('input[name=billing_amount]').val(total);
+							}
+						</script>
+
+						<div id="gift_pax_selector" class="rezgo-gift-card-group">
+
+						<?php if ($prices) { ?>
+							<div class="rezgo-gift-card-head">
+								<h3 class="rezgo-gift-card-heading gc-page-header"><span>Select your Guests</span></h3>
+								<i class="far fa-user-circle gift-icon"></i>
+							</div>
+
+							<div class="row">
+								<div class="col-12">
+									<div class="gift-pax-selector-container">
+
+								<?php foreach($prices as $price) { ?>
+
+									<?php 
+										$original_price = isset($price->base) ? $price->base : $price->price;
+
+										if (array_key_exists($price->name, $_REQUEST)){
+											$total_pax_price += ($_REQUEST[$price->name] ? $_REQUEST[$price->name] : $pax[$price->name]) * (float) $original_price;
+										}
+									?>
+
+									<script>fields['<?php echo esc_html($price->name); ?>'] = <?php echo (($price->required) ? 1 : 0); ?>;</script>
+										<div class="gift-edit-pax-wrp">
+											<div class="edit-pax-label-container">
+												<label for="<?php echo esc_html($price->name); ?>" class="control-label rezgo-pax-label rezgo-label-padding-left">
+													<span><?php echo esc_html($price->label); ?></span>
+												</label>
+											</div>
+
+											<div class="pax-price-container">
+												<div class="form-group row pax-input-row">
+													<div class="edit-pax-container">
+														<div class="minus-pax-container">
+
+															<?php 
+																$pax_num = isset($pax[$price->name]) && (int)$pax[$price->name] == 0 ? 1 : 0;
+																$request_num = !isset($_REQUEST[$price->name]) ? 1 : 0;
+																$not_allowed = $pax_num || $request_num ? 'not-allowed' : '';
+
+																$pax_val = isset($pax[$price->name]) ? (int)$pax[$price->name] : 0;
+																$request_val = isset($_REQUEST[$price->name]) ? (int)$_REQUEST[$price->name] : 0;
+																$input_val = $pax_val ? $pax_val : $request_val;
+															?>
+															
+															<a id="decrease_<?php echo esc_html($price->name); ?>" class="<?php echo $not_allowed ?? ''; ?>" onclick="decreasePax_<?php echo esc_html($price->name); ?>()">
+																<i class="fa fa-minus"></i>
+															</a>
+														</div>
+														<div class="input-container">
+															<input type="number" name="<?php echo esc_html($price->name); ?>_num" value="<?php echo $input_val ?? 0; ?>" id="<?php echo esc_html($price->name); ?>" size="3" class="pax-input" min="0" placeholder="0" autocomplete="off">
+														</div>
+														<div class="add-pax-container">
+															<a onclick="increasePax_<?php echo esc_html($price->name); ?>()">
+																<i class="fa fa-plus"></i>
+															</a>
+														</div>	
+													</div>
+												</div>
+
+												<div>
+													<div class="edit-pax-label-container">
+														<label for="<?php echo esc_html($price->name); ?>" class="control-label rezgo-label-padding-left">
+															<span class="rezgo-pax-price">
+																<?php 
+																	echo $site->formatCurrency($original_price); 
+																?>
+															</span>
+														</label>
+													</div>
+												</div>
+
+											</div><!-- // pax-price-container -->
+										</div><!-- // order-edit-pax-wrp -->
+
+										<script>
+											jQuery(function($) {
+												$('#<?php echo esc_html($price->name); ?>').change(function(){
+													<?php echo esc_html($price->name); ?>_num = $(this).val();
+													if ($(this).val() <= 0) {
+														$('#decrease_<?php echo esc_html($price->name); ?>').addClass('not-allowed');
+													} else {
+														$('#decrease_<?php echo esc_html($price->name); ?>').removeClass('not-allowed');
+													}
+
+													// disable unwanted inputs
+													if ($(this).val() < 0){
+														$(this).val(0);
+														running_pax_price.<?php echo esc_html($price->name); ?> = 0;
+
+													} else if(!isInt($(this).val()) || $(this).val() === 0) {
+														$(this).val(0);
+														running_pax_price.<?php echo esc_html($price->name); ?> = 0;
+													} else {
+														running_pax_price.<?php echo esc_html($price->name); ?> = ($(this).val() * <?php echo esc_html($original_price); ?>);
+													}
+
+													let pax = '<?php echo strtolower(esc_html($price->name)); ?>'+'_num';
+
+													// populate pax object
+													pax_obj[pax] = <?php echo esc_html($price->name); ?>_num;
+
+													total_pax_price = 0;
+													for (const [pax, amount] of Object.entries(running_pax_price)) {
+														if (amount > 0) {
+															console.log(amount);
+															total_pax_price += amount;
+														}
+													}
+													getOverallTotal(total_pax_price);
+												});
+
+
+												if ($('#<?php echo esc_html($price->name); ?>').val() > 0){
+													$('#decrease_<?php echo esc_html($price->name); ?>').removeClass('not-allowed');
+												}
+
+												increasePax_<?php echo esc_html($price->name); ?> = function(){
+													let value = parseInt(document.getElementById('<?php echo esc_html($price->name); ?>').value);
+													value = isNaN(value) ? 0 : value;
+													value++;
+													if (value > 0) { 
+														$('#decrease_<?php echo esc_html($price->name); ?>').removeClass('not-allowed');
+													}
+													document.getElementById('<?php echo esc_html($price->name); ?>').value = value;
+
+													let pax = '<?php echo strtolower(esc_html($price->name)); ?>'+'_num';
+
+													// populate pax object
+													pax_obj[pax] = value;	
+
+													running_pax_price.<?php echo esc_html($price->name); ?> = value*<?php echo esc_html($original_price); ?>;
+													running_amount = 0;
+													for (const [pax, amount] of Object.entries(running_pax_price)) {
+														if (amount > 0) {
+															running_amount += amount;
+														}
+													}
+													getOverallTotal(running_amount);
+												}
+												decreasePax_<?php echo esc_html($price->name); ?> = function(){
+													let value = parseInt(document.getElementById('<?php echo esc_html($price->name); ?>').value);
+													value = isNaN(value) ? 0 : value;
+													if (value <= 0) {
+														return false;
+													}
+													value--;
+													if (value <= 0) {
+														$('#decrease_<?php echo esc_html($price->name); ?>').addClass('not-allowed');
+													} 
+													document.getElementById('<?php echo esc_html($price->name); ?>').value = value;
+
+													let pax = '<?php echo strtolower(esc_html($price->name)); ?>'+'_num';
+
+													// populate pax object
+													pax_obj[pax] = value;	
+
+													running_pax_price.<?php echo esc_html($price->name); ?> = value*<?php echo esc_html($original_price); ?>;
+													running_amount = 0;
+													for (const [pax, amount] of Object.entries(running_pax_price)) {
+														if (amount > 0) {
+															running_amount += amount;
+														}
+													}
+													getOverallTotal(running_amount);
+												}
+											});
+										</script>
+										
+									<?php } ?>
+
+									<script>
+										total_pax_price = <?php echo $total_pax_price ? esc_html($total_pax_price) : 0; ?>;
+										getOverallTotal(total_pax_price);
+									</script>
+
+									</div>
+								</div>
+
+								<p id="rezgo-gift-pax-errors" style="display:none;">
+									Your total must be above <?php echo $companyCurrency; ?>0. Please review your choices.
+								</p>
+							</div>
+
 						</div>
 
+						<!-- pass variables to payment page -->
+						<input type="hidden" name="billing_amount" value="<?php echo esc_html($total_pax_price); ?>">
+						<input type="hidden" name="option" value="<?php echo esc_html($_REQUEST['option']); ?>">
+						<input type="hidden" name="date" value="<?php echo esc_html($_REQUEST['date']); ?>">
+
+						<?php if (REZGO_WORDPRESS) { ?>
+							<input type="hidden" name="buy_as_gift" value="1">
+						<?php } ?>
+
+						<div id="gift_pax_estimated_total">
+							<span id="total_heading"> Gift Card Total </span>
+							<span id="gc_total_due_step1"></span>
+							<span id="estimated_wording">*total includes estimated fees at time of booking</span>
+						</div>
+
+						<img id="gifted-as-img" src="<?php echo $site->path; ?>/img/gifted_as.svg" alt="Gifted As">
+
+						<?php } else { ?>
+							<p id="rezgo-gift-invalid-link"><i class="far fa-exclamation-circle"></i> Invalid Link. Please ensure that you entered the correct URL.</p>
+						<?php } ?>
+
+					<?php } ?>
+
+					</div>
+
+					<span <?php if ($buy_as_gift && !$prices) { ?> style="display:none;" <?php } ?> class="rezgo-gift-card-container step-one-btn-span">
+						<hr>
 						<div id="rezgo-gift-errors" style="display:none;">
-							<div class="alert alert-danger">Some required fields are missing or incorrect. Please review the highlighted fields.</div>
+							<div>Some required fields are missing or incorrect. Please review the highlighted fields.</div>
 						</div>
 
 						<div class="cta">
-							<div class="row">
-								<div class="col-xs-12 col-sm-6 pull-right">
-									<input type="submit" id="purchase-submit" class="btn rezgo-btn-book btn-lg btn-block" value="Complete Purchase" />
-								</div>
-							</div>
+							<span class="btn-check"></span>
+							<button type="submit" class="btn rezgo-btn-book btn-lg btn-block rezgo-gc-first-step-btn" id="purchase-submit">
+								Proceed to Checkout
+							</button>
 						</div>
+						<input type="hidden" name="rezgoAction" value="firstStepGiftCard">
+					</span>
 
-						
 					</form>
-				</div>
 			<?php } ?>
 		</div>
 	</div>
 </div>
 
-<script>
-jQuery(document).ready(function($){
+<?php if (!REZGO_WORDPRESS) { ?>
+<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.form.js"></script>
+<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.validate.min.js"></script>
+<script type="text/javascript" src="<?php echo $site->path; ?>/js/jquery.selectboxes.js"></script>
+<?php } ?>
 
-	<?php if (!$site->isVendor() && $site->getGateway()) { ?>
-		/* FORM (#purchase) */
+<?php if ($show_gc) { ?>
+	<script>
+		
+		jQuery(function($){	
+			/* FORM (#purchase) */
 
-		// STATES VAR
-		var ca_states = <?php echo	json_encode( $site->getRegionList('ca') ); ?>;
-		var us_states = <?php echo	json_encode( $site->getRegionList('us') ); ?>;
-		var au_states = <?php echo	json_encode( $site->getRegionList('au') ); ?>;
+			// STATES VAR
+			let ca_states = <?php echo  json_encode( $site->getRegionList('ca') ); ?>;
+			let us_states = <?php echo  json_encode( $site->getRegionList('us') ); ?>;
+			let au_states = <?php echo  json_encode( $site->getRegionList('au') ); ?>;
 
-		// FORM ELEM
-		var $purchaseForm = $('#purchase');
-		var $purchaseBtn = $('#purchase-submit');
-		var $formMessage = $('#rezgo-gift-message');
-		var $formMsgBody = $('#rezgo-gift-message-body');
-		var $amtSelect = $('#rezgo-billing-amount');
-		var $amtCustom = $('#rezgo-custom-billing-amount');
+			// FORM ELEM
+			let $purchaseForm = $('#purchase');
+			let $purchaseBtn = $('#purchase-submit');
+			let $formMessage = $('#rezgo-gift-message');
+			let $formMsgBody = $('#rezgo-gift-message-body');
+			let $amtSelect = $('#rezgo-billing-amount');
+			let $amtCustom = $('#rezgo-custom-billing-amount');
 
-		// CUSTOM AMOUNT
-		$amtSelect.change(function(){
-			if ($(this).val() == 'custom') {
-				$amtCustom.parent().show();
-				$amtCustom.addClass('required');
-				$amtCustom.focus();
+			// restrict custom amount to 2 decimal places
+			two_decimal = function(e) {
+				let t = e.value;
+				e.value = (t.indexOf(".") >= 0) ? (t.substr(0, t.indexOf(".")) + t.substr(t.indexOf("."), 3)) : t;
 			}
-			else {
-				$amtCustom.parent().hide();
-				$amtCustom.removeClass('required')
+
+			function error_booking() {
+				$('#rezgo-gift-errors').show();
+
+				setTimeout(function(){
+					$('#rezgo-gift-errors').hide();
+				}, 8000);
 			}
-		});
 
-		// FORM VALIDATE
-		$purchaseForm.validate({
-			rules: {
-			<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
-				hiddenRecaptcha: {
-					required: function() {
-						if(grecaptcha.getResponse() == '') {
-							return true;
-						} else {
-							return false;
-						}
-					}
-				}
-			<?php } ?>
-			},
-			messages: {
-				recipient_first_name: {
-					required: "Enter recipient first name"
-				},
-				recipient_last_name: {
-					required: "Enter recipient last name"
-				},
-				recipient_address_1: {
-					required: "Enter recipient address"
-				},
-				recipient_city: {
-					required: "Enter recipient city"
-				},
-				recipient_postal_code: {
-					required: "Enter recipient postal code"
-				},
-				recipient_phone_number: {
-					required: "Enter recipient phone number"
-				},
-				recipient_email: {
-					required: "Enter a valid email address"
-				},
-				billing_amount: {
-					required: 'A Numeric value is required for this field'
-				},
-				billing_first_name: {
-					required: "Enter billing first name"
-				},
-				billing_last_name: {
-					required: "Enter billing last name"
-				},
-				billing_address_1: {
-					required: "Enter billing address"
-				},
-				billing_city: {
-					required: "Enter billing city"
-				},
-				billing_state: {
-					required: "Enter billing state"
-				},
-				billing_country: {
-					required: "Enter billing country"
-				},
-				billing_postal_code: {
-					required: "Enter billing postal code"
-				},
-				billing_email: {
-					required: "Enter a valid email address"
-				},
-				billing_phone: {
-					required: "Enter billing phone number"
-				},
-				terms_agree: {
-					required: "You must agree to our terms &amp; conditions"
-				},
-				<?php if($site->exists(REZGO_CAPTCHA_PUB_KEY)) { ?>
-					hiddenRecaptcha: {
-						required: "Your Captcha response was incorrect."
-					}
-				<?php } ?>
-			},
-			errorPlacement: function(error, element) {
-				if (element.attr("name") == "terms_agree" ) {
-					error.insertAfter("#rezgo-terms-panel");
-				} else {
-					error.insertAfter(element);
-				}
-			},
-			highlight: function(element) {
-				$(element).closest('.form-group').addClass('has-error');			
-			},
-			unhighlight: function(element) {
-				$(element).closest('.form-group').removeClass('has-error');
-			},
-			errorClass: 'help-block',
-			focusInvalid: false,
-			errorElement: 'span'
-		});
-
-		// FORM COUNTRY & STATES OPTIONS SWITCH
-		$('#billing_country').change(function() {
-			var country = $(this).val();
-
-			$('#billing_stateprov').removeOption(/.*/);
-			switch (country) {
-				case 'ca':
-					$('#billing_stateprov_txt').hide();
-					$('#billing_stateprov').addOption(ca_states, false).show();
-					$('#billing_stateprov_txt').val($('#billing_stateprov').val());
-					break;
-				case 'us':
-					$('#billing_stateprov_txt').hide();
-					$('#billing_stateprov').addOption(us_states, false).show();
-					$('#billing_stateprov_txt').val($('#billing_stateprov').val());
-					break;
-				case 'au':
-					$('#billing_stateprov_txt').hide();
-					$('#billing_stateprov').addOption(au_states, false).show();
-					$('#billing_stateprov_txt').val($('#billing_stateprov').val());
-					break;		
-				default:
-					$('#billing_stateprov').hide();
-					$('#billing_stateprov_txt').val('');
-					$('#billing_stateprov_txt').show();
-					break;
-			}
-		});
-		$('#billing_stateprov').change(function() {
-			var state = $(this).val();
-
-			$('#billing_stateprov_txt').val(state);
-		});
-		<?php if (in_array($site->getCompanyCountry(), array('ca', 'us', 'au'))) { ?>
-			$('#billing_stateprov').addOption(<?php echo $site->getCompanyCountry(); ?>_states, false);
-			$('#billing_stateprov_txt').val($('#billing_stateprov').val());
-		<?php } ?>
-
-		// FORM SUBMIT
-		function creditConfirm(token) {
-			// the credit card transaction was completed, give us the token
-			$('#gift_card_token').val(token);
-		}
-		function error_booking() {
-			$('#rezgo-gift-errors').show();
-
-			setTimeout(function(){
-				$('#rezgo-gift-errors').hide();
-			}, 8000);
-		}
-		function check_card_token() {
-			var card_token = $('#gift_card_token').val();
-
-			if (card_token == '') {
-				// card token has not been set yet, wait and try again
-				setTimeout(function() {
-					check_card_token();
-				}, 200);
-			} else {
-				// TOKEN SUCCESS ANIM
-				showSuccessIcon($('#rezgo-credit-card-success'));
-				// the field is present? submit normally
-				$purchaseForm.ajaxSubmit({
-					url: '<?php echo admin_url('admin-ajax.php'); ?>', 
-					data: {
-						action: 'rezgo',
-						method: 'gift_card_ajax',
-						rezgoAction:'addGiftCard'
-					},
-					success: function(data){
-						var strArray, json;
-						strArray = data.split("|||");
-						strArray = strArray.slice(-1)[0];
-						json = JSON.parse(strArray);
-						response = json.response;
-
-						if (response == 1) {
-							top.location.replace('<?php echo $site->base; ?>/gift-receipt');
-						} 
-						else {
-							if (response == 2) {
-								var body = 'Sorry, there is not enough availability left for this item on this date.';
-							} 
-							else if (response == 3) {
-								var body = 'Sorry, your payment could not be completed. Please verify your card details and try again.';
-							} 
-							else if (response == 4) {
-								var body = 'Sorry, there has been an error with your transaction and it can not be completed at this time.';
-							} 
-							else if (response == 5) {
-								var body = 'Sorry, you must have a credit card attached to your Rezgo Account in order to complete a booking.<br><br>Please go to "Settings &gt; Rezgo Account" to attach a credit card.';
-							}
-							else {
-								var body = 'Sorry, an unknown error has occurred. If this keep happening, please contact <?php echo $company->company_name; ?>.';
-							}
-							// reset recaptcha v2
-							grecaptcha.reset();
-
-							$('#rezgo-credit-card-success').hide().empty();
-							$formMsgBody.addClass('alert alert-danger').html(body);
-							$formMessage.show();
-							$purchaseBtn.removeAttr('disabled');
-
-							giftcard_wait(false);
-							$('#rezgo-gift-message-body').html(body);
-							$('#rezgo-gift-message-body').addClass('alert alert-warning');
-						}
-					}, 
-					error: function() {
-						var body = 'Sorry, the system has suffered an error that it can not recover from.<br />Please try again later.<br />';
-						$formMsgBody.addClass('alert alert-danger').html(body);
-					}
-				});
-			}
-		}
-		function submit_purchase() {
-			var $cardForm = $('#rezgo-gift-payment').contents().find('#payment');
-			var payment_method = 'Credit Cards';
-			var validationCheck;
-
-			// MESSAGE TO CLIENT
-			$purchaseBtn.attr('disabled','disabled');
-			$formMessage.hide();
-
-			// FORM VALIDATION
-			validationCheck = $purchaseForm.valid();
-			$cardForm.validate({
+			// FORM VALIDATE
+			$purchaseForm.validate({
 				messages: {
-					name: {
-						required: ""
+					recipient_name: {
+						required: "Please enter a name"
 					},
-					pan: {
-						required: ""
+					recipient_email: {
+						required: "Please enter a valid email address"
 					},
-					cvv: {
-						required: ""
-					}
+					custom_billing_amount: {
+						required: 'Please enter an amount'
+					},
+					billing_amount: {
+						required: 'Please select an amount'
+					},
+				},
+				errorPlacement: function(error, element) {
+					error.insertAfter(element);
 				},
 				highlight: function(element) {
-					$(element).closest('.form-group').addClass('has-error');
+					$(element).closest('.form-group').addClass('has-error');			
 				},
 				unhighlight: function(element) {
 					$(element).closest('.form-group').removeClass('has-error');
@@ -617,175 +490,246 @@ jQuery(document).ready(function($){
 				focusInvalid: false,
 				errorElement: 'span'
 			});
-			if (!$cardForm.valid()) {
-				validationCheck = false; 
-			}
 
-			// UNVALID FORM
-			// error_booking()
-			if (!validationCheck) {
-				$purchaseBtn.removeAttr('disabled');
+			$purchaseForm.submit(function(e) {
+				e.preventDefault();
 
-				error_booking();
-			}
+				<?php if ($buy_as_gift) { ?>
 
-			// VALID FORM
-			// 1) check_card_token()
-			// 2) creditConfirm()
-			// 3) $purchaseForm.ajaxSubmit()
-			else {
-				$("#rezgo-gift-message-body").removeClass();
-				$("#rezgo-gift-message-body").addClass('col-sm-8 col-sm-offset-2');
-				$('#rezgo-gift-message-body').html('Please wait one moment ...');
-				giftcard_wait(true);
-				$('#rezgo-gift-message').fadeIn();
+					let pax_obj_str = '';
+					Object.keys(pax_obj).forEach(function(k) {
+						if (pax_obj[k] > 0) pax_obj_str += '&' + 'pax['+ k.replace('_num', '') +']' + '=' + pax_obj[k];
+					});
 
-				if (payment_method == 'Credit Cards') {
-					// Clear the existing credit card token, just in case one has been set from a previous attempt
-					$('#gift_card_token').val('');
+					let billing_amount = '&billing_amount=' + Number($('input[name=billing_amount]').val());
+					let option = '&option=' + $('input[name=option]').val();
+					let date = '&date=' + $('input[name=date]').val();
+					let gcParam = billing_amount + option + date + pax_obj_str;
 
-					// Submit the card token request and wait for a response
-					$cardForm.submit();
+				<?php } else { ?>
 
-					// Wait until the card token is set before continuing (with throttling)
-					check_card_token();
+					let custom_billing_amount = '';
+					let billing_amount = '&billing_amount=' + Number($('input[name=billing_amount]:checked').val());
+
+					if ($('#gc_preset_custom').is(':checked')) {
+						custom_billing_amount = '&custom_billing_amount=' + gc_total_due;
+						billing_amount = '&billing_amount=custom';
+					}
+					let gcParam = billing_amount + custom_billing_amount;
+					
+				<?php } ?>
+
+				<?php if ($buy_as_gift) { ?>
+					// disable purchases with 0 
+					if ($('input[name=billing_amount]').val() == 0) {
+						
+						$('#rezgo-gift-pax-errors').show();
+
+						setTimeout(function(){
+							$('#rezgo-gift-pax-errors').hide();
+						}, 8000);
+
+						return false;
+					}
+				<?php } ?>
+				
+				// FORM VALIDATION
+				let validationCheck = $purchaseForm.valid();
+				if (!validationCheck) {
+					$purchaseBtn.removeAttr('disabled');
+					error_booking();
 				}
-			}
-		}
-
-	// Gift card wait time
-  	var seconds = 0;
-
-	function giftcard_wait(wait) { 
-    
-    	if (wait) {   
-			
-			$('#rezgo-gift-message-wait').show();
-      
-      		timex = setTimeout(function(){ 
-        	seconds++;
-        
-	        if (seconds == 10) {
-	          
-	          $("#rezgo-gift-message-body").fadeOut(function() {
-	            $(this).html('We are still working on your request. <br class="hidden-md hidden-lg" />Thank you for your patience.').fadeIn();
-	          });																
-	          $("#rezgo-gift-message-body").effect("highlight", {color: '#FCF6B0'}, 1500);
-	          
-	        } else if (seconds == 25) {
-	          
-	          $("#rezgo-gift-message-body").fadeOut(function() {
-	            $(this).html('Your request is taking longer than expected. <br class="hidden-md hidden-lg" />Please hold on ...').fadeIn();
-	          });	
-	          $('#rezgo-gift-message-body').effect("highlight", {color: '#F9F6AF'}, 2000);
-	          
-	        } else if (seconds == 40) {
-	          
-	          $("#rezgo-gift-message-body").fadeOut(function() {
-	            $(this).html('Working on payment processing. <br class="hidden-md hidden-lg" />Your order should be completed soon.').fadeIn();
-	          });	
-	          $('#rezgo-gift-message-body').effect("highlight", {color: '#F6F5AE'}, 2500);
-	          
-	        } else if (seconds == 55) {
-	          
-	          $("#rezgo-gift-message-body").fadeOut(function() {
-	            $(this).html('So &hellip; do you have any plans for the weekend?').fadeIn();
-	          });	
-	          $('#rezgo-gift-message-body').effect("highlight", {color: '#ECF2AB'}, 2500);
-	          
-	        } else if (seconds == 70) {
-	          
-	          $("#rezgo-gift-message-body").fadeOut(function() {
-	            $(this).html('We really had hoped to be done by now. <br class="hidden-md hidden-lg" />It shouldn\'t take much longer.').fadeIn();
-	          });	
-	          $('#rezgo-gift-message-body').effect("highlight", {color: '#E2EFA7'}, 2500);
-	          
-	        }
-        
-	        // console.log(seconds);
-	        giftcard_wait(true);
-	        
-	      }, 1000);
-	      
-	    } else {
-	      
-	      clearTimeout(timex);
-	      $('#rezgo-gift-message-body').html('');
-      	  $('#rezgo-gift-message-wait').hide();
-	      
-	    }
-	    
-	}
-
-		function showSuccessIcon(parent) {
-			parent.append('<div class="icon icon--order-success svg"><svg xmlns="http://www.w3.org/2000/svg" width="72px" height="72px"><g fill="none" stroke="#8EC343" stroke-width="2"><circle cx="36" cy="36" r="35" style="stroke-dasharray:240px, 240px; stroke-dashoffset: 480px;"></circle><path d="M17.417,37.778l9.93,9.909l25.444-25.393" style="stroke-dasharray:50px, 50px; stroke-dashoffset: 0px;"></path></g></svg></div>').show();
-		}
-		$purchaseForm.submit(function(e) {
-			e.preventDefault();
-			submit_purchase();
+				<?php if (REZGO_WORDPRESS) { ?>
+				else {
+					$.ajax({
+						url: '<?php echo admin_url('admin-ajax.php'); ?>',
+						type: 'POST',
+						data: {
+							action: 'rezgo',
+							method: 'gift_card_ajax',
+							rezgoAction: 'encodeGc',
+							gcParam: gcParam,
+						},
+						success: function(res)
+							{
+								<?php echo LOCATION_WINDOW; ?>.location.href = '<?php echo $site->base;?>/gift-card-payment/' + res;
+							},
+							error: function (res) {
+								console.log(res);
+								
+							}
+					});
+				}
+				<?php } ?>
+			});
 		});
+
+	</script>
+<?php } ?>
+
+<script>	
+
+// MONEY FORMATTING
+let form_symbol = '$';
+let form_decimals = '2';
+let form_separator = ',';
+
+Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) {
+	var n = this,
+	decPlaces = isNaN(decPlaces = Math.abs(decPlaces)) ? form_decimals : decPlaces,
+	decSeparator = decSeparator == undefined ? "." : decSeparator,
+	thouSeparator = thouSeparator == undefined ? form_separator : thouSeparator,
+	sign = n < 0 ? "-" : "",
+	i = parseInt(n = Math.abs(+n || 0).toFixed(decPlaces)) + "",
+	j = (j = i.length) > 3 ? j % 3 : 0;
+
+	var dec;
+	var out = sign + (j ? i.substr(0, j) + thouSeparator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thouSeparator);
+	if(decPlaces) dec = Math.abs(n - i).toFixed(decPlaces).slice(2);
+	if(dec) out += decSeparator + dec;
+	return out;
+};
+
+let gc_total_due;
+let default_amt = 50;
+let custom_input = jQuery('#rezgo-custom-billing-amount');
+
+if (jQuery('#gc_preset_custom').is(':checked')){
+	jQuery('.rezgo-custom-billing-amount-container').show();
+	jQuery('#rezgo-gc-choose-container').slideToggle();
+}
+
+<?php if (REZGO_LITE_CONTAINER) { ?>
+	<?php if ($_REQUEST['billing_amount'] == 'custom'){ ?>
+
+		jQuery('.rezgo-custom-billing-amount-container').show();
+		jQuery('#rezgo-gc-choose-container').hide();
+		custom_input.addClass('required');
+		custom_input.val('<?php echo $_REQUEST['custom_billing_amount'] ?? ''; ?>');
+		jQuery('input[name=billing_amount]:checked').val('custom');
+
+	<?php } else { ?>
+
+		jQuery('input[name=billing_amount]:checked').val(<?php echo $_REQUEST['billing_amount'] ?? ''; ?>);
+		custom_input.val('');
+		jQuery('#gc_preset_<?php echo (string)$_REQUEST['billing_amount']; ?>').prop("checked", true);
+
 	<?php } ?>
+<?php } else { ?>
+	<?php if (isset($gc_details_array['billing_amount']) && $gc_details_array['billing_amount'] == 'custom'){ ?>
 
-	// MONEY FORMATTING
-	var form_symbol = '$';
-	var form_decimals = '2';
-	var form_separator = ',';
-	Number.prototype.formatMoney = function(decPlaces, thouSeparator, decSeparator) {
-		var n = this,
-		decPlaces = isNaN(decPlaces = Math.abs(decPlaces)) ? form_decimals : decPlaces,
-		decSeparator = decSeparator == undefined ? "." : decSeparator,
-		thouSeparator = thouSeparator == undefined ? form_separator : thouSeparator,
-		sign = n < 0 ? "-" : "",
-		i = parseInt(n = Math.abs(+n || 0).toFixed(decPlaces)) + "",
-		j = (j = i.length) > 3 ? j % 3 : 0;
+		jQuery('.rezgo-custom-billing-amount-container').show();
+		jQuery('#rezgo-gc-choose-container').hide();
+		custom_input.addClass('required');
+		custom_input.val('<?php echo $gc_details_array['custom_billing_amount']; ?>');
+		jQuery('input[name=billing_amount]:checked').val('custom');
 
-		var dec;
-		var out = sign + (j ? i.substr(0, j) + thouSeparator : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thouSeparator);
-		if(decPlaces) dec = Math.abs(n - i).toFixed(decPlaces).slice(2);
-		if(dec) out += decSeparator + dec;
-		return out;
-	};
+	<?php } else { ?>
 
+		jQuery('input[name=billing_amount]:checked').val(<?php echo $gc_details_array['billing_amount'] ?? ''; ?>);
+		custom_input.val('');
+		jQuery('#gc_preset_<?php echo isset($gc_details_array['billing_amount']) ? (string)$gc_details_array['billing_amount'] : ''; ?>').prop("checked", true);
 
-	/* FORM (#search) */
-	var $search = $('.search-section');
-	var $searchForm = $('#search');
-	var $searchText = $('#search-card-number');
-	var gcCur = "<?php echo $company->currency_symbol; ?>";
-	var today = parseInt('<?php echo strtotime("today");?>');
+	<?php } ?>
+<?php } ?>
 
-	$searchForm.submit(function(e){
-		e.preventDefault();
+function toggleAmount(){
 
-		var search = $searchText.val();
+	if(jQuery('input[name=billing_amount]:checked').val() == 'custom') {
 
-		if (search) {
-			$search.find('.alert').removeClass('alert-danger alert-info').hide();
+		// clear any custom amount if filled previously
+		jQuery('#gc_total_due_step1').html('');
 
-			$.ajax({
-				url: '<?php echo admin_url('admin-ajax.php'); ?>', 
-				type: 'POST',
-				data: {
-					action: 'rezgo',
-					method: 'gift_card_ajax',
-					rezgoAction: 'getGiftCard',
-					gcNum: search
-				},
-				success: function (data) {
-					var json, success, err, msg, amt, exp, max, use;
+		jQuery(this).hide();
 
-					err = 0;
-					json = data.split("|||");
-					json = json.slice(-1)[0];
-					gcData = JSON.parse(json);
-					s = parseFloat(gcData.status);
+		jQuery('.rezgo-custom-billing-amount-container').show();
+		jQuery('#rezgo-gc-choose-container').slideToggle();
+		custom_input.addClass('required');
 
-					if (s) {
+		let custom_billing_pos = jQuery('#purchase').position();
+		let search_div_height = jQuery('#rezgo-gift-card-search').outerHeight() + 50;
+		let custom_billing_scroll = Math.round(custom_billing_pos.top);
+
+		setTimeout(() => {
+			custom_input.focus();
+			window.parent.scrollTo({
+				top: custom_billing_scroll + search_div_height,
+				left: 0,
+				behavior: 'smooth'
+			});
+		}, 150);
+
+		custom_input.change(function(){
+			gc_total_due = Number(custom_input.val());
+		});
+
+	} else {
+		gc_total_due = Number(jQuery('input[name=billing_amount]:checked').val());
+	}
+}
+
+// cancel custom amount and reset values
+jQuery('#rezgo-custom-amount-cancel').click(function(){
+	jQuery('.rezgo-custom-billing-amount-container').hide();
+	jQuery('#rezgo-gc-choose-container').slideToggle();
+	custom_input.removeClass('required');
+	
+	custom_input.val('');
+	jQuery('#gc_total_due_step1').html('');
+
+	// reset custom amount
+	jQuery('#rezgo-custom-billing-amount').val('');
+
+	// select first default amount again 
+	jQuery("input[name='billing_amount']").eq(0).prop("checked", true);
+	jQuery('input[name=billing_amount]:checked').val(50);
+});
+
+/* FORM (#search) */
+var $search = jQuery('.search-section');
+var $searchForm = jQuery('#search');
+var $searchText = jQuery('#search-card-number');
+var $searchError = jQuery('#search-card-empty-error');
+var today = parseInt('<?php echo strtotime("today"); ?>');
+
+$searchForm.submit(function(e){
+	e.preventDefault();
+
+	var search = $searchText.val();
+
+	jQuery('.rezgo-gift-search-response').hide();
+	jQuery('.rezgo-gift-search-response').removeClass('error');
+	jQuery('.rezgo-gift-search-response').removeClass('success');
+
+	if (search) {
+		
+		jQuery.ajax({
+			url: '<?php echo admin_url('admin-ajax.php'); ?>', 
+			type: 'POST',
+			data: {
+				action: 'rezgo',
+				method: 'gift_card_ajax',
+				rezgoAction: 'getGiftCard',
+				gcNum: search
+			},
+			success: function (data) {
+				var json, success, err, msg, amt, exp, max, use;
+
+				err = 0;
+				json = data.split("|||");
+				json = json.slice(-1)[0];
+				gcData = JSON.parse(json);
+
+				s = parseFloat(gcData.status);
+
+				if (debug) console.log(gcData);
+
+				if (s) {
 					amt = parseFloat(gcData.amount);
 					exp = parseInt(gcData.expires);
 					max = parseInt(gcData.max_uses);
 					use = parseInt(gcData.uses);
-					msg = 'Gift Card Balance: ' + gcCur + amt.formatMoney();
+					msg = '<i class="far fa-gift"></i> &nbsp; Gift Card Balance: ' + currency + amt.formatMoney();
 
 					if (max && use >= max) {
 						err = "Gift card max use reached.";
@@ -794,26 +738,37 @@ jQuery(document).ready(function($){
 					if (exp && today >= exp) {
 						err = "Gift card expired.";
 					}
-					} else {
-						err = 'Gift card not found. Please, make sure you entered a correct card number.';
-					}
-
-					// RESULT
-					if (err) {
-						$search.find('.alert .msg').html(err);
-						$search.find('.alert').addClass('alert-danger').show();
-					} else {
-						$search.find('.alert .msg').html(msg);
-						$search.find('.alert').addClass('alert-info').show();
-					}
-				},
-				error: function () {
-					var msg = 'Connection error. Please try again or contact Rezgo for customer support.';
-					$search.find('.alert .msg').html(msg);
-					$search.find('.alert').addClass('alert-danger').show();
+				} else {
+					err = 'Gift card not found. Please, make sure you entered a correct card number.';
 				}
-			});
-		}
-	});
+
+				// RESULT
+				if (err) {
+					jQuery('.rezgo-gift-search-response .msg').html(err);
+					jQuery('.rezgo-gift-search-response').addClass('error');
+					jQuery('.rezgo-gift-search-response').slideDown();
+
+				} else {
+					
+					jQuery('.rezgo-gift-search-response .msg').html(msg);
+					jQuery('.rezgo-gift-search-response').addClass('success');
+					setTimeout(() => {
+						jQuery('.rezgo-gift-search-response').slideDown();
+					}, 150);
+				}
+			},
+			error: function () {
+				let msg = 'Connection error. Please try again or contact Rezgo for customer support.';
+				jQuery('.rezgo-gift-search-response').addClass('error');
+				jQuery('.rezgo-gift-search-response .msg').html(msg);
+			}
+		});
+	} else {
+		err = "Please enter a Gift Card Number.";
+
+		jQuery('.rezgo-gift-search-response .msg').html(err);
+		jQuery('.rezgo-gift-search-response').addClass('error');
+		jQuery('.rezgo-gift-search-response').slideDown();
+	}
 });
 </script>

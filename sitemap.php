@@ -12,7 +12,7 @@
 	$now = date("c", strtotime('now'));
 ?>
 
-<urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">	
+<urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
 		<loc>http://<?php echo $_SERVER[HTTP_HOST]; ?>/</loc>
 		<lastmod><?php echo $now; ?></lastmod>

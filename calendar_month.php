@@ -13,8 +13,8 @@
 		then adds a $f (filter) option by uid in case there is an option id, and adds a date in case there is a date set	
 	*/
 	$trs	= 't=com';
-	$trs .= '&q='.sanitize_text_field($_REQUEST['com']);
-	$trs .= '&d='.sanitize_text_field($_REQUEST['date']);
+	$trs .= '&q='.sanitize_text_field($_REQUEST['com'] ?? '');
+	$trs .= '&d='.sanitize_text_field($_REQUEST['date'] ?? '');
 	$trs .= '&limit=1';
 
 	$item = $site->getTours($trs, 0);

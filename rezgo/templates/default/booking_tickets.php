@@ -1,86 +1,117 @@
-<?php $split = explode(",", sanitize_text_field($_REQUEST['trans_num'])); ?>
+<?php 
 
-<html>
-	<head>
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<meta name="robots" content="noindex, nofollow">
+	$split = explode(",", sanitize_text_field($site->decode($_REQUEST['trans_num']))); 
 
-		<?php 
+	$ticket_output = [];
+	
+	foreach((array) $split as $v) {
+
+		$trans_num = $v;
+		
+		if(!$trans_num) $site->sendTo("/");
+		$booking = $site->getBookings($trans_num, 0);
+		
+		$checkin = isset($booking->checkin) ? (string) $booking->checkin  : '';
+		$availability_type = isset($booking->availability_type) ? (string) $booking->availability_type : '';
+		$checkin_state = $booking->checkin_state ?? '';
+
+		if($availability_type == 'product') {
+			$type = 'merchandise_voucher';
+		} else {
+			$type = isset($booking->ticket_type) ? (string) $booking->ticket_type : 'voucher'; 
+		}
+		
+		if($checkin) {
+			
+			$ticket_content = $site->getTicketContent($trans_num, 0);
+			
+				// prevent extra ticket numbers from being displayed
+				unset($ticket_content->tickets->ticket_num);
+			 
+			foreach($ticket_content->tickets as $ticket_list) { 
+				
+				foreach ($ticket_list as $ticket) { 
+
+					if($ticket == 'Already checked in') {
+						$ticket_output[] = ['e' => (($type == 'voucher') ? 'Voucher ' : 'Ticket ').$ticket->attributes()['id'].' for booking '.$trans_num.' is already checked in.'];
+					}elseif($ticket == 'Already checked in the maximum amount of times') {
+						$ticket_output[] = ['e' => (($type == 'voucher') ? 'Voucher ' : 'Ticket ').$ticket->attributes()['id'].' for booking '.$trans_num.' has been checked in the maximum amount of times.'];
+					} elseif($ticket == 'Already redeemed') {
+						$ticket_output[] = ['e' => (($type == 'voucher') ? 'Voucher ' : 'Ticket ').$ticket->attributes()['id'].' for purchase '.$trans_num.' has already been redeemed.'];
+					} elseif($ticket == 'Already printed') {
+						$ticket_output[] = ['e' => (($type == 'voucher') ? 'Voucher ' : 'Ticket ').$ticket->attributes()['id'].' for purchase '.$trans_num.' has already been printed.'];
+					} else {
+						$ticket_output[] = $ticket;
+					}
+					
+				}
+				
+			}
+			
+		} elseif(!$checkin) {
+			
+			if (isset($booking->status)) {
+				if($booking->status == 3) {
+					$ticket_output[] = ['e' => 'Booking '.$trans_num.' has been cancelled, ticket is not available.'];
+				} elseif($booking->status == 2) {
+					$ticket_output[] = ['e' => 'Tickets for booking '.$trans_num.' are not available until the booking has been set to received.'];
+				}
+			}
+
+		} elseif($availability_type == 'product') {
+
+            // do we need this?
+
+		} else {
+
+            // is this for product purchases that are not redeemable?
+			$ticket_output[] = ['e' => 'Tickets are not available for product purchase '.$trans_num.'.'];
+			
+		}
+		
+	}
+
+	if (REZGO_WORDPRESS){
 		rezgo_plugin_scripts_and_styles();
 		wp_print_scripts();
 		wp_print_styles();
-		?>
+	}
 
-		<?php if ($site->exists($site->getStyles())) { ?>
-			<style><?php echo $site->getStyles();?></style>
-		<?php } ?>
-	</head>
+	$count = 0;
+	$total = count($ticket_output);
 
-	<body>
-		<div id="rezgo-tickets-body">
-			<div class="container-fluid">
-				<?php foreach ((array) $split as $v) { ?>
-					<?php 
-					$trans_num = $site->decode($v);
-					if (!$trans_num) {
-						$site->sendTo("/");
-					}
-					$booking = $site->getBookings($trans_num, 0);
-					$checkin = (string) $booking->checkin;
-					$checkin_state = $booking->checkin_state;
-					$type = ((string) $booking->ticket_type != '' ? $booking->ticket_type : 'voucher');
-					?>
+	$show_rezgo_logo = !REZGO_WORDPRESS ? '<div class="rezgo-ticket-rezgo">
+					<img src="'.$site->base.'/rezgo/templates/rezgo/img/rezgo-logo.svg" alt="Rezgo">
+				</div>' : '<br>';
 
-					<?php if ($checkin): ?>
-						<?php $ticket_content = $site->getTicketContent($trans_num, 0); ?>
+	foreach($ticket_output as $ticket) {
+		
+		$count++;
 
-						<?php foreach ($ticket_content->tickets as $ticket_list) { ?>
-							<?php foreach ($ticket_list as $ticket) { ?>
-								<span><?php echo $ticket; ?></span>
-
-								<br />
-
-								<!-- <div class="h6 pull-right">
-									<span class="rezgo-ticket-logo">Rezgo</span>
-								</div> -->
-
-								<div class="clearfix"></div>
-
-								<hr class="rezgo-ticket-bottom" />
-							<?php } ?>
-						<?php } ?>
-					<?php else: ?>
-						<?php if ($booking->status == 3): ?>
-							<div class="col-xs-12">
-								<br />
-								<span>Booking </span>
-								<strong><?php echo $trans_num; ?></strong>
-								<span> has been cancelled, ticket is not available.</span>
-								<br /><br />
-							</div>
-						<?php else: ?>
-							<div class="col-xs-12">
-								<br />
-								<span><?php echo ucwords($type); ?></span>
-								<span> for Booking </span>
-								<strong><?php echo $trans_num; ?></strong>
-								<span> is not available until the booking has been confirmed.</span>
-								<br /><br />
-							</div>
-						<?php endif; ?>
-
-						<!-- <div class="h6 pull-right">
-							<span class="rezgo-ticket-logo">Rezgo</span>
-						</div> -->
-					<?php endif; ?>
-
+		if(is_array($ticket)) {
+			
+			echo '<div class="rezgo-print-hide">
+				<div class="rezgo-ticket text-center">
+					'.$ticket['e'].'
 					<div class="clearfix"></div>
+				</div>
+				
+				'.$show_rezgo_logo.'
+				
+			</div>';
+				
+		} else {
+			
+			echo wp_kses($ticket, ALLOWED_HTML);
+	
+			echo $show_rezgo_logo;
+			
+			if($total != $count) echo '<div class="rezgo-ticket-break"></div>';
+			
+		}
+		
+		echo '<div class="clearfix"></div>';
+		
+	}
 
-					<?php if (count($split) > 1) { ?>
-						<div class="col-xs-12" style="border-top:1px solid #CCC; page-break-after: always;"></div>
-					<?php } ?>
-				<?php } ?>
-			</div>
-		</div>
-	</body>
-</html>
+?>

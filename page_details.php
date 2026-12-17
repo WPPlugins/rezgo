@@ -17,6 +17,7 @@
 	} else {
 		echo $site->getTemplate('tour_details');
 	}
-
+	
 	echo $site->getTemplate('frame_footer');
+	
 ?>

@@ -1,5 +1,7 @@
 <?php $split = explode(",", sanitize_text_field($_REQUEST['trans_num'])); ?>
-<?php $i = 0; ?>
+<?php 
+	$i = 0; 
+?>
 
 <html>
 	<head>
@@ -37,52 +39,52 @@
 						$item = $site->getTours('t=uid&q='.$booking->item_id, 0);
 						$site->readItem($booking);
 						$company = $site->getCompanyDetails();
-						$vUrl = 'https://chart.googleapis.com/chart?cht=qr&chs=200x200&chld=M|1&chl=http://checkin.rezgo.com/<?php echo $checkin; ?>'; 
+						$vUrl = 'https://chart.googleapis.com/chart?cht=qr&chs=200x200&chld=M|1&chl=http://checkin.rezgo.com/<?php echo esc_attr($checkin); ?>'; 
 						?>
 
 						<div class="max-800">
 							<div class="row">
 								<div class="col-xs-12 col-sm-4 text-center pull-right">
 									<div id="rezgo-voucher-qr">
-										<img src="<?php echo $vUrl; ?>" />
+										<img src="<?php echo esc_url($vUrl); ?>" />
 									</div>
 
 									<div id="rezgo-voucher-barcode">
-										<svg id='barcode_<?php echo $i; ?>'></svg>
-										<script>JsBarcode("#barcode_<?php echo $i; ?>", "<?php echo $checkin; ?>");</script>
+										<svg id='barcode_<?php echo esc_attr($i); ?>'></svg>
+										<script>JsBarcode("#barcode_<?php echo esc_html($i); ?>", "<?php echo esc_html($checkin); ?>");</script>
 									</div>
 
 									<br/>
 								</div>
 
 								<div class="col-xs-12 col-sm-8 pull-left">
-									<h3 id="rezgo-voucher-company">Booking Voucher for <?php echo $company->company_name; ?></h3>
+									<h3 id="rezgo-voucher-company">Booking Voucher for <?php echo esc_html($company->company_name); ?></h3>
 
-									<h1 id="rezgo-voucher-tour"><?php echo $booking->tour_name; ?></h1>
+									<h1 id="rezgo-voucher-tour"><?php echo esc_html($booking->tour_name); ?></h1>
 
 									<h3 id="rezgo-voucher-option">
-										<span><?php echo $booking->option_name; ?></span>
+										<span><?php echo esc_html($booking->option_name); ?></span>
 
-										<span class="small">(SKU: <?php echo $item->uid; ?>)</span>
+										<span class="small">(SKU: <?php echo esc_html($item->uid); ?>)</span>
 									</h3>
 
 									<?php if ((string) $booking->date != 'open') { ?>
 										<h4 id="rezgo-voucher-booking-date">
 											<label>Booked for Date:</label>
-											<span><?php echo date((string) $company->date_format, (int) $booking->date); ?></span>
+											<span><?php echo esc_html(date((string) $company->date_format, (int) $booking->date)); ?></span>
 										</h4>
 									<?php } ?>
 
 									<?php if ($booking->time != '') { ?>
 										<h4 id="rezgo-voucher-booking-time">
 											<label>Time:</label>
-											<span><?php echo $booking->time; ?></span>
+											<span><?php echo esc_html($booking->time); ?></span>
 										</h4>
 									<?php } ?>
 
 									<h4 id="rezgo-voucher-created-date">
 										<label>Issued Date:</label>
-										<span><?php echo date((string) $company->date_format, (int) $booking->date_purchased_local); ?> (local time)</span>
+										<span><?php echo esc_html(date((string) $company->date_format, (int) $booking->date_purchased_local)); ?> (local time)</span>
 									</h4>
 
 									<?php if (isset($booking->expiry)) { ?>
@@ -90,7 +92,7 @@
 											<label>Expires:</label>
 
 											<?php if ((int) $booking->expiry !== 0): ?>
-												<span><?php echo date((string) $company->date_format, (int) $booking->expiry); ?></span>
+												<span><?php echo esc_html(date((string) $company->date_format, (int) $booking->expiry)); ?></span>
 											<?php else: ?>
 												<span>Never</span>
 											<?php endif; ?>
@@ -99,19 +101,19 @@
 
 									<h4 id="rezgo-voucher-transnum">
 										<label>Booking Reference:</label>
-										<span><?php echo $booking->trans_num; ?></span>
+										<span><?php echo esc_html($booking->trans_num); ?></span>
 									</h4>
 
 									<h4 id="rezgo-voucher-contact">
 										<label>Booking Contact:</label>
-										<span><?php echo $booking->first_name; ?> <?php echo $booking->last_name; ?></span>
+										<span><?php echo esc_html($booking->first_name); ?> <?php echo esc_html($booking->last_name); ?></span>
 									</h4>
 
 									<h4 id="rezgo-voucher-paxcount">
 										<label>Booking Pax:</label>
 
 										<?php foreach ($site->getBookingCounts() as $count) { ?>
-											<?php if ($n) { echo ', '; } else { $n = 1; } ?><?php echo $count->num; ?> x <?php echo $count->label; ?>
+											<?php if ($n) { echo ', '; } else { $n = 1; } ?><?php echo esc_html($count->num); ?> x <?php echo esc_html($count->label); ?>
 										<?php } ?>
 									</h4>
 
@@ -120,14 +122,14 @@
 											<label class="rezgo-promo-label">
 												<span>Promotional Code:</span>
 											</label>
-											<span><?php echo $booking->trigger_code; ?></span>
+											<span><?php echo esc_html($booking->trigger_code); ?></span>
 										</h4>
 									<?php } ?>
 
 									<p id="rezgo-voucher-paxlist" class="rezgo-voucher-para">
 										<?php foreach ($site->getBookingPassengers() as $passenger) { ?>
-											<label><?php echo $passenger->label; ?> <?php echo $passenger->num; ?>:</label>
-											<span><?php echo $passenger->first_name; ?> <?php echo $passenger->last_name; ?></span>
+											<label><?php echo esc_html($passenger->label); ?> <?php echo esc_html($passenger->num); ?>:</label>
+											<span><?php echo esc_html($passenger->first_name); ?> <?php echo esc_html($passenger->last_name); ?></span>
 											<br />
 										<?php } ?>
 									</p>
@@ -139,7 +141,7 @@
 
 									<div id="rezgo-voucher-dropoff" class="rezgo-voucher-para">
 										<p><label>Dropoff:</label></p>
-										<p><?php echo htmlspecialchars_decode($item->details->drop_off); ?></p>
+										<p><?php echo wp_kses($item->details->drop_off, ALLOWED_HTML); ?></p>
 									</div>
 
 									<div id="rezgo-voucher-cancel" class="rezgo-voucher-para">
@@ -171,7 +173,7 @@
 												<br/><br/>
 											<?php else: ?>
 												<?php if ($site->exists($item->details->cancellation)) { ?>
-													<?php echo htmlspecialchars_decode($item->details->cancellation); ?>
+													<?php echo wp_kses($item->details->cancellation, ALLOWED_HTML); ?>
 
 													<br/>
 												<?php } ?>
@@ -179,7 +181,7 @@
 
 											<span>View terms and conditions: </span>
 
-											<strong>http://<?php echo $site->getDomain(); ?>.rezgo.com/terms</strong>
+											<strong>http://<?php echo esc_html($site->getDomain()); ?>.rezgo.com/terms</strong>
 
 											<br/><br/>
 										</p>
@@ -202,16 +204,16 @@
 													<span>bookings@rezgo.com</span>
 												<?php } else { ?>
 													<?php $company = $site->getCompanyDetails('p'.$booking->rid); ?>
-													<strong><?php echo $company->company_name; ?></strong><br/>
-													<span><?php echo $company->address_1; ?> <?php echo $company->address_2; ?></span><br/>
-													<span><?php echo $company->city; ?>, </span>
+													<strong><?php echo esc_html($company->company_name); ?></strong><br/>
+													<span><?php echo esc_html($company->address_1); ?> <?php echo esc_html($company->address_2); ?></span><br/>
+													<span><?php echo esc_html($company->city); ?>, </span>
 													<?php if ($site->exists($company->state_prov)) { ?>
-														<span><?php echo $company->state_prov; ?>, </span> 
+														<span><?php echo esc_html($company->state_prov); ?>, </span> 
 													<?php } ?> 
-													<span><?php echo $site->countryName($company->country); ?></span><br/>
-													<span><?php echo $company->postal_code; ?></span><br/>
-													<span><?php echo $company->phone; ?></span><br/>
-													<span><?php echo $company->email; ?></span>
+													<span><?php echo esc_html($site->countryName($company->country)); ?></span><br/>
+													<span><?php echo esc_html($company->postal_code); ?></span><br/>
+													<span><?php echo esc_html($company->phone); ?></span><br/>
+													<span><?php echo esc_html($company->email); ?></span>
 												<?php } ?>
 											</p>
 										</div>
@@ -221,16 +223,16 @@
 										<p>
 											<label>Service Provided By:</label><br/>
 											<?php $company = $site->getCompanyDetails($booking->cid); ?>
-											<strong><?php echo $company->company_name; ?></strong><br/>
-											<span><?php echo $company->address_1; ?> <?php echo $company->address_2; ?></span><br/>
-											<span><?php echo $company->city; ?>, </span>
+											<strong><?php echo esc_html($company->company_name); ?></strong><br/>
+											<span><?php echo esc_html($company->address_1); ?> <?php echo esc_html($company->address_2); ?></span><br/>
+											<span><?php echo esc_html($company->city); ?>, </span>
 											<?php if ($site->exists($company->state_prov)) { ?>
-												<span><?php echo $company->state_prov; ?>, </span>
+												<span><?php echo esc_html($company->state_prov); ?>, </span>
 											<?php } ?>
-											<span><?php echo $site->countryName($company->country); ?></span><br/>
-											<span><?php echo $company->postal_code; ?></span><br/>
-											<span><?php echo $company->phone; ?></span><br/>
-											<span><?php echo $company->email; ?></span>
+											<span><?php echo esc_html($site->countryName($company->country)); ?></span><br/>
+											<span><?php echo esc_html($company->postal_code); ?></span><br/>
+											<span><?php echo esc_html($company->phone); ?></span><br/>
+											<span><?php echo esc_html($company->email); ?></span>
 										</p>
 									</div>
 								</div>
@@ -243,12 +245,12 @@
 			<?php else: ?>
 				<?php if ($booking->status == 3): ?>
 					<div class="col-xs-12">
-						<span>Booking <?php echo $trans_num; ?> has been cancelled. This action cannot be undone. No voucher will be available for this booking.</span>
+						<span>Booking <?php echo esc_html($trans_num); ?> has been cancelled. This action cannot be undone. No voucher will be available for this booking.</span>
 						<br/><br/>
 					</div>
 				<?php else: ?>
 					<div class="col-xs-12">
-						<span>Voucher for Booking <?php echo $trans_num; ?> is not available until the booking has been confirmed.</span>
+						<span>Voucher for Booking <?php echo esc_html($trans_num); ?> is not available until the booking has been confirmed.</span>
 
 						<br/><br/>
 					</div>

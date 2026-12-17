@@ -6,7 +6,7 @@
 	$site = new RezgoSite();
 	//$site->sendTo('/' . $site->requestStr('parent_url'));
 	$domain = "https://".$site->getDomain();
-	$site->sendTo($domain.'.rezgo.com/waiver/');
+	$site->sendTo($domain.'.rezgo.com/waiver/'.$_REQUEST['trans_num']);
 ?>
 
 <?php echo $site->getTemplate('frame_header'); ?>

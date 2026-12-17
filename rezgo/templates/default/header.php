@@ -1,5 +1,5 @@
 <?php
-$site = new RezgoSite(sanitize_text_field($_REQUEST['sec']));
+$site = new RezgoSite(sanitize_text_field($_REQUEST['sec'] ?? ''));
 
 if (!$site->config('REZGO_HIDE_HEADERS')) {
 	header('Cache-Control: no-cache');
@@ -9,3 +9,5 @@ if (!$site->config('REZGO_HIDE_HEADERS')) {
 	echo $site->getHeader();
 }
 ?>
+
+<meta charset="utf-8">

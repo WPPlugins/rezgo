@@ -12,12 +12,17 @@ function rezgo_register_settings() {
 
 	register_setting('rezgo_options', 'rezgo_result_num');
 
+	register_setting('rezgo_options', 'rezgo_legacy_template_use');
+
 	register_setting('rezgo_options', 'rezgo_custom_template_use');
 	register_setting('rezgo_options', 'rezgo_template');
 
 	register_setting('rezgo_options', 'rezgo_forward_secure');
 	register_setting('rezgo_options', 'rezgo_secure_url');
 	register_setting('rezgo_options', 'rezgo_all_secure');
+
+	register_setting('rezgo_options', 'rezgo_alt_doc_root');
+	register_setting('rezgo_options', 'rezgo_debug');
 
 	wp_register_style('rezgo_settings_css', plugins_url('/css/settings.css', __FILE__), array(), REZGO_PLUGIN_VERSION );
 
@@ -30,7 +35,6 @@ function rezgo_register_settings() {
 }
 
 function rezgo_plugin_menu() {
-	//$icon = rezgo_embed_settings_image('icon.png');
     $icon = rezgo_base64_svg();
 	$menu_page = add_menu_page('Rezgo Settings', 'Rezgo', 'manage_options', 'rezgo-settings', 'rezgo_plugin_settings', $icon);
 	add_action('admin_print_styles-' . $menu_page, 'rezgo_plugin_admin_styles');
@@ -57,7 +61,28 @@ function rezgo_ajax() {
 		$method = str_replace('.php', '', $method);
 	}
 
-	include( dirname(plugin_dir_path(__FILE__)) . '/' . $method . '.php');
+	$safe_methods = array(  'index_ajax', 
+							'book_ajax', 
+							'book_time_ajax', 
+							'booking_edit_ajax', 
+							'package_ajax', 
+							'pickup_ajax', 
+							'gift_card_ajax',
+							'reviews_ajax',
+							'waiver_ajax',
+							'template_ajax',
+							'gateways_tmt',
+							'gateways_stripe',
+							'gateways_paypal',
+							'gateways_square',
+							'edit_pax',
+							'calendar_day',
+							'calendar_day_edit',
+							'calendar_month' );
+	
+	if (in_array($method, $safe_methods)){
+		include( dirname(plugin_dir_path(__FILE__)) . '/' . $method . '.php');
+	}
 
 	die();
 }
@@ -80,75 +105,127 @@ function rezgo_parse_request($items){
 
 function rezgo_plugin_scripts_and_styles() {
 	global $wp_styles;
+	global $post;
+	
+	global $wp;
+	parse_str($wp->matched_query, $matched_query);
 
-	$path = ((REZGO_CUSTOM_TEMPLATE_USE) ? content_url() : plugins_url().'/rezgo') . '/rezgo/templates/' . REZGO_TEMPLATE . '/';
+	$rezgo_template = !REZGO_LEGACY_TEMPLATE_USE ? REZGO_TEMPLATE : 'legacy';
+	$path = ((REZGO_CUSTOM_TEMPLATE_USE) ? content_url() : plugins_url().'/rezgo') . '/rezgo/templates/' . $rezgo_template . '/';
+	$mode = isset($_REQUEST['mode']) ? $_REQUEST['mode'] : '';
+	$matched_query_mode = isset($matched_query['mode']) ? $matched_query['mode'] : '';
 
 	// JS FILES 
 	$jsIframeresizer = $path.'js/iframeResizer/iframeResizer.min.js';
 	$jsIframeresizerContentWindow = $path.'js/iframeResizer/iframeResizer.contentWindow.min.js';
-	$jsBootstrap = $path.'js/bootstrap.min.js';
+	$jsBootstrap = !REZGO_LEGACY_TEMPLATE_USE ? 'https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js' : $path.'js/bootstrap.min.js';
 	$jsJqueryForm = $path.'js/jquery.form.js';
 	$jsJqueryValidate = $path.'js/jquery.validate.min.js';
 	$jsJquerySelect = $path.'js/jquery.selectboxes.js';
 	$jsCalendar = $path.'js/responsive-calendar.min.js';
 	$jsBarcode = $path.'js/JsBarcode.all.min.js';
-	$jsIntlTelInput = $path.'js/intlTelInput/intlTelInput.min.js';
-	//$jsBirthday = $path.'js/bootstrap-birthday.js';
+	$jsIntlTelInput = 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js';
 	$jsSig = $path.'js/signature_pad.min.js';
-	$jsSigBlank = $path.'js/signature_pad_remove_blank.js';
-	//$jsDatePicker = $path.'js/bootstrap-datepicker.min.js';
 	$jsChosen = $path.'js/chosen.jquery.min.js';
 	$jsReadmore = $path.'js/jquery.readmore.min.js';
+	$jsImask = $path.'js/iMask.min.js';
+	$jsSlick = $path.'js/slick.min.js';
+	$jsBootstrapDatePicker = $path.'js/date-time/bootstrap-datepicker.min.js';
+	$jsBootstrapTimePicker = $path.'js/date-time/bootstrap-timepicker.min.js';
+	$jsMoment = $path.'js/date-time/moment.min.js';
+	$jsDateRangePicker = $path.'js/date-time/daterangepicker.min.js';
 
 	// CSS FILES
 	$cssBootstrap = $path.'css/bootstrap.min.css';
-	$cssFontAwesome = $path.'css/font-awesome.min.css';
+	$cssFontAwesome = $path.'css/font-awesome/css/all.min.css';
 	$cssRezgo = $path.'css/rezgo.css';
+	$cssRezgoNew = $path.'css/rezgo-2020.css';
+	$cssRezgoTickets = $path.'css/rezgo-tickets.css';
 	$cssModal = $path.'css/rezgo-modal.css';
 	$cssBootModal = $path.'css/bootstrap-modal.css';
 	$cssSignature = $path.'css/signature-pad.css';
-	$cssCalendar = $path.'css/responsive-calendar.css';
 	$cssCalendarRezgo = $path.'css/responsive-calendar.rezgo.css';
-	$cssIntlTelInput = $path.'css/intlTelInput.css';
+	$cssIntlTelInput = 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css';
 	$cssChosen = $path.'css/chosen.min.css';
+	$cssPrettyCheckbox = $path.'css/pretty-checkbox.min.css';
+	$cssSlick = $path.'css/slick.css';
+	$cssSlickTheme = $path.'css/slick-theme.css';
+	$cssDatePicker = $path.'css/datepicker.css';
+	$cssDateRangePicker = $path.'css/daterangepicker.css';
 
-	// ENQUEUES
-	wp_enqueue_style( 'css-bootmodal', $cssBootModal);
-	wp_enqueue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
-	
-	//if(!isset($_REQUEST['headless'])) {
-		wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
-		wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow );
-	//}
+	wp_enqueue_script('iframe-resizer', $jsIframeresizer, array('jquery'), null, false);
+	wp_enqueue_script( 'js-iframe-content-window', $jsIframeresizerContentWindow, array(), REZGO_PLUGIN_VERSION );
 
-	if (isset($_REQUEST['rezgo'])) {
-		wp_enqueue_style( 'css-bootstrap', $cssBootstrap, array(), '3.3.5' );
-		wp_enqueue_style( 'css-font-awesome', $cssFontAwesome, array(), '4.6.3' );
+	if (isset($_REQUEST['rezgo']) || ($post && has_shortcode($post->post_content, 'rezgo_shortcode')) ) {
+		wp_enqueue_style( 'css-bootmodal', $cssBootModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
+
+		wp_enqueue_style( 'css-bootstrap', $cssBootstrap, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-font-awesome', $cssFontAwesome, array(), REZGO_PLUGIN_VERSION );
 		wp_enqueue_style( 'css-rezgo', $cssRezgo, array(), REZGO_PLUGIN_VERSION );
-		wp_enqueue_script( 'js-bootstrap', $jsBootstrap, array('jquery') );
+
+		// load new rezgo styles on print versions
+		if (REZGO_LEGACY_TEMPLATE_USE && strpos($_SERVER['REQUEST_URI'], '/print')) wp_enqueue_style( 'css-rezgo-new', $cssRezgoNew, array(), REZGO_PLUGIN_VERSION );
 	}
 
-	if (!isset($_REQUEST['mode'])) {
-		return;
+	if (REZGO_LEGACY_TEMPLATE_USE) {
+		$pages = array(
+			'page_order',
+			'page_book',
+			'gift_card',
+			'gift_card_not_found',
+			'booking_payment',
+			'booking_complete',
+			'page_details',
+		);
+
+		if (in_array($mode, $pages) || in_array($matched_query_mode, $pages)) {
+			wp_enqueue_style( 'css-rezgo-new', $cssRezgoNew, array(), REZGO_PLUGIN_VERSION );
+		}
 	}
 
 	$arr = array(
+		'page_details',
 		'page_contact',
+		'page_order',
 		'page_book',
-		'gift_card'
+		'gift_card',
+		'gift_card_payment',
+		'booking_complete',
+		'booking_thank_you',
+		'checkout_waiver',
+		'checkout_billing',
 	);
 
-	if (in_array($_REQUEST['mode'], $arr) || (isset($_REQUEST['method']) && $_REQUEST['method'] == 'booking_payment')) {
-		wp_enqueue_script( 'js-form', $jsJqueryForm);
-		wp_enqueue_script( 'js-validate', $jsJqueryValidate);
-		wp_enqueue_script( 'js-selectbox', $jsJquerySelect);
+	if (in_array($mode, $arr) || in_array($matched_query_mode, $arr) || (isset($_REQUEST['method']) && $_REQUEST['method'] == 'booking_payment')) {
+		wp_enqueue_script( 'js-form', $jsJqueryForm, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-validate', $jsJqueryValidate, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-selectbox', $jsJquerySelect, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-bootstrap', $jsBootstrap, array(), REZGO_PLUGIN_VERSION ); 
 	}
 
-	if ($_REQUEST['mode'] == 'page_details') {
-		wp_enqueue_style( 'css-calendar', $cssCalendar);
-		wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo);
-		wp_enqueue_script( 'js-calendar', $jsCalendar);  
-		wp_enqueue_script( 'js-readmore', $jsReadmore);
+	if ($mode == 'page_contact' && REZGO_CAPTCHA_PUB_KEY) {
+		wp_enqueue_script( 'google-recaptcha', "https://www.google.com/recaptcha/api.js?render=".REZGO_CAPTCHA_PUB_KEY);
+	}
+
+	if ($mode == 'booking_payment') {
+		wp_enqueue_script( 'js-imask', $jsImask, array(), REZGO_PLUGIN_VERSION );
+	}
+
+	if ($mode == 'page_details') {
+		wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_style( 'css-slick', $cssSlick, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_style( 'css-slick-theme', $cssSlickTheme, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-calendar', $jsCalendar, array(), REZGO_PLUGIN_VERSION );  
+		wp_enqueue_script( 'js-readmore', $jsReadmore, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-bootstrap', $jsBootstrap, array(), REZGO_PLUGIN_VERSION ); 
+		wp_enqueue_script( 'js-moment', $jsMoment, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_script( 'js-slick', $jsSlick, array(), REZGO_PLUGIN_VERSION );
+	}
+
+	if ($mode == 'calendar') {
+		wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-calendar', $jsCalendar, array(), REZGO_PLUGIN_VERSION );  
 	}
 
 	$arr = array(
@@ -157,31 +234,84 @@ function rezgo_plugin_scripts_and_styles() {
 		'gift_card_print'
 	);
 
-	if (in_array($_REQUEST['mode'], $arr)) {
-		wp_enqueue_script( 'js-barcode', $jsBarcode);
+	if (in_array($mode, $arr)) {
+		wp_enqueue_script( 'js-barcode', $jsBarcode, array(), REZGO_PLUGIN_VERSION );
 	}
 
-	if ($_REQUEST['mode'] == 'page_book') {
-		wp_enqueue_script( 'js-IntlTelInput', $jsIntlTelInput);
-		//wp_enqueue_script( 'js-datepicker', $jsDatePicker);
-		wp_enqueue_script( 'js-chosen', $jsChosen);
-		wp_enqueue_style( 'css-IntlTelInput', $cssIntlTelInput);
-		wp_enqueue_style( 'css-modal', $cssModal);
-		wp_enqueue_style( 'css-bootmodal', $cssBootModal);
-		wp_enqueue_style( 'css-chosen', $cssChosen);
+	if ($mode == 'booking_tickets') {
+
+		// dequeue default styles in tickets
+		wp_dequeue_style( 'css-bootstrap', $cssBootstrap, array(), REZGO_PLUGIN_VERSION );
+		wp_dequeue_style( 'css-font-awesome', $cssFontAwesome, array(), REZGO_PLUGIN_VERSION );
+		wp_dequeue_style( 'css-rezgo', $cssRezgo, array(), REZGO_PLUGIN_VERSION );
+		wp_dequeue_style( 'css-bootmodal', $cssBootModal, array(), REZGO_PLUGIN_VERSION );
+		wp_dequeue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
+
+		wp_enqueue_style( 'css-rezgo-tickets', $cssRezgoTickets, array(), REZGO_PLUGIN_VERSION );
 	}
 
-	if ($_REQUEST['mode'] == 'modal') {
-		wp_enqueue_script( 'js-form', $jsJqueryForm);
-		wp_enqueue_script( 'js-validate', $jsJqueryValidate);
-		//wp_enqueue_script( 'js-birthday', $jsBirthday);
-		wp_enqueue_script( 'js-signature', $jsSig);
-		wp_enqueue_script( 'js-signature-blank', $jsSigBlank);
-		wp_enqueue_style( 'css-modal', $cssModal);
-		wp_enqueue_style( 'css-bootmodal', $cssBootModal);
-		wp_enqueue_style( 'css-signature', $cssSignature);
+	if ($mode == 'gift_card') {
+		wp_enqueue_script( 'js-JqueryValidate', $jsJqueryValidate, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-JquerySelect', $jsJquerySelect, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-JqueryForm', $jsJqueryForm, array(), REZGO_PLUGIN_VERSION );
 	}
 	
+	if ($mode == 'page_book') {
+		wp_enqueue_script( 'js-IntlTelInput', $jsIntlTelInput, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-chosen', $jsChosen, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_script( 'js-datePicker', $jsBootstrapDatePicker, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_script( 'js-timePicker', $jsBootstrapTimePicker, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_script( 'js-moment', $jsMoment, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_script( 'js-dateRangeRicker', $jsDateRangePicker, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-IntlTelInput', $cssIntlTelInput, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-bootmodal', $cssBootModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-chosen', $cssChosen, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-PrettyCheckbox', $cssPrettyCheckbox, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_style( 'css-datePicker', $cssDatePicker, array(), REZGO_PLUGIN_VERSION );
+		if (!REZGO_LEGACY_TEMPLATE_USE) wp_enqueue_style( 'css-dateRangePicker', $cssDateRangePicker, array(), REZGO_PLUGIN_VERSION );
+	}
+
+	if ($mode == 'page_review') {
+		wp_enqueue_script( 'js-Readmore', $jsReadmore, array(), REZGO_PLUGIN_VERSION );
+	}
+
+	if ($mode == 'modal' || $mode == 'checkout_waiver') {
+		wp_enqueue_script( 'js-bootstrap', $jsBootstrap, array(), REZGO_PLUGIN_VERSION ); 
+		wp_enqueue_script( 'js-form', $jsJqueryForm, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-validate', $jsJqueryValidate, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-signature', $jsSig, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-bootmodal', $cssBootModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-signature', $cssSignature, array(), REZGO_PLUGIN_VERSION );
+	}
+
+	if ($mode == 'booking_edit') {
+		wp_enqueue_script( 'toastify', "https://cdn.jsdelivr.net/npm/toastify-js", array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-toastify', "https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css", array(), REZGO_PLUGIN_VERSION );
+
+		wp_enqueue_style( 'css-calendar-rezgo', $cssCalendarRezgo, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-form', $jsJqueryForm, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-validate', $jsJqueryValidate, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-calendar', $jsCalendar, array(), REZGO_PLUGIN_VERSION );  
+		wp_enqueue_script( 'js-IntlTelInput', $jsIntlTelInput, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-chosen', $jsChosen, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-datePicker', $jsBootstrapDatePicker, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-timePicker', $jsBootstrapTimePicker, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-moment', $jsMoment, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-dateRangeRicker', $jsDateRangePicker, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_script( 'js-bootstrap', $jsBootstrap, array(), REZGO_PLUGIN_VERSION ); 
+
+		wp_enqueue_style( 'css-IntlTelInput', $cssIntlTelInput, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-modal', $cssModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-bootmodal', $cssBootModal, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-chosen', $cssChosen, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-PrettyCheckbox', $cssPrettyCheckbox, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-datePicker', $cssDatePicker, array(), REZGO_PLUGIN_VERSION );
+		wp_enqueue_style( 'css-dateRangePicker', $cssDateRangePicker, array(), REZGO_PLUGIN_VERSION );
+		
+	}
+
 }
 
 function rezgo_plugin_admin_styles() {
@@ -207,19 +337,31 @@ function rezgo_plugin_settings() {
 		$rezgoPluginUpdated = true;
 	}
 
-	$rezgoCID = get_option('rezgo_cid');
-	$rezgoApiKey = get_option('rezgo_api_key');
+	$rezgoCID = get_option('rezgo_cid') ?? '';
+	$rezgoApiKey = get_option('rezgo_api_key') ?? '';
 	$companyName = '';
 	$companyDomain = '';
+	$companyError = 'Invalid Credentials. Please ensure that you entered the correct Company Code and API Key';
 
 	if (!empty($rezgoCID) && !empty($rezgoApiKey)) {
-		$xmlCheckOutput = rezgo_curl_get_page('http://xml.rezgo.com/xml?transcode=' . $rezgoCID . '&key=' . $rezgoApiKey . '&i=company');
+
+		$options = array(
+			'body'		 => $body ?? '',
+			'timeout'     => '30',
+			'sslverify'   => false,
+			'data_format' => 'body',
+		);
+		$url = 'http://xml.rezgo.com/xml?transcode=' . $rezgoCID . '&key=' . $rezgoApiKey . '&i=company';
+
+		$result = wp_remote_get($url, $options);
+		$result = simplexml_load_string($result['body']);
+
 		/**
 		* @TODO change check of output result
 		*/
-		if ((string)$xmlCheckOutput->company_name) {
-			$companyName = (string)$xmlCheckOutput->company_name;
-			$companyDomain = (string)$xmlCheckOutput->domain;
+		if ((string)$result->company_name) {
+			$companyName = (string)$result->company_name;
+			$companyDomain = (string)$result->domain;
 		}
 	}
 
@@ -229,6 +371,7 @@ function rezgo_plugin_settings() {
 		'rezgoApiKey' => get_option('rezgo_api_key'),
 		'companyName' => $companyName,
 		'companyDomain' => $companyDomain,
+		'companyError' => $companyError,
 		'rezgoPluginUpdated' => $rezgoPluginUpdated,
 		'safe_mode_on' => ini_get('safe_mode'),
 		'open_basedir' => ini_get('open_basedir')
@@ -238,41 +381,68 @@ function rezgo_plugin_settings() {
 
 function rezgo_plugin_settings_update() {
 	if (isset($_POST['rezgo_secure_url'])) {
-		$_POST['rezgo_secure_url'] = str_replace("http://", "", $_POST['rezgo_secure_url']);
-		$_POST['rezgo_secure_url'] = str_replace("https://", "", $_POST['rezgo_secure_url']);
+		$_POST['rezgo_secure_url'] = str_replace("http://", "", sanitize_url($_POST['rezgo_secure_url']));
+		$_POST['rezgo_secure_url'] = str_replace("https://", "", sanitize_url($_POST['rezgo_secure_url']));
 	}
 
 	if (!isset($_POST['rezgo_result_num'])) {
 		$_POST['rezgo_result_num'] = 10;
 	}
 
-	update_option('rezgo_cid', $_POST['rezgo_cid']);
-	update_option('rezgo_api_key', $_POST['rezgo_api_key']);
+	update_option('rezgo_cid', sanitize_text_field($_POST['rezgo_cid']));
+	update_option('rezgo_api_key', sanitize_text_field($_POST['rezgo_api_key']));
 
-	update_option('rezgo_google_key', $_POST['rezgo_google_key']);
+	update_option('rezgo_google_key', sanitize_text_field($_POST['rezgo_google_key']));
 
-	update_option('rezgo_captcha_pub_key', $_POST['rezgo_captcha_pub_key']);
-	update_option('rezgo_captcha_priv_key', $_POST['rezgo_captcha_priv_key']);
+	update_option('rezgo_captcha_pub_key', sanitize_text_field($_POST['rezgo_captcha_pub_key']));
+	update_option('rezgo_captcha_priv_key', sanitize_text_field($_POST['rezgo_captcha_priv_key']));
 
-	update_option('rezgo_result_num', $_POST['rezgo_result_num']);
+	update_option('rezgo_result_num', sanitize_text_field($_POST['rezgo_result_num']));
 	
 	if (!isset($_POST['rezgo_custom_template_use']) || $_POST['rezgo_template']=='default') {
 		$_POST['rezgo_custom_template_use'] = 0;
 	}
-	update_option('rezgo_custom_template_use', $_POST['rezgo_custom_template_use']);
+	update_option('rezgo_custom_template_use', sanitize_text_field($_POST['rezgo_custom_template_use']));
 
 	if (!isset($_POST['rezgo_forward_secure'])) {
 		$_POST['rezgo_forward_secure'] = 0;
 	}
-	update_option('rezgo_template', $_POST['rezgo_template']);
+	update_option('rezgo_template', sanitize_text_field($_POST['rezgo_template']));
+
+	if (!isset($_POST['rezgo_optout_overwrite_page_title'])) {
+		$_POST['rezgo_optout_overwrite_page_title'] = 0;
+	}
+
+	if (!isset($_POST['rezgo_legacy_template_use'])) {
+		$_POST['rezgo_legacy_template_use'] = 0;
+	}
+	update_option('rezgo_legacy_template_use', sanitize_text_field($_POST['rezgo_legacy_template_use']));
 	
 	if (!isset($_POST['rezgo_all_secure'])) {
 		$_POST['rezgo_all_secure'] = 0;
 	}
-	update_option('rezgo_all_secure', $_POST['rezgo_all_secure']);
+	update_option('rezgo_all_secure', sanitize_text_field($_POST['rezgo_all_secure']));
 
-	update_option('rezgo_forward_secure', $_POST['rezgo_forward_secure']);
-	update_option('rezgo_secure_url', $_POST['rezgo_secure_url']);
+	if (!isset($_POST['rezgo_debug'])) {
+		$_POST['rezgo_debug'] = 0;
+	}
+	update_option('rezgo_debug', sanitize_text_field($_POST['rezgo_debug']));
+	
+	if (!isset($_POST['rezgo_override_doc_root'])) {
+		$_POST['rezgo_override_doc_root'] = 0;
+	}
+	update_option('rezgo_override_doc_root', sanitize_text_field($_POST['rezgo_override_doc_root']));
+
+	// empty out custom doc root if checkbox is off
+	if ($_POST['rezgo_override_doc_root']) {
+		update_option('rezgo_alt_doc_root', sanitize_url($_POST['rezgo_alt_doc_root']));
+	} else {
+		update_option('rezgo_alt_doc_root', '');
+	}
+
+	update_option('rezgo_optout_overwrite_page_title', sanitize_text_field($_POST['rezgo_optout_overwrite_page_title']));
+	update_option('rezgo_forward_secure', sanitize_text_field($_POST['rezgo_forward_secure']));
+	update_option('rezgo_secure_url', sanitize_url($_POST['rezgo_secure_url']));
 	
 	return true;
 }
@@ -329,6 +499,7 @@ function rezgo_copy_templates($tmp){
 				rezgo_recurse_copy(REZGO_DEFAULT_TEMPLATES.'/'.$basename, REZGO_CUSTOM_TEMPLATES.'/'.$basename);
 			} else {
 				rezgo_recurse_copy(REZGO_DEFAULT_TEMPLATES.'/'.$basename, REZGO_CUSTOM_TEMPLATES.'/rezgo-custom');
+				copy(REZGO_PLUGIN_DIR.'/readme.txt', REZGO_CUSTOM_TEMPLATES.'/rezgo-custom/readme.txt'); 
 			}
 		}
 	}
@@ -409,10 +580,10 @@ function rezgo_set_tmp() {
 	if ($_POST['name'] == 'default') {
 		update_option('rezgo_template', 'default');
 	} else {
-		$dir = REZGO_CUSTOM_TEMPLATES .'/'. $_POST['name'];
+		$dir = REZGO_CUSTOM_TEMPLATES .'/'. sanitize_text_field($_POST['name']);
 
 		if (file_exists($dir) && is_dir($dir)) {
-			update_option('rezgo_template', $_POST['name']);
+			update_option('rezgo_template', sanitize_text_field($_POST['name']));
 		} else {
 			update_option('rezgo_template', 'default');
 
@@ -451,4 +622,3 @@ add_action('wp_ajax_nopriv_rezgo', 'rezgo_ajax');
 add_action('wp_ajax_rezgo', 'rezgo_ajax');
 add_action('wp_enqueue_scripts', 'rezgo_plugin_scripts_and_styles');
 add_filter('plugin_action_links_rezgo/rezgo.php', 'rezgo_plugin_settings_link');
-

@@ -1,69 +1,52 @@
-<div class="container-fluid rezgo-container">
-	<div class="row">
-		<?php if ($site->getPageContent('intro')) { ?>
-			<div class="rezgo-intro col-xs-12">
-				<?php echo $site->getPageContent('intro'); ?>
-			</div>
-		<?php } ?>
+<div id="rezgo-index-wrp" class="container-fluid rezgo-container" role="main">
+  <div class="row">
+	  <?php if ($site->getPageContent('intro')) { ?>
+	    <div class="rezgo-intro col-12">
+			<?php echo wp_kses($site->getPageContent('intro'), ALLOWED_HTML); ?>
+	    </div>
+	  <?php } ?>
 
-		<?php echo $site->getTemplate('topbar_order'); ?>
+	  <?php echo $site->getTemplate('topbar_order'); ?>
 
-		<div class="col-xs-12" id="rezgo-list-content"></div>
+	<div class="rezgo-list-view-container">
+		<h1 class="visually-hidden"><?php echo (string)$site->getCompanyName(); ?>'s Tour List</h1>
 
-		<div class="col-xs-12" id="rezgo-list-content-footer"></div>
+		<section class="col-12" id="rezgo-list-content" aria-labelledby="rezgo-tour-list"></section>
 
-		<div class="col-xs-12" id="rezgo-list-content-more">
-			<button 
-			type="button" 
-			class="btn btn-default btn-lg btn-block" 
-			id="rezgo-more-button" 
-			data-rezgo-page="<?php echo $site->requestNum('pg'); ?>">
-				<i class="fa fa-list"></i>
-				<span>&nbsp;View more items &hellip;</span>
+		<div class="col-12" id="rezgo-list-content-footer"></div>
+
+		<div class="col-12" id="rezgo-list-content-more">
+			<button type="button" class="btn btn-default btn-lg btn-block" id="rezgo-index-more-button" data-rezgo-page="<?php echo $site->requestNum('pg'); ?>">
+				<span><i class="fa fa-list" style="margin-right: 15px;"></i>Load more items </span>
+				<!-- <span> More Items &hellip;</span> -->
 			</button>
 		</div>
 
-		<div class="col-xs-12" id="rezgo-list-content-bottom">
-			<span>&nbsp;</span>
-		</div>
-	</div>
-</div>
+		<div class="col-12" id="rezgo-list-content-bottom">&nbsp;</div>
+	</div><!-- // .rezgo-list-container -->
+</div><!-- // .rezgo-container -->
 
 <script>
-	var start = 1;
-	var search_start_date = '<?php echo $site->requestStr('start_date'); ?>';
-	var search_end_date = '<?php echo $site->requestStr('end_date'); ?>';
-	var search_tags = '<?php echo $site->requestStr('tags'); ?>';
-	var search_in = '<?php echo $site->requestStr('search_in'); ?>';
-	var search_for = '<?php echo $site->requestStr('search_for'); ?>';
-	var cid = '<?php echo $site->requestNum('cid'); ?>';
+	let start = 1;
+	let search_start_date = '<?php echo $site->requestStr('start_date'); ?>';
+	let search_end_date = '<?php echo $site->requestStr('end_date'); ?>';
+	let search_tags = '<?php echo $site->requestStr('tags'); ?>';
+	let search_in = '<?php echo $site->requestStr('search_in'); ?>';
+	let search_for = '<?php echo $site->requestStr('search_for'); ?>';
+	let cid = '<?php echo $site->requestNum('cid'); ?>';
 
 	jQuery(document).ready(function($){
-		var $content = $('#rezgo-list-content');
 
-		var $footer = $('#rezgo-list-content-footer');
+		<?php if ($this->empty_cart) { ?>
+			<?php echo LOCATION_WINDOW; ?>.location.href = 'https://' + '<?php echo $site->clean_uri; ?>';
+		<?php } ?>
+          
+		$content = $('#rezgo-list-content');
+		$footer = $('#rezgo-list-content-footer');
 
-		$.fn.imagesLoaded = function() {
-			// get all the images (excluding those with no src attribute)
-			var $imgs = this.find('img[src!=""]');
-			// if there's no images, just return an already resolved promise
-			if (!$imgs.length) {return $.Deferred().resolve().promise();}
-
-			// for each image, add a deferred object to the array which resolves when the image is loaded (or if loading fails)
-			var dfds = [];	
-			$imgs.each(function(){
-				var dfd = $.Deferred();
-				dfds.push(dfd);
-				var img = new Image();
-				img.onload = function(){dfd.resolve();}
-				img.onerror = function(){dfd.resolve();}
-				img.src = this.src;
-			});
-
-			// return a master promise object which will resolve when all the deferred objects have resolved
-			// IE - when all the images are loaded
-			return $.when.apply($,dfds);
-		};
+		function listCount() {
+			return document.getElementsByClassName('rezgo-tour-list').length;
+		}
 
 		function getRezgoFeed() {
 			$.ajax({
@@ -71,8 +54,8 @@
 				data: {
 					action: 'rezgo',
 					method: 'index_ajax',
-					parent_url: '<?php echo $site->base; ?>',
-					wp_slug: '<?php echo $_REQUEST['wp_slug']; ?>',
+					parent_url: '<?php echo esc_html($site->base); ?>',
+					wp_slug: '<?php echo esc_html($_REQUEST['wp_slug'] ?? ''); ?>',
 					pg: start,
 					start_date: search_start_date,
 					end_date: search_end_date,
@@ -80,10 +63,12 @@
 					search_in: search_in,
 					search_for: search_for,
 					cid: cid,
+					list_count: listCount(),
 					security: '<?php echo wp_create_nonce('rezgo-nonce'); ?>'
 				},
 				context: document.body,
 				success: function(data) {
+
 					$footer.html('');
 
 					var split = data.split('|||');
@@ -107,17 +92,16 @@
 		}
 
 		$footer.html('<div class="rezgo-wait-div"></div>');
-
 		getRezgoFeed();
 
-		$('#rezgo-more-button').click(function() {
-			var page_num = $(this).attr('data-rezgo-page'); 
-
+		$('#rezgo-index-more-button').click(function() {
+		
+			let page_num = $(this).attr('data-rezgo-page'); 
+			
 			$footer.html('<div class="rezgo-wait-div"></div>');
-
 			$('#rezgo-list-content-more').fadeOut();
-
-			getRezgoFeed();
-		});
+				getRezgoFeed();
+		});		
+			
 	});
 </script> 

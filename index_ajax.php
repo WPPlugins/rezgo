@@ -10,11 +10,11 @@
 	$site = new RezgoSite();
 
 	if (isset($_REQUEST['parent_url'])) {
-			$site->base = $site->requestStr('parent_url'); // no leading slash
+		$site->base = $site->requestStr('parent_url'); // no leading slash
 	}
 
 	// save the current search to a cookie so we can return to it
-	if ($_REQUEST['search'] != 'restore') {
+	if (isset($_REQUEST['search']) && $_REQUEST['search'] != 'restore') {
 		$site->saveSearch();
 	}
 

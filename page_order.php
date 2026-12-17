@@ -4,6 +4,7 @@
 
 	// start a new instance of RezgoSite
 	$site = new RezgoSite();
+	$company = $site->getCompanyDetails();
 
 	if (isset($_REQUEST['parent_url'])) {
 		$site->base = '/' . $site->requestStr('parent_url');
@@ -12,6 +13,6 @@
 
 <?php echo $site->getTemplate('frame_header'); ?>
 
-<?php echo $site->getTemplate('order'); ?>
+<?php echo $site->getTemplate('checkout/order'); ?>
 
 <?php echo $site->getTemplate('frame_footer'); ?>

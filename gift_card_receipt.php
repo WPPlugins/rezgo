@@ -9,10 +9,8 @@
 		$site->base = '/' . $site->requestStr('parent_url');
 	}
 
-	session_start();
-
 	// only show once after purchase
-	if (!$_SESSION['GIFT_CARD_KEY']) {
+	if (!$_REQUEST['card'] || $_REQUEST['card'] == '') {
 		$site->sendTo($site->base."/gift-card");
 	}
 ?>

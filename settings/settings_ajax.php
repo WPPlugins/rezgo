@@ -17,7 +17,6 @@
 	
 	$file = getPage($p);
 	
-	//$result = simplexml_load_string(utf8_encode($file));
 	$result = simplexml_load_string($file);
 	
 	if((string)$result->company_name) {

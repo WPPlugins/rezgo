@@ -28,10 +28,15 @@
 
 <?php echo $site->getTemplate('frame_header'); ?>
 
-<?php if (strlen($trans_num) == 16): ?>
+
+<?php if (strlen($trans_num) == 16) { ?>
+	
 	<?php echo $site->getTemplate('booking_order'); ?>
-<?php else: ?>
+	
+<?php } else { ?>
+
 	<?php echo $site->getTemplate('booking_complete'); ?>
-<?php endif; ?>
+
+<?php } ?>
 
 <?php echo $site->getTemplate('frame_footer'); ?>

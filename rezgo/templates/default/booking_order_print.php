@@ -2,248 +2,323 @@
 	// grab and decode the trans_num if it was set
 	$trans_num = $site->decode(sanitize_text_field($_REQUEST['trans_num']));
 
-	// send the user 404 if they shouldn't be here
-	if (!$trans_num) {
-		$site->sendTo($site->base."/order-not-found:empty");
-	}
-
+	// send the user home if they shouldn't be here
+	if(!$trans_num) $site->sendTo($site->base."/order-not-found:empty");
+	
 	// start a session so we can grab the analytics code
 	session_start();
 
 	$order_bookings = $site->getBookings('t=order_code&q='.$trans_num);
 
-	if (!$order_bookings) {
-		$site->sendTo("/order-not-found:" . $trans_num);
-	}
-
-	// check and see if we want to be here or on the individual item
-	// if we only have 1 item and the cart is off, forward them through
-	if (!$site->getCartState() && count($order_bookings) == 1) {
-		$site->sendTo($site->base.'/complete/'.$site->encode($order_bookings[0]->trans_num).'/print');
-	}
+	if(!$order_bookings) { $site->sendTo("/order-not-found:".sanitize_text_field($_REQUEST['trans_num'])); }
 
 	$company = $site->getCompanyDetails();
+	$get_styles = $company->styles;
+
 	$rzg_payment_method = 'None';
+	$cart_total = 0;
+	$cart_owing = 0;
 ?>
 
-<html>
+<html id="rezgo_html">
+
 	<head>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<meta name="robots" content="noindex, nofollow">
-		<title>Booking - <?php echo $trans_num; ?></title>
+		<title>Booking - <?php echo esc_html($trans_num); ?></title>
 
 		<?php
-		rezgo_plugin_scripts_and_styles();
-		wp_print_scripts();
-		wp_print_styles();
+			if (REZGO_WORDPRESS) {
+				rezgo_plugin_scripts_and_styles();
+				wp_print_scripts();
+				wp_print_styles();
+			}
 		?>
 
-		<?php if ($site->exists($site->getStyles())) { ?>
-			<style>
-				<?php echo $site->getStyles();?>
-			</style>
-		<?php } ?>
-	</head>
+		<?php if (!REZGO_WORDPRESS) { ?>
+		
+		<!-- Bootstrap CSS -->
+		<link href="//cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
+		
+		<!-- Font awesome 5 -->
+		<link href="<?php echo $this->path; ?>/css/font-awesome/css/all.min.css" rel="stylesheet">
 
-	<body>
-		<div class="container-fluid rezgo-container">
-			<h2 id="rezgo-order-head">
-				<span>Your order </span>
-				<span><?php echo $trans_num; ?></span>
-				<span> contains </span>
-				<span><?php echo count($order_bookings); ?></span>
-				<span> booking<?php echo ((count($order_bookings) != 1) ? 's' : ''); ?></span>
-			</h2>
+		<!-- Rezgo stylesheet -->
+		<link href="<?php echo $site->path; ?>/css/rezgo.css?v=<?php echo REZGO_VERSION; ?>" rel="stylesheet">
+
+		<?php } ?>
+
+		<?php if($site->exists($get_styles)) { ?>
+			<style><?php echo $get_styles; ?></style>
+		<?php } ?>
+
+	</head>
+	
+	<body style="background-color: #FFF;">
+		<div class="container-fluid rezgo-container rezgo-print-version">
+
+			<?php echo $site->getTemplate('security_notice.php'); ?>
+
+			<div class="div-order-booking">
+				<h3 class="rezgo-confirm-complete print-header">Your order <?php echo esc_html($trans_num); ?> contains <?php echo esc_html(count((array)$order_bookings)); ?> booking<?php echo ((count((array)$order_bookings) != 1) ? 's' : '')?></h3>
+			</div>
 
 			<?php $n = 1; ?>
 
-			<?php foreach ($order_bookings as $booking) { ?>
+			<?php foreach( $order_bookings as $booking ) { ?>
 				<?php 
 				$item = $site->getTours('t=uid&q='.$booking->item_id, 0); 
-				$share_url = urlencode('http://'.$_SERVER['HTTP_HOST'].$site->base.'/details/'.$item->com.'/'.$site->seoEncode($item->item));
 				?>
 
 				<?php $site->readItem($booking); ?>
 
-				<div class="row rezgo-form-group rezgo-confirmation">
-					<div class="clearfix"></div>
-
-					<h3><?php echo $booking->tour_name; ?>&nbsp;(<?php echo $booking->option_name; ?>)</h3>
-
-					<div class="col-md-4 col-sm-12">
-						<table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
-							<tr>
-								<td class="rezgo-td-label">Transaction&nbsp;#:</td>
-								<td class="rezgo-td-data"><?php echo $booking->trans_num?></td>
-							</tr>
-
-							<?php if ((string) $booking->date != 'open') { ?>
-							<tr>
-								<td class="rezgo-td-label">Date:</td>
-								<td class="rezgo-td-data"><?php echo date((string) $company->date_format, (int) $booking->date)?>
-								<?php if ($booking->time != '') { ?> at <?php echo $booking->time?><?php } ?>
-								</td>
-							</tr>
-							<?php } else { ?>
-								<?php if ($booking->time) { ?>
-									<tr id="rezgo-receipt-booked-for">
-										<td class="rezgo-td-label"><span>Time:</span></td>
-										<td class="rezgo-td-data"><span><?php echo $booking->time; ?></span></td>
-									</tr>
-								<?php } ?>
+					<div class="row rezgo-confirmation row div-order-booking">
+						<div class="rezgo-booking-status col-sm-12">
+							<?php if($booking->status == 1 OR $booking->status == 4) { ?>
+								<p class="booking-status rezgo-status-complete"><i class="far fa-calendar-check fa-lg"></i></i>&nbsp;&nbsp;Booking Complete</p>
 							<?php } ?>
-							<?php if (isset($booking->expiry)) { ?>
-								<tr>
-									<td class="rezgo-td-label">Expires:</td>
-									<?php if ((int) $booking->expiry !== 0) { ?>
-									<td class="rezgo-td-data"><?php echo date((string) $company->date_format, (int) $booking->expiry)?>
-									<?php } else { ?>
-									<td class="rezgo-td-data">Never
+
+							<?php if($booking->status == 2) { ?>
+								<p class="booking-status rezgo-status-pending"><i class="far fa-calendar-check fa-lg"></i></i>&nbsp;&nbsp;Booking Pending</p>
+							<?php } ?>
+
+							<?php if($booking->status == 3) { ?>
+								<p class="booking-status rezgo-status-cancel"><i class="far fa-times fa-lg"></i>&nbsp;&nbsp;Booking Cancelled</p>
+							<?php } ?>
+						</div><!-- // .rezgo-booking-status -->
+
+						<div class="clearfix"></div>
+
+						<h3 class="order-booking-title"><?php echo esc_html($booking->tour_name); ?>&nbsp;(<?php echo esc_html($booking->option_name); ?>)</h3>
+
+						<div class="flex-row order-booking-cols rezgo-form-group">
+
+						<div class="col-md-5 col-sm-12 __details-col">
+							<div class="flex-table">
+								<div id="rezgo-receipt-transnum" class="flex-table-group">
+									<div class="flex-table-header rezgo-order-transnum"><span>Booking #</span></div>
+									<div class="flex-table-info"><?php echo esc_html($booking->trans_num); ?></div>
+								</div>
+
+								<?php if((string) $booking->date != 'open') { ?>
+									<div id="rezgo-receipt-booked-for" class="flex-table-group">
+										<div class="flex-table-header"><span>Date</span></div>
+										<div class="flex-table-info">
+											<span class="rezgo-order-booked-for-date-<?php echo esc_attr($booking->item_id); ?>">
+												<?php echo esc_html(date((string) $company->date_format, (int) $booking->date)); ?>
+											</span>
+											<span class="rezgo-order-booked-for-time-<?php echo esc_attr($booking->item_id); ?>">
+												<?php if ($site->exists($booking->time)) { ?> at <?php echo esc_html($booking->time); ?><?php } ?>
+											</span>
+										</div>
+									</div>
+								<?php } else { ?>
+									<?php if ($site->exists($booking->time)) { ?>
+										<div id="rezgo-receipt-booked-for" class="flex-table-group">
+											<div class="flex-table-header"><span>Time</span></div>
+											<div class="flex-table-info">
+												<?php echo esc_html($booking->time); ?>
+											</div>
+										</div>
 									<?php } ?>
-									</td>
-								</tr>
-							<?php } ?>
-
-							<tr>
-								<td class="rezgo-td-label">Booking Status:</td>
-								<td class="rezgo-td-data"><?php echo (($booking->status == 1) ? 'CONFIRMED' : '')?><?php echo (($booking->status == 2) ? 'PENDING' : '')?><?php echo (($booking->status == 3) ? 'CANCELLED' : '')?></td>
-							</tr>
-
-							<?php if($site->exists($booking->trigger_code)) { ?>
-								<tr>
-									<td class="rezgo-td-label" class="rezgo-promo-label"><span>Promotional&nbsp;Code:</span></td>
-									<td class="rezgo-td-data"><?php echo $booking->trigger_code?></td>
-								</tr>
-							<?php } ?>
-
-							<?php if($site->exists($booking->refid)) { ?>
-							<tr id="rezgo-order-refid">
-								<td class="rezgo-td-label">Ref<span class="hidden-xs">erral</span>&nbsp;ID</td>
-								<td class="rezgo-td-data"><?php echo $booking->refid; ?></td>
-							</tr>
-							<?php } ?>
-
-						</table>
-					</div>
-
-					<div class="col-md-8 col-sm-12">
-						<table class="table table-bordered table-striped rezgo-billing-cart table-responsive">
-							<tr>
-								<td class="text-right"><label>Type</label></td>
-								<td class="text-right"><label class="hidden-xs">Qty.</label></td>
-								<td class="text-right"><label>Cost</label></td>
-								<td class="text-right"><label>Total</label></td>
-							</tr>
-
-							<?php foreach( $site->getBookingPrices() as $price ): ?>
-
-							<tr>
-								<td class="text-right"><?php echo $price->label?></td>
-								<td class="text-right"><?php echo $price->number?></td>
-								<td class="text-right">
-								<?php if($site->exists($price->base)) { ?>
-									<span class="discount"><?php echo $site->formatCurrency($price->base)?></span>
 								<?php } ?>
-								&nbsp;<?php echo $site->formatCurrency($price->price)?></td>
-								<td class="text-right"><?php echo $site->formatCurrency($price->total)?></td>
-							</tr>
 
-							<?php endforeach; ?>
+							<?php 
+								$pax_count = ((int)$booking->adult_num + (int)$booking->child_num + (int)$booking->senior_num + (int)$booking->price4_num + (int)$booking->price5_num + (int)$booking->price6_num + (int)$booking->price7_num + (int)$booking->price8_num + (int)$booking->price9_num);
+								unset($checkin_limit);
+								$checkin_limit = ((string)$booking->checkin_limit) ? (string)$booking->checkin_limit : false;
 
-							<tr>
-								<td colspan="3" class="text-right"><strong>Subtotal</strong></td>
-								<td class="text-right"><?php echo $site->formatCurrency($booking->sub_total)?></td>
-							</tr>
+								//check-in date range of this booking and returns relevant data(start date, expiry date ect.)
+								$validity_period = ((string)$booking->validity_period_fe !== '') ? (string)$booking->validity_period_fe : date((string) $company->date_format, (int) $booking->date);
 
-							<?php foreach ($site->getBookingLineItems() as $line) { ?>
-							<?php unset($label_add); ?>
+								//if the booking is open, has been checked in and there is no check-in limit, set the validity period to false to only show the date field
+								if((int)$booking->checkin_state > 0 && (string)$booking->availability_type == 'open' && !$checkin_limit) $validity_period = false;
 
-							<?php if($site->exists($line->percent) || $site->exists($line->multi)) {
-										$label_add = ' (';
+							?>
 
-										if($site->exists($line->percent)) $label_add .= $line->percent.'%';
+							<?php if( ((int)$booking->expiry > 0 || (string)$booking->date == 'open') && !isset($booking->start)) { ?>
+									<div id="rezgo-receipt-expires" class="flex-table-group">
+										<div class="flex-table-header"><span>Expires</span></div>
+										<?php if((int) $booking->expiry !== 0) { ?>
+											<div class="flex-table-info"><span><?php echo esc_html(date((string) $company->date_format, (int) $booking->expiry)); ?></span></div>
+										<?php } else { ?>
+											<div class="flex-table-info"><span>Never</span></div>
+										<?php } ?>
+									</div>
+								<?php } ?>
 
-										if($site->exists($line->multi)) {
-											if(!$site->exists($line->percent)) $label_add .= $site->formatCurrency($line->multi);
+							<?php if($validity_period && isset($booking->start)) { ?>
+								<div id="rezgo-receipt-booked-for" class="flex-table-group">
+									<div class="flex-table-header"><span>Booked For</span></div>
+									<div class="flex-table-info">
+                                        <span class="rezgo-order-booked-for-<?php echo esc_attr($booking->item_id); ?>">
+										    <?php echo esc_html($validity_period); ?>
+                                        </span>
+									</div>
+								</div>
+							<?php } ?>
 
-											if($site->exists($line->meta)) {
-												
-												$pax_totals = array(
-													'adult_num' => 'price_adult', 
-													'child_num' => 'price_child', 
-													'senior_num' => 'price_senior', 
-													'price4_num' => 'price4', 
-													'price5_num' => 'price5', 
-													'price6_num' => 'price6', 
-													'price7_num' => 'price7', 
-													'price8_num' => 'price8', 
-													'price9_num' => 'price9'
-												);
-												
-												$line_pax = 0;
-												foreach ($pax_totals as $p_num => $p_rate) {
-													
-													if ( (int) $booking->{$p_num} > 0 && ((float) $booking->price_range->date->{$p_rate} > (float) $line->meta)) {
-														$line_pax += (int) $booking->{$p_num};
-													}
-													
+							<?php if((string)$booking->checkin_limit && (string)$booking->ticket_type == 'voucher') { ?>
+								<div id="rezgo-receipt-checkin-limit" class="flex-table-group flex-50">
+									<div class="flex-table-header"><span>Check ins</span></div>
+									<div class="flex-table-info"><span><?=$booking->checkins_formatted;?></span></div>
+								</div>
+							<?php } ?>
+
+								<?php if($site->exists($booking->trigger_code)) { ?>
+									<div id="rezgo-order-promo" class="flex-table-group">
+										<div class="flex-table-header"><span>Promo Code</span></div>
+										<div class="flex-table-info"><?php echo esc_html($booking->trigger_code); ?></div>
+									</div>
+								<?php } ?>
+
+								<?php if($site->exists($booking->refid)) { ?>
+									<div id="rezgo-order-refid" class="flex-table-group">
+										<div class="flex-table-header"><span>Referral ID</span></div>
+										<div class="flex-table-info"><?php echo (string) esc_html($booking->refid); ?></div>
+									</div>
+								<?php } ?>
+							</div>
+						</div>
+
+						<div class="col-md-7 col-sm-12 __table-col">
+							<table class="table-responsive">
+								<table class="table rezgo-billing-cart">
+									<tr class="rezgo-tr-head">
+										<th scope="col" class="text-start rezgo-billing-type"><label>Type</label></th>
+										<th scope="col" class="text-start rezgo-billing-qty"><label class="d-none d-sm-block">Qty.</label></th>
+										<th scope="col" class="text-start rezgo-billing-cost"><label>Cost</label></th>
+										<th scope="col" class="text-end rezgo-billing-total"><label>Total</label></th>
+									</tr>
+
+									<?php foreach($site->getBookingPrices() as $price) { ?>
+										<tr>
+											<td class="text-start"><?php echo esc_html($price->label); ?></td>
+											<td class="text-start"><?php echo esc_html($price->number); ?></td>
+											<td class="text-start">
+											<?php if(isset($price->base) && $site->exists($price->base)) { ?>
+												<span class="discount"><?php echo esc_html($site->formatCurrency($price->base)); ?></span>
+											<?php } ?>
+											&nbsp;<?php echo esc_html($site->formatCurrency($price->price)); ?></td>
+											<td class="text-end"><?php echo esc_html($site->formatCurrency($price->total)); ?></td>
+										</tr>
+										<?php if($price->vat) { ?>
+											<tr class="rezgo-tr-vat">
+												<td colspan="4" class="text-start">
+													&nbsp;&nbsp;&nbsp;&nbsp;Includes <?php echo esc_html($price->vat_label . ' (' . $price->vat . '%)'); ?>
+												</td>
+											</tr>
+										<?php } ?>
+									<?php } ?>
+
+									<tr class="rezgo-tr-subtotal">
+										<td colspan="3" class="text-end"><span class="push-right"><strong>Subtotal</strong></span></td>
+										<td class="text-end"><?php echo esc_html($site->formatCurrency($booking->sub_total)); ?></td>
+									</tr>
+
+									<?php if ($site->getBookingLineItems()) { ?>
+										<?php foreach($site->getBookingLineItems() as $line) { ?>
+											<?php
+												$label_add = '';
+												if($site->exists($line->percent) || $site->exists($line->multi)) {
+													$label_add = ' (';
+														if($site->exists($line->percent)) $label_add .= $line->percent.'%';
+														if($site->exists($line->multi)) {
+															if(!$site->exists($line->percent)) $label_add .= $site->formatCurrency($line->multi);
+					
+															if($site->exists($line->meta)) {
+																$pax_totals = array( 'adult_num' => 'price_adult', 'child_num' => 'price_child', 'senior_num' => 'price_senior', 'price4_num' => 'price4', 'price5_num' => 'price5', 'price6_num' => 'price6', 'price7_num' => 'price7', 'price8_num' => 'price8', 'price9_num' => 'price9');
+																$line_pax = 0;
+																foreach ($pax_totals as $p_num => $p_rate) {
+																	if ( (int) $booking->{$p_num} > 0 && ((float) $booking->price_range->date->{$p_rate} > (float) $line->meta)) {
+																		$line_pax += (int) $booking->{$p_num};
+																	}
+																}
+																$label_add .= ' x '.$line_pax;
+															} else {
+																$label_add .= ' x '.$booking->pax;
+															}
+						
+														}
+													$label_add .= ')';	
 												}
-												
-												$label_add .= ' x '.$line_pax;
-												
-											} else {
-												
-												$label_add .= ' x '.$booking->pax;
-												
-											}
+											?>
 
-										}
+											<?php if( $site->exists($line->amount) ) { ?>
+												<tr>
+													<td colspan="3" class="text-end">
+														<span class="push-right"><strong><?php echo esc_html($line->label); ?><?php echo esc_html($label_add); ?></strong>									
+															<?php if($line->vat) { ?>
+																<br>
+																<span class="rezgo-line-vat">
+																	Includes <?php echo esc_html((string)$line->vat->label . ' (' . (float)$line->vat->amount . '%)'); ?>
+																</span>
+															<?php } ?>
+														</span>
+													</td>
+													<td class="text-end"><?php echo esc_html($site->formatCurrency($line->amount)); ?></td>
+												</tr>
+											<?php } ?>
+										<?php } ?>
+									<?php } ?>
 
-										$label_add .= ')';	
-								} ?>
+										<?php 
+											foreach ($site->getBookingFees() as $fee ) {
+												if ($fee) {
+													$title = (string)$fee->label;
+													$count = (int)$fee->count == 0 ? 1 : $fee->count;
+													$amount = (string)$fee->total_amount; ?>
+													<?php if ($amount) { ?>
+														<tr>
+															<td colspan="3" class="text-end">
+																<span class="push-right">
+																	<strong>
+																		<?php echo esc_html($count) .' <i class="far fa-times" style="position:relative; top:1px;"></i>'; ?>
+																		<?php echo esc_html($title); ?>
+																	</strong>
+																	<?php if($fee->vat) { ?>
+																		<br>
+																		<span class="rezgo-line-vat">
+																			Includes <?php echo esc_html((string)$fee->vat->label . ' (' . (float)$fee->vat->amount . '%)'); ?>
+																		</span>
+																	<?php } ?>
+																</span>
+															</td>
+															<td class="text-end"><?php echo esc_html($site->formatCurrency($amount)); ?></td>
+														</tr>
+												<?php } ?>
+											<?php } ?>
+										<?php } ?>
 
-								<?php if ($site->exists($line->amount)) { ?>
-									<tr>
-										<td colspan="3" class="text-right"><strong><?php echo $line->label?><?php echo $label_add?></strong></td>
-										<td class="text-right"><?php echo $site->formatCurrency($line->amount)?></td>
+									<tr class="rezgo-tr-subtotal summary-total">
+										<td colspan="3" class="text-end"><span class="push-right"><strong>Total</strong></span></td>
+										<td class="text-end"><strong><?php echo esc_html($site->formatCurrency($booking->overall_total)); ?></strong></td>
 									</tr>
-								<?php } ?>
-							<?php } ?>
 
-							<?php foreach ($site->getBookingFees() as $fee): ?>
-								<?php if ($site->exists($fee->total_amount)): ?>
-									<tr>
-										<td colspan="3" class="text-right"><strong><?php echo $fee->label?></strong></td>
-										<td class="text-right"><?php echo $site->formatCurrency($fee->total_amount)?></td>
-									</tr>
-								<?php endif; ?>
-							<?php endforeach; ?>
+									<?php if($site->exists($booking->deposit)) { ?>
+										<tr class="rezgo-tr-deposit">
+											<td colspan="3" class="text-end"><span class="push-right"><strong>Deposit</strong></span></td>
+											<td class="text-end">
+												<strong><?php echo esc_html($site->formatCurrency($booking->deposit)); ?></strong>
+											</td>
+										</tr>
+									<?php } ?>
 
-							<tr>
-								<td colspan="3" class="text-right"><strong>Total</strong></td>
-								<td class="text-right"><strong><?php echo $site->formatCurrency($booking->overall_total)?></strong></td>
-							</tr>
+									<?php if($site->exists($booking->overall_paid)) { ?>
+										<tr>
+											<td colspan="3" class="text-end"><span class="push-right"><strong>Total Paid</strong></span></td>
+											<td class="text-end"><strong><?php echo esc_html($site->formatCurrency($booking->overall_paid)); ?></strong></td>
+										</tr>
+										<tr>
+											<td colspan="3" class="text-end"><span class="push-right"><strong>Total&nbsp;Owing</strong></span></td>
+											<td class="text-end"><strong><?php echo esc_html($site->formatCurrency(((float)$booking->overall_total - (float)$booking->overall_paid))); ?></strong></td>
+										</tr>
+									<?php } ?>
+								</table>
+							</table>
+						</div>
+					</div><!-- //  tour confirm --> 
 
-							<?php if ($site->exists($booking->deposit)) { ?>
-								<tr>
-									<td colspan="3" class="text-right"><strong>Deposit</strong></td>
-									<td class="text-right"><strong><?php echo $site->formatCurrency($booking->deposit)?></strong></td>
-								</tr>
-							<?php } ?>
-
-							<?php if ($site->exists($booking->overall_paid)) { ?>
-								<tr>
-									<td colspan="3" class="text-right"><strong>Total Paid</strong></td>
-									<td class="text-right"><strong><?php echo $site->formatCurrency($booking->overall_paid)?></strong></td>
-								</tr>
-
-								<tr>
-									<td colspan="3" class="text-right"><strong>Total&nbsp;Owing</strong></td>
-									<td class="text-right"><strong><?php echo $site->formatCurrency(((float)$booking->overall_total - (float)$booking->overall_paid))?></strong></td>
-								</tr>
-							<?php } ?>
-						</table>
-					</div>
 				</div>
 
 				<div style="page-break-after:always;"></div>
@@ -252,91 +327,120 @@
 				$cart_total += ((float)$booking->overall_total); 
 				$cart_owing += ((float)$booking->overall_total - (float)$booking->overall_paid); 
 
-				if ($booking->payment_method != 'None') {
-					$rzg_payment_method = (string) $booking->payment_method;
-				}
+				if($booking->payment_method != 'None') {
+					$rzg_payment_method = $booking->payment_method;
+				} 
 				?>
 			<?php } ?>
 
-			<div class="rezgo-content-row" id="rezgo-order-billing-info">
-				<h2 id="rezgo-order-billing-info">Billing Information</h2>
-		
-				<table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
-					<tr>
-						<td class="rezgo-td-label">Name:</td>
-						<td class="rezgo-td-data"><?php echo $booking->first_name?> <?php echo $booking->last_name?></td>
-					</tr>
+			<div class="row rezgo-form-group rezgo-confirmation">
+				<div class="col-md-6 col-xs-12 rezgo-billing-confirmation p-helper">
+					<h3 id="rezgo-receipt-head-billing-info"><span>Billing Information</span></h3>
 
-					<tr>
-						<td class="rezgo-td-label">Address:</td>
-						<td class="rezgo-td-data"><?php echo $booking->address_1?><?php if($site->exists($booking->address_2)) { ?>, <?php echo $booking->address_2?><?php } ?><?php if($site->exists($booking->city)) { ?>, <?php echo $booking->city?><?php } ?><?php if($site->exists($booking->stateprov)) { ?>, <?php echo $booking->stateprov?><?php } ?><?php if($site->exists($booking->postal_code)) { ?>, <?php echo $booking->postal_code?><?php } ?>, <?php echo $site->countryName($booking->country)?>
-						</td>
-					</tr>
+					<div class="flex-row">
+						<?php if ($site->exists($booking->first_name)){ ?>
+							<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-name">
+								<p class="rezgo-receipt-pax-label"><span>Name</span></p>
+								<p class="rezgo-receipt-pax-info"><?php echo esc_html($booking->first_name); ?> <?php echo esc_html($booking->last_name); ?></p>
+							</div>
+						<?php } ?>
 
-					<tr>
-						<td class="rezgo-td-label">Phone&nbsp;No.:</td>
-						<td class="rezgo-td-data"><?php echo $booking->phone_number?></td>
-					</tr>
+						<?php if ($site->exists($booking->phone_number)){ ?>
+							<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-phone">
+								<p class="rezgo-receipt-pax-label"><span>Phone Number</span></p>
+								<p class="rezgo-receipt-pax-info"><?php echo esc_html($booking->phone_number); ?></p>
+							</div>
+						<?php } ?>
 
-					<tr>
-						<td class="rezgo-td-label">Email:</td>
-						<td class="rezgo-td-data"><?php echo $booking->email_address?></td>
-					</tr>
-				</table>
-			</div>
+				<?php 
+					$booking_address = array((string) $booking->address_1, 
+												(string) $booking->address_2,
+												(string) $booking->city,
+												(string) $booking->address_2,
+												(string) $booking->stateprov,
+												(string) $booking->postal_code,
+												(string) $booking->country
+										);
+				?>
+				<?php if (array_filter($booking_address)){ ?>
+						<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-address">
+							<p class="rezgo-receipt-pax-label"><span>Address</span></p>
+							<p class="rezgo-receipt-pax-info">
+								<?php echo esc_html($booking->address_1); ?>
+								<?php echo ($site->exists($booking->address_2)) ? '<br>'.esc_html($booking->address_2) : ''; ?>
+								<?php echo ($site->exists($booking->city)) ? '<br>'.esc_html($booking->city) : ''; ?>
+								<?php echo ($site->exists($booking->stateprov)) ? esc_html($booking->stateprov) : ''; ?>
+								<?php echo ($site->exists($booking->postal_code)) ? '<br>'.esc_html($booking->postal_code) : ''; ?>
+								<?php echo esc_html($site->countryName($booking->country)); ?>
+							</p>
+						</div>
+						<?php } ?>
 
-			<div class="rezgo-content-row" id="rezgo-order-payment-info">
-				<h2 id="rezgo-order-payment-head">Your Payment Information</h2>
+						<?php if ($site->exists($booking->email_address)){ ?>
+							<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-email">
+								<p class="rezgo-receipt-pax-label"><span>Email Address</span></p>
+								<p class="rezgo-receipt-pax-info"><?php echo esc_html($booking->email_address); ?></p>
+							</div>
+						<?php } ?>
+					</div>
+				</div>
 
-				<table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
-					<tr>
-						<td class="rezgo-td-label">Total&nbsp;Order:</td>
-						<td class="rezgo-td-data"><?php echo $site->formatCurrency($cart_total)?></td>
-					</tr>
+				<div class="col-md-6 col-xs-12 rezgo-payment-confirmation p-helper">
+					<h3 id="rezgo-receipt-head-payment-info"><span>Payment Information</span></h3>
+					<div class="flex-row">
+						<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-email">
+							<p class="rezgo-receipt-pax-label"><span>Total&nbsp;Order</span></p>
+							<p class="rezgo-receipt-pax-info"><?php echo esc_html($site->formatCurrency($cart_total)); ?></p>
+						</div>
 
-					<tr>
-						<td class="rezgo-td-label">Total&nbsp;Owing:</td>
-						<td class="rezgo-td-data"><?php echo $site->formatCurrency($cart_owing)?></td>
-					</tr>
+						<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-email">
+							<p class="rezgo-receipt-pax-label"><span>Total&nbsp;Owing</span></p>
+							<p class="rezgo-receipt-pax-info"><?php echo esc_html($site->formatCurrency($cart_owing)); ?></p>
+						</div>
+						
+						<?php if($cart_total > 0) { ?>
+							<div class="flex-50 billing-payment-info-box" id="rezgo-receipt-email">
+								<p class="rezgo-receipt-pax-label"><span>Payment&nbsp;Method</span></p>
+								<p class="rezgo-receipt-pax-info"><?php echo esc_html($rzg_payment_method); ?></p>
+							</div>
+						<?php } ?>
+					</div>
+				</div>
+			</div><!-- //  rezgo-confirmation --> 
 
-					<?php if ($cart_total > 0) { ?>
-						<tr>
-							<td class="rezgo-td-label">Payment&nbsp;Method:</td>
-							<td class="rezgo-td-data"><?php echo $rzg_payment_method; ?></td>
-						</tr>
-					<?php } ?>
-				</table>
-			</div>
+			<div style="page-break-after:always;"></div>
 
-			<div class="rezgo-content-row" id="rezgo-order-company-info">
-				<h2 id="rezgo-order-company-head">Service Provided By</h2>
+			<div class="row">
+				<div class="col-12 rezgo-cancellation-policy-address p-helper" id="rezgo-order-company-info">
+					<h3 id="rezgo-receipt-head-provided-by"><span>Service Provided by</span></h3>
 
-				<table border="0" cellspacing="0" cellpadding="2" class="rezgo-table-list">
-					<tr>
-						<td class="rezgo-td-label">Company:</td>
-						<td class="rezgo-td-data"><?php echo $company->company_name; ?></td>
-					</tr>
-					<tr>
-						<td class="rezgo-td-label">Address:</td>
-						<td class="rezgo-td-data"><?php echo $company->address_1; ?> <?php echo $company->address_2; ?><br />
-						<?php echo $company->city; ?>, <?php if($site->exists($company->state_prov)) { ?><?php echo $company->state_prov; ?>, <?php } ?><?php echo $site->countryName($company->country)?><br />
-						<?php echo $company->postal_code; ?></td>
-					</tr>
-					<tr>
-						<td class="rezgo-td-label">Phone:</td>
-						<td class="rezgo-td-data"><?php echo $company->phone?></td>
-					</tr>
-					<tr>
-						<td class="rezgo-td-label">Email:</td>
-						<td class="rezgo-td-data"><?php echo $company->email?></td>
-					</tr>
-					<?php if($site->exists($company->tax_id)) { ?>
-					<tr>
-						<td class="rezgo-td-label">Tax ID:</td>
-						<td class="rezgo-td-data"><?php echo $company->tax_id?></td>
-					</tr>
-					<?php } ?>
-				</table>
+					<?php $company = $site->getCompanyDetails($booking->cid); ?>
+					<strong class="company-name"><?php echo esc_html($company->company_name); ?></strong>
+					<address>
+						<?php echo esc_html($company->address_1); ?>
+						<?php echo ($site->exists($company->address_2)) ? '<br>'.esc_html($company->address_2) : ''; ?>
+						<?php echo ($site->exists($company->city)) ? '<br>'.esc_html($company->city) : ''; ?>
+						<?php echo ($site->exists($company->state_prov)) ? esc_html($company->state_prov) : ''; ?>
+						<?php echo ($site->exists($company->postal_code)) ? '<br>'.esc_html($company->postal_code) : ''; ?>
+						<?php echo esc_html($site->countryName($company->country)); ?>
+					</address>
+
+					<span>
+						<?php if($site->exists($company->phone)) { ?>
+						<i class="fal fa-phone fa-sm"></i>&nbsp;&nbsp;
+						<a href="tel:<?php echo esc_attr($company->phone); ?>">
+							<?php echo esc_html($company->phone); ?>
+						</a> 
+						<?php } ?><br>
+						<?php if($site->exists($company->email)) { ?>
+						<i class="fal fa-envelope fa-sm"></i>&nbsp;&nbsp;
+						<a href="mailto:<?php echo esc_attr($company->email); ?>">
+							<?php echo esc_html($company->email); ?>
+						</a> 
+						<?php } ?>
+					</span>
+					<?php if($site->exists($company->tax_id)) { ?><br>Tax ID: <?php echo esc_html($company->tax_id); ?><?php } ?>
+				</div>
 			</div>
 		</div>
 	</body>

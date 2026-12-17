@@ -1,60 +1,68 @@
 === Rezgo Online Booking ===
 Contributors: rezgo
-Donate link: http://www.rezgo.com/
-Tags:  tour operator software, tour booking system, activity booking software, tours, activities, events, attractions, booking, reservation, ticketing, e-commerce, business, rezgo
-Requires at least: 3.3.0
-Tested up to: 5.7
-Requires PHP: 5.2
-Stable tag: 3.5.6
+Donate link: https://www.rezgo.com/
+Tags:  tours, activities, booking, reservations, ticketing
+Requires at least: 6.8
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 4.26.3
+License: GPLv2 or later
 
 Sell your tours, activities, and events on your WordPress website using Rezgo.
 
 == Description ==
 
-This plugin is completely free to use, but it requires a Rezgo account. [Try Rezgo today](https://www.rezgo.com "Try Rezgo") and experience the world's best hosted tour and activity booking platform.
+This plugin is completely free to install and use, but it requires an active Rezgo account to power your bookings. [Start your free Rezgo account today](https://signup.rezgo.com/signup?utm_campaign=WP%20Plugin%20Page%20Traffic&utm_source=Referral-link&utm_medium=Sign-Up-Page "Start your free Rezgo account") and connect your website to a booking platform trusted by tour, activity, attraction, and event operators worldwide. 
 
-**Rezgo** is a cloud based software as a service booking system that gives tours, activities, events, and attraction businesses the ability to manage their inventory, manage reservations, and process credit card payments. This plugin is a full featured front-end booking engine that connects your WordPress site to your Rezgo account.
+With Rezgo’s online booking plugin, **your guests get a seamless booking experience** on every device, with easy browsing, quick checkout, and secure payments. Turn your website into a high-converting booking engine while keeping control over your brand and customers. 
+
+By choosing Rezgo to power your bookings, you also get the benefits of **a flexible, established booking platform built for the tourism industry**. You’ll enjoy the best management tools, comprehensive analytics, and the support of a team that understands your industry and is ready to help you thrive.
 
 = A fully integrated booking experience =
 
-The Rezgo WordPress Booking Plugin is a completely integrated booking engine that takes advantage of all the content management capabilities of WordPress. Tag, search, tour list, and tour detail pages are all fully integrated with the WordPress site structure giving you the ability to link directly to product pages, specific dates, or apply promotional codes or referral ids.  Every Rezgo WordPress page is search optimized and index ready, which means your site gets all the benefit of your Rezgo content.
+Rezgo’s booking plugin transforms your WordPress site into a **fully-integrated booking experience** while giving you **complete control over your design and content**.
 
-You get all the features of the regular Rezgo hosted booking engine plus the flexibility to completely control the look and feel of your customer booking experience.
+Everything from tour pages to booking forms works seamlessly with your WordPress site. Create SEO-friendly experience pages, link directly to specific tours or dates, and drive traffic straight to your most bookable promotions. 
+
+Because Rezgo connects your website, direct bookings, OTAs, and partner channels in one centralized platform, **your availability and bookings stay synchronized**, giving you the tools to grow without added complexity.
 
 = Plugin features include =
 
-* Complete control over look and feel through CSS and access to display templates
-* Full multiple booking (shopping cart) functionality
-* Powerful AJAX booking calendar features
-* Support for discount and referral codes
-* Fully search-ready pages and search engine friendly URLs
-* Integrated media gallery for photos and videos
-* Complete transaction processing on your own site (with secure certificate)
-* Full integration with 35+ payment systems including Authorize.net, Beanstream, Stripe, and many more.
-* Plus all the other [features of Rezgo](http://www.rezgo.com/features)
+* Quick, easy setup so you can start taking bookings right away
+* Fast, mobile-friendly booking calendars with real-time availability
+* Live inventory and pricing updates across all your sales channels
+* Multi-booking checkout for activities, rentals, packages, and add-ons
+* Flexible templates and full CSS control to match your brand
+* SEO-friendly pages and clean URLs to help your experiences get discovered
+* Built-in support for gift cards, promo codes, and referral campaigns
+* Rich photos and video showcases to drive bookings
+* Secure checkout directly on your website (with secure certificate)
+* Integrations with leading payment gateways including Stripe, Authorize.net, Square, PayPal, and more
+* Backed by all of [Rezgo’s powerful features](http://www.rezgo.com/features/?utm_campaign=WP%20Plugin%20Page%20Traffic&utm_source=Referral-link&utm_medium=Features-page)
 
 = Support for your Rezgo Account =
 
-If you need help getting set-up, Rezgo support is only a click or
-phone call away:
+Getting started is easy, but if you need a hand, you can get help from real humans who know both Rezgo and the tourism industry inside and out. Our support team is just a click or a call away:
 
-* [Rezgo Support](http://www.rezgo.com/support/)
-* [Rezgo on Twitter](http://www.twitter.com/rezgo)
-* [Rezgo on Facebook](http://www.facebook.com/rezgo)
-* Pick up the phone and call +1 (604) 983-0083
+* [Rezgo Support](https://support.rezgo.com/?utm_campaign=WP-Plugin-Page&utm_medium=Referral&utm_source=Website&utm_content=support&utm_term=)
+* [Rezgo's YouTube Channel](https://www.youtube.com/channel/UCSFbZqX4GUw-L3yuyPOGh3g?utm_campaign=WP%20Plugin%20Page%20Traffic&utm_source=Referral-link&utm_medium=Youtube-channel)
+* Call +1 (604) 983-0083
 * Email support AT rezgo.com
+
+= Rezgo’s Affiliate Program =
+
+If you're a WordPress developer who works with clients in travel and tourism, you can sign up for our affiliate program for resources and other benefits.
+
+Learn more about [Rezgo’s Affiliate Program](http://www.rezgo.com/affiliate-program/?utm_campaign=WP%20Plugin%20Page%20Traffic&utm_source=Referral-link&utm_medium=Affiliate-program-page).
 
 == Installation ==
 
 = Install the Rezgo Booking Plugin =
 
-1. Install the Rezgo Booking plugin in your WordPress admin by going
-to 'Plugins / Add New' and searching for 'Rezgo' **OR** upload the
-'rezgo' folder to the `/wp-content/plugins/` directory
+1. Install the Rezgo Booking plugin in your WordPress admin by going to 'Plugins / Add New' and searching for 'Rezgo' **OR** upload the 'rezgo' folder to the `/wp-content/plugins/` directory
 2. Activate the Rezgo plugin through the 'Plugins' menu in WordPress
 3. Add your Rezgo Company Code (CID) and API KEY in the plugin settings
 4. Use the shortcode [rezgo_shortcode] in your page content. Advanced shortcode commands are [available here](http://rezgo.me/wordpress).
-5. Or place `<?php echo do_shortcode('[rezgo_shortcode]'); ?>` in your templates
 
 = Plugin Configuration and Settings =
 
@@ -62,23 +70,17 @@ In order to use the Rezgo plugin, your Rezgo account must be activated.  This me
 
 1. Make sure the Rezgo booking plugin is activated in WordPress.
 2. Copy your Company Code and XML API KEY from your Rezgo Settings.
-3. To display maps on tour pages, you will now need to get your own [Google maps API Key](https://developers.google.com/maps/documentation/javascript/get-api-key).
-4. If you would like to use the included Rezgo Contact Form, you may
-want to [get a reCAPTCHA API Key](http://www.google.com/recaptcha).
-5. Create a Page and embed the Rezgo booking engine by using the
-shortcode: [rezgo_shortcode]
+3. To display maps on tour pages, you can get your own [Google maps API key here](https://developers.google.com/maps/documentation/embed/get-api-key).
+4. If you would like to use the included Rezgo Contact Form, you may want to [get a reCAPTCHA API Key](http://www.google.com/recaptcha).
+5. Create a page and embed the Rezgo booking engine by using the shortcode: [rezgo_shortcode]
 6. Advanced shortcode commands are [available here](http://rezgo.me/wordpress)
 
 = Important Notes =
 
-1. The Rezgo plug-in requires that you have permalinks enabled in your
-WordPress settings. You must use a permalink structure other than the
-default structure.  You can update your permalink structure by going
-to Settings > Permalinks in your WordPress admin.
+1. The Rezgo plug-in requires that you have permalinks enabled in your WordPress settings. You must use a permalink structure other than the default structure.  You can update your permalink structure by going to Settings > Permalinks in your WordPress admin.
 2. The Rezgo plug-in is not supported on posts, it will only function on pages.
 3. The Rezgo shortcode cannot be placed on a page that will be used as a static homepage.  The Rezgo shortcode must be placed on a page that has a slug.
-4. If you DO NOT have a secure certificate enabled on your website,
-you should choose the option "Forward secure page to Rezgo".
+4. If you DO NOT have a secure certificate enabled on your website, you should choose the option "Forward secure page to Rezgo".
 
 == Frequently Asked Questions ==
 
@@ -94,7 +96,6 @@ The most common reason is a problem connecting to your Rezgo API. Try removing a
 
 There are certain server requirements for the plugin to operate correctly. In particular, the following PHP directives need to be set accordingly.  Your hosting provider can help you properly configure these directives.
 
-* The PHP [Client URL Library](http://www.php.net/manual/en/book.curl.php) must be installed
 * PHP's [safe_mode](http://www.php.net/manual/en/features.safe-mode.php) needs to be OFF
 * PHP's [open_basedir](http://www.php.net/manual/en/ini.core.php#ini.open-basedir) must NOT be set
 
@@ -112,15 +113,7 @@ No, the Rezgo WordPress Plugin needs to pull tour and activity data so it needs 
 
 = Can I take credit card payments on my WordPress site? =
 
-Yes, the Rezgo WordPress plugin has the ability to handle credit card
-payments.  Make sure to configure your Rezgo account to connect to
-your payment gateway.  Rezgo supports a growing list of Global payment
-processors including Authorize.net, PayTrace, Chase Paymentech,
-Beanstream, Ogone, Eway, and many others.  In order for your site to
-handle payments, you will need to install a secure certificate.  Check
-with your web host if you need help installing a secure certificate.
-If you do not wish to set-up a secure certificate, you can have the
-secure booking complete on your Rezgo hosted booking engine.
+Yes, the Rezgo WordPress plugin has the ability to handle credit card payments.  Make sure to configure your Rezgo account to connect to your payment gateway.  Rezgo supports a growing list of Global payment processors including Stripe, Authorize.net, PayTrace, Opayo, and many others.  In order for your site to handle payments, you will need to install a secure certificate.  Check with your web host if you need help installing a secure certificate. If you do not wish to set-up a secure certificate, you can have the secure booking complete on your Rezgo hosted booking engine.
 
 = I have updated my pricing or tour details, but my WordPress site doesn't show the new information =
 
@@ -128,7 +121,7 @@ Check to see if you are using a caching plugin like WPCache.  These caching plug
 
 = I received an API warning email from Rezgo, what should I do? =
 
-The Rezgo API automatically monitors usage and will notify you should your API show unusual activity.  If you receive an API warning message, check your web stats or analytics to see if you can find any unusual spikes in traffic.  If you are using a content delivery network (CDN) like CloudFlare or you do daily PCI scans from a service like McAfee, make sure to exclude your Rezgo pages.  If you continue to receive API warnings from Rezgo, this may be an indication that something is triggering excessive usage on your site.  If you do not rectify the problem, your API usage may be restricted.
+The Rezgo API automatically monitors usage and will notify you should your API show unusual activity.  If you receive an API warning message, check your web stats or analytics to see if you can find any unusual spikes in traffic. If you are using a content delivery network (CDN) like CloudFlare or you do daily PCI scans from a service like McAfee, make sure to exclude your Rezgo pages. If you continue to receive API warnings from Rezgo, this may be an indication that something is triggering excessive usage on your site. If you do not rectify the problem, your API usage may be restricted.
 
 = What if I have a problem not covered here? =
 
@@ -136,46 +129,489 @@ Not a problem, you can contact us directly and create a support ticket by emaili
 
 == Screenshots ==
 
-1. Once you activate the Rezgo WordPress plugin, you will need to enter 
-in your Rezgo API credentials on the Rezgo settings page located in your 
-WordPress Admin.  Look for Rezgo in the sidebar.
-2. Your tours and activities will display in a list on your default
-tour page.  
-3. Detail pages are designed to provide your customers with all the
-information they need to make a booking decision. When customers choose a date, 
-they are presented with a list of options.  Customers can then choose a preferred 
-option in order to continue the booking process.  
-4. If the WordPress site is secure, the transaction
-will complete on the WordPress site.  If however, there is no secure
-certificate, the transaction will complete on your Rezgo hosted
-booking engine.
+1. After activating the plugin, generate an API key in Rezgo and enter your API credentials on the plugin settings page. Look for Rezgo in the WordPress sidebar. 
+2. Let your guests browse your full listing page, or link specific tags, inventory, or promos to highlight your experiences.
+3. The details page gives guests what they need to book with confidence: evocative images and video, key details, and a clear booking calendar with real-time availability. 
+4. Rezgo's streamlined checkout boosts conversions with fewer clicks. Guests check out on your WordPress site with SSL, or move seamlessly to a secure white-label booking page.
+5. Use Rezgo's flexible booking software to customize everything about your activities, including forms, waivers, pickup locations, add-ons, and more. 
 
 == Changelog ==
 
-== 3.5.6 =
+= 4.26.3 =
+* Various bug fixes
+
+= 4.26.2 =
+* Various bug fixes
+* Added support for pickup cost per booking
+* Improved Web Accessibility
+
+= 4.26.1 =
+* Bug fixes
+
+= 4.26 =
+* Added new checkout views and /checkout URL structure
+* UI improvements
+* Updated Stripe implementation (Apple Pay integration to be added in a later update)
+* Updated Google Analytics implementation
+* Removed pre-order Refund Protection from booking flow
+* Various bug fixes
+
+= 4.25.5 =
+* Bug fixes
+
+= 4.25.4 =
+* Bug fixes
+
+= 4.25.3 =
+* Bug fixes
+
+= 4.25.2 =
+* Updated jquery.validate library
+
+= 4.25.1 =
+* Updated wording in various views
+
+= 4.25 =
+* Various bug fixes
+
+= 4.24 =
+* Added package option autoselect if only 1 option is available
+* Various bug fixes
+
+= 4.23.2 =
+* Bug fixes
+
+= 4.23.1 =
+* Bug fixes
+
+= 4.23 =
+* Updated Google Analytics implementation
+* Moved SMS field from payment step to the book step
+* Added month/year dropdown selector to tour calendars
+* Various bug fixes
+
+= 4.22.1 =
+* Bug fixes
+
+= 4.22 =
+- Added SCA support to Square
+* Added new itemList in the JSON-LD schema
+* Moved the 'Forward secure page to Rezgo' option to Advanced Settings section
+* Various bug fixes
+
+= 4.21.8 =
+* Bug fixes
+
+= 4.21.7 =
+* Bug fixes
+
+= 4.21.6 =
+* Bug fixes
+
+= 4.21.5 =
+* Updated calendar view template
+
+= 4.21.4 =
+* Bug fixes
+
+= 4.21.3 =
+* Bug fixes
+
+= 4.21.2 =
+* Various bug fixes
+* Updated Teak endpoint
+* Improved look & feel for gift card receipts
+
+= 4.21.1 =
+* Bug fixes
+
+= 4.21 =
+* Various bug fixes
+* Minor UI adjustments
+* File structure improvements
+
+= 4.20.2 =
+* Bug fixes
+
+= 4.20.1 =
+* Bug fixes
+
+= 4.20 =
+* Itinerary layout adjustments
+* Various bug fixes
+
+= 4.19.6 =
+* Bug fixes
+
+= 4.19.5 =
+* Bug fixes
+
+= 4.19.4 =
+* Updated Google Wallet integration
+* Code cleanup
+
+= 4.19.3 =
+* Updated intlTelInput integration for SMS 
+* Bug fixes
+
+= 4.19.2 =
+* Bug fixes
+
+= 4.19.1 =
+* Bug fixes
+
+= 4.19 =
+* Added Google Wallet support
+
+= 4.18.4 =
+* Bug fixes
+
+= 4.18.3 =
+* Bug fixes
+
+= 4.18.2 =
+* Improved UI of Dashboard settings page
+* Various Bug fixes
+
+= 4.18.1 =
+* Bug fixes
+
+= 4.18 =
+* Added shortcode support for gift card page
+* Added support for VAT displays on pickup location and custom form prices
+* Added Apple Wallet support
+* Refreshed look and feel in the plugin settings view 
+* Bug fixes
+
+= 4.17.1 =
+* Bug fixes
+
+= 4.17 =
+* Added option to pay in full on FE booking/guest page
+* Added general description/notes on itinerary display
+* Updated formatting on calendar displays
+* Bug fixes
+
+= 4.16.3 =
+* Changed default value on 'Opt out of overwriting page titles' setting
+
+= 4.16.2 =
+* Bug fixes
+
+= 4.16.1 =
+* Bug fixes
+
+= 4.16 =
+* Added VAT display to tour page and booking receipt
+* Added VAT breakdown during checkout/booking flow
+* Updated layout of the billing information fields on the checkout page
+* Bug fixes
+
+= 4.15.1 =
+* Bug fixes
+
+= 4.15 =
+* Added support for showing price tier descriptions
+* Updated jquery.validate library
+* Various Bug fixes
+
+= 4.14.3 =
+* Bug fixes
+
+= 4.14.2 =
+* Bug fixes
+
+= 4.14.1 =
+* Bug fixes
+
+= 4.14 =
+* Various Bug fixes
+* Added new 'Thank You' page after booking is completed
+
+= 4.13.2 =
+* Various Bug fixes
+
+= 4.13.1 =
+* Bug fixes
+
+= 4.13 =
+* Bug fixes
+* Added support for Protecht (Enhanced Refund Protection)
+
+= 4.12.3 =
+* Bug fixes
+* Updated Stripe flow
+
+= 4.12.2 =
+* Updated TMT flow
+
+= 4.12.1 =
+* Bug fixes
+
+= 4.12.0 =
+* Added support for Customer Booking Edit
+* Added support for Square gateway
+* UI updates
+* Bug fixes
+
+= 4.11.2 =
+* Updated Stripe implementation
+* UI updates
+* Bug fixes
+
+= 4.11.1 =
+* Bug fixes
+
+= 4.11 =
+* Added Meta Pixel tracking support
+* Added support for price tier resource
+* UI and functionality improvements
+* Various bug fixes
+
+= 4.10.3 =
+* Bug fixes
+
+= 4.10.2 =
+* Security updates
+
+= 4.10.1 =
+* Various multisite bug fixes
+
+= 4.10 =
+* Added waiver initials support
+* Updated booking receipt template
+* Various bug fixes
+
+= 4.9 =
+* Added Availability Hold support
+* Added new Google Analytics tracking events
+* Various Bug fixes
+
+= 4.8.5 =
+* Bug fixes
+
+= 4.8.4 =
+* Address PHP 8 warnings
+* Bug fixes
+
+= 4.8.3 =
+* Bug fixes
+
+= 4.8.2 =
+* Bug fixes
+
+= 4.8.1 =
+* Bug fixes
+
+= 4.8 =
+* Updated to Bootstrap ver. 5.2.1
+* Updated various JS libraries
+* Added new Google Analytics tracking events
+* Added support for legacy templates
+* UI and functionality improvements
+* Various bug fixes
+
+= 4.7.1 =
+* Bug fixes
+
+= 4.7 =
+* Added PayPal Checkout support
+* Updated form fields to one column on payment page
+* Updated billing form and payment method on gift card purchase page
+
+= 4.6.1 =
+* Bug fixes
+
+= 4.6 =
+* Added setting to toggle overwriting of WordPress page titles
+* Added support for tips on payment step
+* Added order total to submit bar on payment page
+* Added link to itinerary on order summary view
+* Added itinerary view and printable version
+* Added loader on package options
+* Bug fixes
+
+= 4.5.2 =
+* Bug fix for open items on order view
+
+= 4.5.1 =
+* Bug fixes
+
+= 4.5 =
+* Added Google GTM/GA4 support
+* Added cross-sell on package
+* Added age range display
+* Reduced API calls
+* Contents pages cleanup
+* Bug fixes
+
+= 4.4.3 =
+* Bug fixes
+
+= 4.4.2 =
+* Bug fixes
+
+= 4.4.1 =
+* Bug fixes
+
+= 4.4 =
+* Added 'Buy as a Gift' feature
+* Updated gift card pages
+* Added support to URL with booking source (preparation for Google Things to do)
+* Reworked 3DS return with Stripe
+* Updated error response for Stripe
+* UI improvements
+* Bug fixes
+
+= 4.3.4 =
+* Various fixes 
+
+= 4.3.3 =
+* Added a master list for wp_kses()
+
+= 4.3.2 =
+* bug fixes
+
+= 4.3.1 =
+* fixes to allowed tags for wp_kses()
+
+= 4.3 =
+* Added support for variable start times
+* Added support for max PAX
+* Added promo code to list page
+* Added new ticket template
+* Improved tag list UI
+* Changed tag search wording
+* Various bug fixes
+
+= 4.2.1 =
+* included missing files
+
+= 4.2 =
+* added support for packages
+* PHP 8 compatibility fixes
+* UI improvements
+
+= 4.1.18 =
+* added wp_kses() filter to booking receipts
+
+= 4.1.17 =
+* additional fix to allowed tags for wp_kses()
+
+= 4.1.16 =
+* fixes to allowed tags for wp_kses()
+
+= 4.1.15 =
+* PHP 8 compatibility fixes
+
+= 4.1.14 =
+* Escape function fixes
+
+= 4.1.13 =
+* Various fixes
+
+= 4.1.12 =
+* Bug fixes
+
+= 4.1.11 =
+* Adding escaping
+
+= 4.1.10 =
+* Bug fixes
+
+= 4.1.9 =
+* Bug fixes
+
+= 4.1.8 =
+* Added support for WordPress HTTP API
+* Bug fixes
+
+= 4.1.7 =
+* Security fixes
+
+= 4.1.6 =
+* Bug fixes
+
+= 4.1.5 =
+* Template UI updates
+* Gift card purchase improvements
+* Added compatibility for WordPress.com installs
+* Compatibility with future PHP versions
+* Fixes to canonical links
+* Bug fixes
+
+= 4.1.4 =
+* Updated TMT modal to latest version 3.6.0
+
+= 4.1.3 =
+* Disabled gift card purchase for TMT gateway
+* Changed labels on order / booking
+* Bug fixes
+
+= 4.1.2 =
+* Bug fix (PHP short tag)
+
+= 4.1.1 =
+* Bug fixes for Stripe
+
+= 4.1 =
+* Added ability to sort and order through review ratings on review list page
+* Upgraded to Font Awesome 5 Pro
+* New UI on booking receipt and order summary (including print view)
+* Updated book now form calendar view and edit view
+* Added support for SCA/3DS on payment page and gift card purchase page
+* Bug fixes
+
+= 4.0.5 =
+* Updated TMT modal to latest version 3.5.0
+* Improved honeypot implementation on gift card purchase page
+* Bug fixes
+
+= 4.0.4 =
+* Fixed 404 error from calendar view
+
+= 4.0.3 =
+* Payment processing bug fixes
+
+= 4.0.2 =
+* Force update of rewrite rules
+
+= 4.0.1 =
+* Bug fixes
+
+= 4.0 =
+* Updated tour availability calendar & booking flow / UI
+* Simplification of cross-sell process
+* Added support for Stripe Elements on payment page
+* Added support for TMT payment modal
+* Changed gift cards redemption to apply per order instead of per booking
+* Updated to reCAPTCHA to v3 on gift card and contact pages
+* Various bug fixes
+
+= 3.5.6 =
 * Bug fix when forwarding secure page to Rezgo
 
-== 3.5.5 =
+= 3.5.5 =
 * Added fraud prevention measures to gift card purchase page
 * Updated admin menu icon
 * Updated branding images in plugin assets
 
-== 3.5.4 =
+= 3.5.4 =
 * Updates to debug implementation
 
-== 3.5.3 =
+= 3.5.3 =
 * Bug fix - distinguish multisite from subdirectory install when getting current page
 
-== 3.5.2 =
+= 3.5.2 =
 * Bug fix - cart cookie not clearing on multisite in subdirectories
 
-== 3.5.1 =
+= 3.5.1 =
 * Bug fixes
 
-== 3.5.0 =
+= 3.5.0 =
 * Adding support for cross sell items
 
-== 3.4.0 =
+= 3.4.0 =
 * Strike through prices
 * Hide option when availability less than block size
 * Inventory option specific CSS on booking form
@@ -251,7 +687,7 @@ booking engine.
 * Preserve custom template directories during plugin update
 
 = 3.0.2 =
-* Seo title and description rewrite
+* SEO title and description rewrite
 * Ability to specify refid and page slug in shortcode
 * Fixed issue with shortcode placement in page
 * Fixed domain mismatch when setting cookies
@@ -261,12 +697,6 @@ booking engine.
 * Bug fixes DIRECTORY_SEPARATOR
 
 = 3.0.0 =
-* Adding missing files
-
-= 2.2.9 =
-* Adding missing files
-
-= 2.2.8 =
 * Adding missing files
 
 = 2.2.7 =
@@ -294,27 +724,6 @@ booking engine.
 = 2.2.0 =
 * general security fixes
 * Bug fixes
-
-= 2.1.7 =
-* general security fixes
-
-= 2.1.6 =
-* payment icons update
-
-= 2.1.5 =
-* general security fixes
-
-= 2.1.4 =
-* general security fixes
-
-= 2.1.3 =
-* general security fixes
-
-= 2.1.2 =
-* general security fixes
-
-= 2.1.1 =
-* general security fixes
 
 = 2.1.0 =
 * general security fixes

@@ -3,6 +3,7 @@
 	require('rezgo/include/page_header.php');
 
 	// start a new instance of RezgoSite
+	global $site, $trans_num;
 	$site = new RezgoSite();
 
 	// grab and decode the trans_num if it was set

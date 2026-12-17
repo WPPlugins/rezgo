@@ -1,7 +1,10 @@
-<div class="container-fluid rezgo-container">
-	<div class="rezgo-content-row">
-		<h1 id="rezgo-about-head">About Us</h1>
+<div class="container-fluid rezgo-container rezgo-about-container">
 
-		<div id="rezgo-about-content"><?php echo $site->getPageContent('aboutus'); ?></div>
-	</div>
+  <div class="rezgo-content-row">
+  
+    <h1 id="rezgo-about-head">About Us</h1>
+    <div id="rezgo-about-content"><?php echo $site->getPageContent('aboutus'); ?></div>
+  
+  </div>
+		
 </div>

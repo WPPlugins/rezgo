@@ -5,7 +5,7 @@ if (!$_REQUEST['card']) {
 }
 $company = $site->getCompanyDetails();
 $site->readItem($company);
-$res = $site->getGiftCard($_REQUEST['card']); 
+$res = $site->getGiftCard(sanitize_text_field($_REQUEST['card'])); 
 $card = $res->card;
 if (!$card) {
 	$site->sendTo($site->base."/gift-not-found");
@@ -38,45 +38,7 @@ $billing = $card->billing;
 				<p>&nbsp;</p>
 			</div>
 
-			<div class="col-xs-12">
-				<div class="jumbotron clearfix" style="background-color:#eee !important; border-radius:10px;">
-					<div class="row">
-						<div class="col-xs-6 col-xxs-12">
-							<h5><span class="card-company"><?php echo ucfirst($company->company_name); ?> Gift Card</span></h5>
-							<h5><span class="card-company">http://<?php echo (($company->primary_domain) ? $company->primary_domain : $site->getDomain().'.rezgo.com'); ?></span></h5>
-							<h3><span class="card-amount text-info"><?php echo $site->formatCurrency((float) $card->amount); ?></span></h3>
-							<h4><span class="card-number"><?php echo $site->cardFormat($card->number); ?></span></h4>
-							<?php if ((int) $card->expires !== 0) { ?>
-								<h4><span class="card-expiry">
-									<span>Expires: </span>
-									<span><?php echo date((string) $company->date_format, (int) $card->expires); ?></span>
-								</span></h4>
-							<?php } ?>
-							<h4><span class="card-holder-name"><?php echo ucfirst($card->first_name); ?> <?php echo ucfirst($card->last_name); ?></span></h4>
-						</div>
-						<div class="col-xs-6 col-xxs-12" style="text-align:right">
-							<div class="rezgo-voucher-barcode clearfix">
-								<svg id='barcode' style='max-width:100%'></svg>
-								<script>JsBarcode("#barcode", "<?php echo $card->number; ?>", {"background":"transparent"});</script>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div class="col-xs-12 screen-center">
-				<p>
-					<?php if (!empty($card->sent->message)) { ?>
-						<span><?php echo htmlspecialchars_decode($card->sent->message); ?></span>
-						<br>
-					<?php } ?>
-					<?php if (!empty($billing->first_name) || !empty($billing->last_name)) { ?>
-					<h4><span>From: <?php echo $billing->first_name; ?> <?php echo $billing->last_name; ?></span></h4>
-					<br/>
-					<br/>
-					<?php } ?>
-				</p>
-			</div>
+            <?php echo $card->content; ?>
 			
 		</div>
 		
